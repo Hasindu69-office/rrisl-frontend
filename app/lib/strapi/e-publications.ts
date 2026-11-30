@@ -120,6 +120,47 @@ function buildPublicationsQuery(locale: string): string {
   return params.toString();
 }
 
+export function buildPublicationBySlugQuery(slug: string, locale: string): string {
+  const params = new URLSearchParams();
+
+  if (locale && locale !== 'en') {
+    params.set('locale', locale);
+  }
+
+  params.set('filters[slug][$eq]', slug);
+  params.set('filters[IsActive][$eq]', 'true');
+  params.set('pagination[pageSize]', '1');
+  params.set('populate[publication_categories][populate][publication_category]', 'true');
+  params.set('populate[CoverImage]', 'true');
+  params.set('populate[PublicationDocument]', 'true');
+
+  return params.toString();
+}
+
+function mapPublicationRecord(item: PublicationRecord, locale: string): Publication {
+  const attributes = item.attributes || item;
+  const title = attributes.title || item.title || '';
+
+  return {
+    id: item.id || attributes.id || 0,
+    documentId: item.documentId || attributes.documentId,
+    title,
+    slug: attributes.slug || item.slug || '',
+    publication_categories: normalizeRelationCollection(
+      attributes.publication_categories || item.publication_categories
+    ),
+    CoverImage: normalizeRelation(attributes.CoverImage || item.CoverImage),
+    CoverImgAltText: attributes.CoverImgAltText || item.CoverImgAltText,
+    PublicationDocument: normalizeRelation(attributes.PublicationDocument || item.PublicationDocument),
+    DisplayOrder: attributes.DisplayOrder || item.DisplayOrder || 0,
+    IsActive: attributes.IsActive ?? item.IsActive,
+    createdAt: attributes.createdAt || item.createdAt,
+    updatedAt: attributes.updatedAt || item.updatedAt,
+    publishedAt: attributes.publishedAt || item.publishedAt,
+    locale: attributes.locale || item.locale || locale,
+  };
+}
+
 async function fetchEPublicationsPage(locale: string): Promise<EPublicationsPage | null> {
   const queryString = buildEPublicationsPageQuery(locale);
   const url = queryString ? `/api/e-publications-page?${queryString}` : '/api/e-publications-page';
@@ -180,29 +221,19 @@ async function fetchPublications(locale: string): Promise<Publication[]> {
   const response = await fetchStrapi<unknown>(url);
   const publications = unwrapCollection<PublicationRecord>(response);
 
-  return publications.map((item) => {
-    const attributes = item.attributes || item;
-    const title = attributes.title || item.title || '';
+  return publications.map((item) => mapPublicationRecord(item, locale));
+}
 
-    return {
-      id: item.id || attributes.id || 0,
-      documentId: item.documentId || attributes.documentId,
-      title,
-      slug: attributes.slug || item.slug || '',
-      publication_categories: normalizeRelationCollection(
-        attributes.publication_categories || item.publication_categories
-      ),
-      CoverImage: normalizeRelation(attributes.CoverImage || item.CoverImage),
-      CoverImgAltText: attributes.CoverImgAltText || item.CoverImgAltText,
-      PublicationDocument: normalizeRelation(attributes.PublicationDocument || item.PublicationDocument),
-      DisplayOrder: attributes.DisplayOrder || item.DisplayOrder || 0,
-      IsActive: attributes.IsActive ?? item.IsActive,
-      createdAt: attributes.createdAt || item.createdAt,
-      updatedAt: attributes.updatedAt || item.updatedAt,
-      publishedAt: attributes.publishedAt || item.publishedAt,
-      locale: attributes.locale || item.locale || locale,
-    };
-  });
+async function fetchPublicationBySlug(slug: string, locale: string): Promise<Publication | null> {
+  const queryString = buildPublicationBySlugQuery(slug, locale);
+  const response = await fetchStrapi<unknown>(`/api/publications?${queryString}`);
+  const item = unwrapSingleEntity<PublicationRecord>(response);
+
+  if (!item) {
+    return null;
+  }
+
+  return mapPublicationRecord(item, locale);
 }
 
 export async function getPublications(locale: string = 'en'): Promise<Publication[]> {
@@ -212,6 +243,19 @@ export async function getPublications(locale: string = 'en'): Promise<Publicatio
     fetcher: fetchPublications,
     hasValue: (value) => value.length > 0,
     emptyValue: [],
+  });
+}
+
+export async function getPublicationBySlug(
+  slug: string,
+  locale: string = 'en'
+): Promise<Publication | null> {
+  return withLocaleFallback({
+    locale,
+    label: `publication "${slug}"`,
+    fetcher: (nextLocale) => fetchPublicationBySlug(slug, nextLocale),
+    hasValue: (value) => value !== null,
+    emptyValue: null,
   });
 }
 
