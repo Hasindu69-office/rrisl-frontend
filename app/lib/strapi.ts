@@ -16,6 +16,7 @@ export * from './strapi/gallery';
 export * from './strapi/home';
 export * from './strapi/homeResearchNetwork';
 export * from './strapi/homepageStatistics';
+export * from './strapi/library';
 export * from './strapi/media';
 export * from './strapi/navigation';
 export * from './strapi/news';

@@ -99,7 +99,7 @@ export default function DepartmentTopicAccordionPanel({
 
   return (
     <section>
-      <div className="grid overflow-hidden lg:grid-cols-2">
+      <div className="grid overflow-hidden lg:grid-cols-[3fr_1fr]">
         <div className="relative order-2 min-h-[320px] overflow-hidden md:min-h-[420px] lg:order-1 lg:min-h-[520px]">
           <div
             className="absolute inset-0"
@@ -113,13 +113,13 @@ export default function DepartmentTopicAccordionPanel({
             alt={leftBackgroundImageAlt}
             fill
             className="object-cover opacity-25 mix-blend-screen"
-            sizes="(max-width: 1023px) 100vw, 50vw"
+            sizes="(max-width: 1023px) 100vw, 75vw"
             priority={false}
             unoptimized={useUnoptimizedLeftImage}
           />
 
           <div className="relative z-[1] flex h-full w-full items-center justify-center px-4 py-8 md:px-6 md:py-10 lg:p-10">
-            <div className="w-full max-w-[640px] lg:max-w-[500px]" data-department-reveal>
+            <div className="w-full max-w-[640px] lg:max-w-[760px]" data-department-reveal>
               <div
                 ref={accordionViewportRef}
                 className={`location-details-scroll overflow-y-auto pr-2 ${
@@ -214,18 +214,18 @@ export default function DepartmentTopicAccordionPanel({
             src={rightBackgroundImageSrc}
             alt={rightBackgroundImageAlt}
             fill
-            className="object-cover"
-            sizes="(max-width: 1023px) 100vw, 50vw"
+            className="object-cover object-right"
+            sizes="(max-width: 1023px) 100vw, 25vw"
             unoptimized={useUnoptimizedRightImage}
           />
 
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.04)_0%,rgba(0,0,0,0.34)_100%)]" />
 
           <div
-            className="relative z-[1] flex h-full items-end px-4 pb-5 md:px-6 md:pb-7 lg:px-7 lg:pb-7"
+            className="relative z-[1] flex h-full items-end px-4 pb-5 md:px-6 md:pb-7 lg:px-5 lg:pb-7"
             data-department-reveal
           >
-            <h2 className="mb-0 max-w-[14ch] text-[30px] font-bold leading-[1.02] text-white md:text-[38px] lg:mb-[80px] lg:text-[50px]">
+            <h2 className="mb-0 max-w-[10ch] text-[30px] font-bold leading-[1.02] text-white md:text-[38px] lg:mb-[80px] lg:text-[42px]">
               {title}
             </h2>
           </div>
