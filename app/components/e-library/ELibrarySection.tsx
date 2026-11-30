@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
@@ -99,12 +100,29 @@ function filterTree(nodes: ELibraryFilterNode[], query: string): ELibraryFilterN
   }, []);
 }
 
+function slugifyFilterKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function findNodeById(
   nodes: ELibraryFilterNode[],
   nodeId: string,
 ): ELibraryFilterNode | null {
+  const normalizedKey = nodeId.trim().toLowerCase();
+  if (!normalizedKey) {
+    return null;
+  }
+
   for (const node of nodes) {
-    if (node.id === nodeId) {
+    if (
+      node.id === nodeId ||
+      node.id.toLowerCase() === normalizedKey ||
+      slugifyFilterKey(node.label) === normalizedKey
+    ) {
       return node;
     }
 
@@ -204,6 +222,10 @@ export default function ELibrarySection({
     description: 'Please check back later for upcoming publications and library resources.',
   },
 }: ELibrarySectionProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   const defaultActiveNode = useMemo(() => {
     if (initialActiveFilterId) {
       return findNodeById(filters, initialActiveFilterId);
@@ -223,6 +245,27 @@ export default function ELibrarySection({
   const responsiveControlsRef = useRef<HTMLDivElement | null>(null);
   const headingRowRef = useRef<HTMLDivElement | null>(null);
   const contentPanelRef = useRef<HTMLDivElement | null>(null);
+
+  const syncCategoryInUrl = (filterId: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (filterId) {
+      params.set('category', filterId);
+    } else {
+      params.delete('category');
+    }
+
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  };
+
+  useEffect(() => {
+    if (!defaultActiveNode?.id) {
+      return;
+    }
+
+    setActiveFilterId(defaultActiveNode.id);
+  }, [defaultActiveNode?.id]);
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -424,15 +467,18 @@ export default function ELibrarySection({
   };
 
   const handleReset = () => {
+    const resetFilterId = getFirstNode(filters)?.id ?? '';
     setSearchTerm('');
-    setActiveFilterId(defaultActiveNode?.id ?? '');
+    setActiveFilterId(resetFilterId);
     setCurrentPage(1);
+    syncCategoryInUrl(resetFilterId);
     closeResponsiveFilters();
   };
 
   const handleFilterChange = (filterId: string) => {
     setActiveFilterId(filterId);
     setCurrentPage(1);
+    syncCategoryInUrl(filterId);
 
     if (isMobile) {
       setIsMobileFilterOpen(false);

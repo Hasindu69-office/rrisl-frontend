@@ -63,16 +63,68 @@ function matchesPath(url: string | null | undefined, pathname: string) {
     : pathname === normalizedUrl || pathname.startsWith(`${normalizedUrl}/`);
 }
 
-function findActivePath(items: MenuItemType[], pathname: string): string[] {
+function getUrlSearchParams(url: string | null | undefined): URLSearchParams {
+  if (!url || isPlaceholderUrl(url)) {
+    return new URLSearchParams();
+  }
+
+  try {
+    return new URL(url, 'https://rrisl.local').searchParams;
+  } catch {
+    const queryIndex = url.indexOf('?');
+    if (queryIndex === -1) {
+      return new URLSearchParams();
+    }
+
+    return new URLSearchParams(url.slice(queryIndex + 1));
+  }
+}
+
+function normalizeCategoryKey(value: string | null | undefined): string {
+  return (value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function matchesMenuUrl(
+  url: string | null | undefined,
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+) {
+  if (!matchesPath(url, pathname)) {
+    return false;
+  }
+
+  const menuCategory = normalizeCategoryKey(getUrlSearchParams(url).get('category'));
+  const currentCategory = normalizeCategoryKey(currentSearchParams.get('category'));
+
+  if (menuCategory) {
+    return menuCategory === currentCategory;
+  }
+
+  if (currentCategory && normalizeNavigableUrl(url) === '/e-Library-Publications') {
+    return false;
+  }
+
+  return true;
+}
+
+function findActivePath(
+  items: MenuItemType[],
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+): string[] {
   for (const item of items) {
-    const isDirectMatch = matchesPath(item.url, pathname);
+    const isDirectMatch = matchesMenuUrl(item.url, pathname, currentSearchParams);
 
     if (isDirectMatch) {
       return [item.id];
     }
 
     if (item.children?.length) {
-      const childPath = findActivePath(item.children, pathname);
+      const childPath = findActivePath(item.children, pathname, currentSearchParams);
       if (childPath.length > 0) {
         return [item.id, ...childPath];
       }
@@ -193,7 +245,10 @@ export default function MobileMenu({ menuItems, headerCta = null }: MobileMenuPr
   const searchParams = useSearchParams();
   const currentLocale = searchParams.get('locale') || 'en';
 
-  const activePath = useMemo(() => findActivePath(menuItems, pathname ?? '/'), [menuItems, pathname]);
+  const activePath = useMemo(
+    () => findActivePath(menuItems, pathname ?? '/', searchParams),
+    [menuItems, pathname, searchParams],
+  );
 
   useEffect(() => {
     if (typeof document === 'undefined') {
@@ -243,7 +298,7 @@ export default function MobileMenu({ menuItems, headerCta = null }: MobileMenuPr
       return false;
     }
 
-    const selfActive = matchesPath(item.url, pathname);
+    const selfActive = matchesMenuUrl(item.url, pathname, searchParams);
 
     if (selfActive) {
       return true;

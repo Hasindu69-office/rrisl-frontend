@@ -138,6 +138,56 @@ function matchesPath(url: string | null | undefined, pathname: string) {
     : pathname === normalizedUrl || pathname.startsWith(`${normalizedUrl}/`);
 }
 
+function getUrlSearchParams(url: string | null | undefined): URLSearchParams {
+  if (!url || isPlaceholderUrl(url)) {
+    return new URLSearchParams();
+  }
+
+  try {
+    return new URL(url, 'https://rrisl.local').searchParams;
+  } catch {
+    const queryIndex = url.indexOf('?');
+    if (queryIndex === -1) {
+      return new URLSearchParams();
+    }
+
+    return new URLSearchParams(url.slice(queryIndex + 1));
+  }
+}
+
+function normalizeCategoryKey(value: string | null | undefined): string {
+  return (value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function matchesMenuUrl(
+  url: string | null | undefined,
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+) {
+  if (!matchesPath(url, pathname)) {
+    return false;
+  }
+
+  const menuCategory = normalizeCategoryKey(getUrlSearchParams(url).get('category'));
+  const currentCategory = normalizeCategoryKey(currentSearchParams.get('category'));
+
+  // Category-specific menu links are active only for that exact category.
+  if (menuCategory) {
+    return menuCategory === currentCategory;
+  }
+
+  // A bare /e-Library-Publications link should not stay active when a category is selected.
+  if (currentCategory && normalizeNavigableUrl(url) === '/e-Library-Publications') {
+    return false;
+  }
+
+  return true;
+}
+
 function isExternalUrl(url: string) {
   return url.startsWith('http') || url.startsWith('//');
 }
@@ -695,7 +745,7 @@ export default function Navigation({
       return false;
     }
 
-    const selfActive = matchesPath(item.url, pathname);
+    const selfActive = matchesMenuUrl(item.url, pathname, searchParams);
 
     if (selfActive) {
       return true;
