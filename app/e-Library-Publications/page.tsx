@@ -9,7 +9,7 @@ import {
 import { mapEPublicationsPageData } from '../lib/e-publications/pageData';
 
 interface ELibraryPublicationsPageProps {
-  searchParams: Promise<{ locale?: string }>;
+  searchParams: Promise<{ locale?: string; category?: string }>;
 }
 
 export default async function ELibraryPublicationsPage({
@@ -17,6 +17,7 @@ export default async function ELibraryPublicationsPage({
 }: ELibraryPublicationsPageProps) {
   const params = await searchParams;
   const locale = normalizeLocale(params.locale);
+  const category = params.category?.trim() || undefined;
   const [page, fallbackPage, categories, publications] = await Promise.all([
     getEPublicationsPage(locale),
     locale !== 'en' ? getEPublicationsPage('en') : Promise.resolve(null),
@@ -37,6 +38,7 @@ export default async function ELibraryPublicationsPage({
 
       <ELibrarySection
         filters={pageData.filters}
+        initialActiveFilterId={category}
         itemLabel={pageData.itemLabel}
         filterLibraryLabel={pageData.filterLibraryLabel}
         resetButtonLabel={pageData.resetButtonLabel}

@@ -111,6 +111,55 @@ function mapHero(
   };
 }
 
+function slugifyCategoryKey(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+function resolveCategoryFilterId(category: PublicationCategory): string {
+  const slug = category.Slug?.trim();
+  if (slug) {
+    return slug;
+  }
+
+  const fromName = slugifyCategoryKey(category.CategoryName || '');
+  if (fromName) {
+    return fromName;
+  }
+
+  return String(category.id);
+}
+
+function isLibraryRootCategory(label: string): boolean {
+  const normalized = label.trim().toLowerCase();
+  return normalized === 'the library' || normalized === 'library';
+}
+
+function withoutLibraryRootCategories(nodes: ELibraryFilterNode[]): ELibraryFilterNode[] {
+  const result: ELibraryFilterNode[] = [];
+
+  for (const node of nodes) {
+    const hasChildren = (node.children?.length ?? 0) > 0;
+
+    // Remove the catch-all "The Library" / "Library" root and promote its children.
+    if (isLibraryRootCategory(node.label) && hasChildren) {
+      result.push(...(node.children || []));
+      continue;
+    }
+
+    if (isLibraryRootCategory(node.label) && !hasChildren) {
+      continue;
+    }
+
+    result.push(node);
+  }
+
+  return result;
+}
+
 function buildCategoryTree(
   categories: PublicationCategory[],
   publications: Publication[]
@@ -118,18 +167,22 @@ function buildCategoryTree(
   const categoryMap = new Map<number, ELibraryFilterNode>();
   const childrenByParent = new Map<number, ELibraryFilterNode[]>();
   const rootNodes: ELibraryFilterNode[] = [];
+  const categoryIdByNodeId = new Map<string, number>();
 
   for (const category of categories) {
     if (!category.id || !category.CategoryName?.trim()) {
       continue;
     }
 
+    const filterId = resolveCategoryFilterId(category);
+
     categoryMap.set(category.id, {
-      id: String(category.id),
+      id: filterId,
       label: category.CategoryName.trim(),
       publications: [],
       children: [],
     });
+    categoryIdByNodeId.set(filterId, category.id);
   }
 
   for (const publication of publications) {
@@ -171,7 +224,10 @@ function buildCategoryTree(
 
   const attachChildren = (nodes: ELibraryFilterNode[]): ELibraryFilterNode[] =>
     nodes.map((node): ELibraryFilterNode => {
-      const childNodes = attachChildren(childrenByParent.get(Number(node.id)) || []);
+      const numericId = categoryIdByNodeId.get(node.id);
+      const childNodes = attachChildren(
+        numericId ? childrenByParent.get(numericId) || [] : []
+      );
 
       return {
         ...node,
@@ -180,7 +236,7 @@ function buildCategoryTree(
       };
     });
 
-  return attachChildren(rootNodes);
+  return withoutLibraryRootCategories(attachChildren(rootNodes));
 }
 
 export function mapEPublicationsPageData(
