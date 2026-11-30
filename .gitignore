@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# generated pdflip + pdf.js assets (copied by npm run copy-pdfjs-assets)
+/public/pdflip/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

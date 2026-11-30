@@ -1,8 +1,11 @@
 import type { BreadcrumbItem } from '@/app/components/shared/Breadcrumb';
 import type { PublicationCardItem } from '@/app/components/shared/PublicationCard';
 import type { ELibraryFilterNode } from '@/app/components/e-library/ELibrarySection';
-import { getOptimizedImageUrl, getStrapiImageUrl, getStrapiMediaUrl } from '@/app/lib/strapi';
+import { addLocaleToUrl } from '@/app/lib/locale';
+import { getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
 import type { EPublicationsPage, EPublicationsPageHero, Publication, PublicationCategory } from '@/app/lib/types';
+
+export const E_LIBRARY_PUBLICATIONS_ROUTE = '/e-Library-Publications';
 
 export interface EPublicationsHeroViewModel {
   title: string;
@@ -65,17 +68,23 @@ function mapBreadcrumbItems(hero: EPublicationsPageHero | null | undefined): Bre
     : E_PUBLICATIONS_FALLBACK.hero.breadcrumbItems;
 }
 
-function mapPublicationToCard(publication: Publication): PublicationCardItem {
+function mapPublicationToCard(
+  publication: Publication,
+  locale: string = 'en'
+): PublicationCardItem {
   const title = publication.title?.trim() || 'Untitled Publication';
+  const slug = publication.slug?.trim() || '';
   const imageSrc =
     getOptimizedImageUrl(publication.CoverImage, 'medium') ||
     getOptimizedImageUrl(publication.CoverImage, 'small') ||
     getStrapiImageUrl(publication.CoverImage) ||
     SHARED_BOOK_IMAGE;
-  const documentUrl = getStrapiMediaUrl(publication.PublicationDocument) || '';
+  const readerHref = slug
+    ? addLocaleToUrl(`${E_LIBRARY_PUBLICATIONS_ROUTE}/${slug}`, locale)
+    : '';
 
   return {
-    id: String(publication.id || publication.documentId || publication.slug || title),
+    id: String(publication.id || publication.documentId || slug || title),
     title,
     imageSrc,
     imageAlt:
@@ -83,9 +92,9 @@ function mapPublicationToCard(publication: Publication): PublicationCardItem {
       publication.CoverImage?.alternativeText ||
       title,
     fallbackImageSrc: SHARED_BOOK_IMAGE,
-    readMoreHref: documentUrl,
-    openInNewTab: Boolean(documentUrl),
-    readMoreAriaLabel: `Open publication document for ${title}`,
+    readMoreHref: readerHref,
+    openInNewTab: false,
+    readMoreAriaLabel: `Open flipbook reader for ${title}`,
   };
 }
 
@@ -162,7 +171,8 @@ function withoutLibraryRootCategories(nodes: ELibraryFilterNode[]): ELibraryFilt
 
 function buildCategoryTree(
   categories: PublicationCategory[],
-  publications: Publication[]
+  publications: Publication[],
+  locale: string = 'en'
 ): ELibraryFilterNode[] {
   const categoryMap = new Map<number, ELibraryFilterNode>();
   const childrenByParent = new Map<number, ELibraryFilterNode[]>();
@@ -186,7 +196,7 @@ function buildCategoryTree(
   }
 
   for (const publication of publications) {
-    const publicationCard = mapPublicationToCard(publication);
+    const publicationCard = mapPublicationToCard(publication, locale);
     const categoryRelations = publication.publication_categories || [];
 
     for (const categoryRelation of categoryRelations) {
@@ -243,7 +253,8 @@ export function mapEPublicationsPageData(
   localizedPage: EPublicationsPage | null | undefined,
   fallbackPage: EPublicationsPage | null | undefined,
   categories: PublicationCategory[],
-  publications: Publication[]
+  publications: Publication[],
+  locale: string = 'en'
 ): EPublicationsPageViewModel {
   return {
     hero: mapHero(localizedPage, fallbackPage),
@@ -281,6 +292,6 @@ export function mapEPublicationsPageData(
         fallbackPage?.ErrorMessage?.description ||
         E_PUBLICATIONS_FALLBACK.emptyState.description,
     },
-    filters: buildCategoryTree(categories, publications),
+    filters: buildCategoryTree(categories, publications, locale),
   };
 }

@@ -24,7 +24,13 @@ export default async function ELibraryPublicationsPage({
     getPublicationCategories(locale),
     getPublications(locale),
   ]);
-  const pageData = mapEPublicationsPageData(page, fallbackPage, categories, publications);
+  const pageData = mapEPublicationsPageData(
+    page,
+    fallbackPage,
+    categories,
+    publications,
+    locale
+  );
 
   return (
     <div className="min-h-screen bg-[#F6F8F3]">
