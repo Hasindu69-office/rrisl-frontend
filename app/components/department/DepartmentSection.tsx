@@ -284,12 +284,12 @@ export default function DepartmentSection({
                 <h3 className="text-xl font-bold leading-snug text-[#10442c] lg:text-2xl">{focusTitle}</h3>
                 <div className="h-px flex-1 bg-[#a5c69b]" aria-hidden="true" />
               </div>
-              <ul className={`mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 ${points.length === 5 ? '2xl:grid-cols-6' : '2xl:grid-cols-3'}`}>
+              <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {points.map((item, index) => {
                   const point = typeof item === 'string' ? { text: item } : item;
                   const Icon = isPlantScience ? plantScienceIcons[index] : null;
                   return (
-                    <li key={`${point.text}-${index}`} className={`group flex min-h-[88px] min-w-0 items-center gap-2 rounded-[20px] border border-[#e0eee0] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(226,242,224,.72))] px-3 py-3 shadow-[0_8px_22px_rgba(31,94,40,.04)] transition-[border-color,box-shadow,transform] duration-[450ms] ease-in-out hover:border-[#afd8a5] hover:shadow-[0_14px_30px_rgba(18,81,31,.12)] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:min-h-[100px] sm:gap-3 sm:rounded-[24px] ${points.length === 5 ? index < 3 ? '2xl:col-span-2' : '2xl:col-span-3' : ''}`}>
+                    <li key={`${point.text}-${index}`} className="group flex min-h-[88px] min-w-0 items-center gap-2 rounded-[20px] border border-[#e0eee0] bg-[linear-gradient(135deg,rgba(255,255,255,.94),rgba(226,242,224,.72))] px-3 py-3 shadow-[0_8px_22px_rgba(31,94,40,.04)] transition-[border-color,box-shadow,transform] duration-[450ms] ease-in-out hover:border-[#afd8a5] hover:shadow-[0_14px_30px_rgba(18,81,31,.12)] motion-safe:hover:-translate-y-1 motion-reduce:transition-none sm:min-h-[100px] sm:gap-3 sm:rounded-[24px]">
                       <span className="relative grid h-12 w-12 shrink-0 place-items-center rounded-[16px] bg-[linear-gradient(135deg,#f5faed,#e0f1cd)] text-[#248b22] transition-transform duration-[450ms] ease-in-out motion-safe:group-hover:scale-105 motion-reduce:transition-none sm:h-[60px] sm:w-[60px] sm:rounded-[20px]">
                         {point.iconSrc ? (
                           <Image src={point.iconSrc} alt="" fill sizes="(max-width: 640px) 48px, 60px" className="object-contain p-2 [filter:brightness(0)_saturate(100%)_invert(41%)_sepia(69%)_saturate(903%)_hue-rotate(78deg)_brightness(91%)_contrast(92%)] sm:p-3" unoptimized={isLocalhostAssetUrl(point.iconSrc)} />

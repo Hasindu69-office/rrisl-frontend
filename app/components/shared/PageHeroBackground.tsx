@@ -42,7 +42,7 @@ export default function PageHeroBackground({
       <img
         src={activeSrc}
         alt={alt}
-        className="absolute inset-0 h-full w-full object-cover object-center"
+        className="absolute inset-0 h-full w-full object-cover object-right"
         onError={() => {
           console.error('Failed to load page hero fallback image:', activeSrc);
         }}
@@ -55,7 +55,7 @@ export default function PageHeroBackground({
       src={activeSrc}
       alt={alt}
       fill
-      className="object-cover object-center"
+      className="object-cover object-right"
       priority
       unoptimized={useUnoptimized}
       onError={() => {
