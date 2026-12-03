@@ -57,6 +57,26 @@ function directVideoUrl(url: string): boolean {
   }
 }
 
+function googleDriveEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, '');
+    if (host !== 'drive.google.com' && host !== 'docs.google.com') return null;
+
+    const pathId = parsed.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/)?.[1];
+    const queryId = parsed.searchParams.get('id');
+    const id = pathId || (/^[a-zA-Z0-9_-]+$/.test(queryId || '') ? queryId : null);
+    return id ? `https://drive.google.com/file/d/${encodeURIComponent(id)}/preview` : null;
+  } catch {
+    return null;
+  }
+}
+
+function playableVideoUrl(url?: string): boolean {
+  if (!url) return false;
+  return Boolean(youtubeEmbedUrl(url) || googleDriveEmbedUrl(url) || directVideoUrl(url));
+}
+
 function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: string; thumbnail?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
@@ -64,8 +84,10 @@ function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: strin
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const closingRef = useRef(false);
-  const embed = url ? youtubeEmbedUrl(url) : null;
-  const direct = url && directVideoUrl(url);
+  const youtube = url ? youtubeEmbedUrl(url) : null;
+  const drive = url ? googleDriveEmbedUrl(url) : null;
+  const embed = youtube || drive;
+  const direct = Boolean(url && directVideoUrl(url));
 
   useEffect(() => {
     if (!isOpen) return;
@@ -177,7 +199,7 @@ function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: strin
         <div className="aspect-video max-h-[calc(92dvh-64px)] w-full bg-black">
           {isOpen && (embed ? (
             <iframe
-              src={`${embed}&autoplay=1`}
+              src={youtube ? `${youtube}&autoplay=1` : embed}
               title={title}
               className="h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -218,7 +240,7 @@ export default function DepartmentSection({
   locale,
 }: DepartmentSectionProps) {
   const isPlantScience = departmentSlug === 'plant-science';
-  const hasVideo = Boolean(videoUrl && (youtubeEmbedUrl(videoUrl) || directVideoUrl(videoUrl)));
+  const hasVideo = playableVideoUrl(videoUrl);
   const focusTitle = locale === 'si'
     ? 'ප්‍රධාන පර්යේෂණ ක්ෂේත්‍ර'
     : locale === 'ta'
