@@ -3,7 +3,6 @@
 import React, { useRef, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { addLocaleToUrl } from '@/app/lib/locale';
-import styles from './PageHero.module.css';
 
 export interface BreadcrumbItem {
   label: string;
@@ -13,13 +12,37 @@ export interface BreadcrumbItem {
 interface BreadcrumbProps {
   items: BreadcrumbItem[];
   variant?: 'light' | 'dark';
+  align?: 'start' | 'center';
+  showHomeIcon?: boolean;
   className?: string;
   locale?: string;
+}
+
+function HomeIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+    >
+      <path
+        d="M3.75 10.5L12 3.75L20.25 10.5V19.5A.75.75 0 0 1 19.5 20.25H14.25V14.25H9.75V20.25H4.5A.75.75 0 0 1 3.75 19.5V10.5Z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
 }
 
 export default function Breadcrumb({
   items,
   variant = 'light',
+  align = 'start',
+  showHomeIcon = false,
   className = '',
   locale = 'en',
 }: BreadcrumbProps) {
@@ -68,16 +91,18 @@ export default function Breadcrumb({
       window.removeEventListener('resize', checkOverflow);
       clearTimeout(timer);
     };
-  }, [items]);
+  }, [items, showHomeIcon]);
 
   const isOverflowing = scrollDistance > 0;
+  const justifyClass = align === 'center' && !isOverflowing ? 'justify-center' : 'justify-start';
+  const homeHref = getLocalizedUrl('/');
+  const separatorClass = isDark ? 'text-[#042012]/50' : 'text-white/60';
 
   return (
     <div
       ref={containerRef}
       className={`overflow-hidden w-full ${className}`}
     >
-      {/* Self-contained styling for marquee bounce to bypass potential CSS module caching/issues */}
       {isOverflowing && (
         <style dangerouslySetInnerHTML={{ __html: `
           @keyframes marqueeBounce-${scrollDistance} {
@@ -106,16 +131,28 @@ export default function Breadcrumb({
       )}
       <nav
         ref={contentRef}
-        className={`flex items-center space-x-2 text-sm md:text-base ${isDark ? 'text-[#042012]' : 'text-white'} ${
-          isOverflowing ? 'w-max justify-start custom-marquee-active' : 'w-full justify-center'
-        } whitespace-nowrap`}
+        className={`flex items-center gap-x-2 text-sm md:text-base ${isDark ? 'text-[#042012]' : 'text-white'} ${
+          isOverflowing ? 'w-max custom-marquee-active' : 'w-full'
+        } ${justifyClass} whitespace-nowrap`}
         aria-label="Breadcrumb"
       >
+        {showHomeIcon && (
+          <Link
+            href={homeHref}
+            className={`inline-flex shrink-0 items-center transition-colors ${
+              isDark ? 'hover:text-[#042012]/80' : 'hover:text-white/80'
+            }`}
+            aria-label="Home"
+          >
+            <HomeIcon className="h-4 w-4 sm:h-[1.05rem] sm:w-[1.05rem]" />
+          </Link>
+        )}
+
         {items.map((item, index) => {
           const isLast = index === items.length - 1;
 
           return (
-            <React.Fragment key={index}>
+            <React.Fragment key={`${item.label}-${index}`}>
               {item.href && !isLast ? (
                 <Link
                   href={getLocalizedUrl(item.href)}
@@ -129,7 +166,9 @@ export default function Breadcrumb({
                 </span>
               )}
               {!isLast && (
-                <span className={`mx-1 ${isDark ? 'text-[#042012]/50' : 'text-white/60'}`}>{'\u00BB'}</span>
+                <span className={separatorClass} aria-hidden="true">
+                  &gt;
+                </span>
               )}
             </React.Fragment>
           );
@@ -138,4 +177,3 @@ export default function Breadcrumb({
     </div>
   );
 }
-

@@ -1,0 +1,234 @@
+/*
+  Responsive slanted-panel layout.
+
+  - Phones (< 768px): slanted panels in a 2-column stack (2 / 2 / 1 ...).
+  - Tablet and up: all panels in one row, sized fluidly from the section width.
+
+  Everything is driven from --slot (panel width). The section is a size container,
+  so 100cqw is the real available width (no scrollbar-width error like 100vw).
+  The right padding reserves the skew overhang, so the group stays visually centered
+  without hand-tuned translateX offsets.
+*/
+
+.section {
+  position: relative;
+  width: 100%;
+  container-type: inline-size;
+  overflow-x: clip;
+  overflow-y: visible;
+  background: #ffffff;
+  padding: 2rem 0 0;
+  margin-bottom: -0.5rem;
+}
+
+.track {
+  /* Layout knobs (phone defaults) */
+  --cols: 2;
+  --pad: 0.75rem;
+  --gap: 0.5rem;
+  --skew: 10deg;
+  --tan: 0.1763; /* tan(--skew) */
+  --zone: 125px; /* room reserved above the portraits for name / role */
+  --portrait-side: 1.1; /* side portrait height as a multiple of --slot */
+  --portrait-center: 1.25;
+  --portrait-w-side: 128%;
+  --portrait-w-center: 136%;
+  --slot-max: 190px;
+
+  /* Derived sizes */
+  --tall-k: calc(var(--portrait-side) + 0.26);
+  --slot: min(
+    var(--slot-max),
+    calc(
+      (
+          100cqw - 2 * var(--pad) - (var(--cols) - 1) * var(--gap) - var(--tan) * var(--zone) -
+            1px
+        ) / (var(--cols) + var(--tan) * var(--tall-k))
+    )
+  );
+  --short-h: calc(var(--slot) * var(--portrait-side) + var(--zone));
+  --tall-h: calc(var(--slot) * var(--tall-k) + var(--zone));
+  --overhang: calc(var(--tan) * var(--tall-h));
+  --fade: calc(var(--slot) * 0.24);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 1.25rem var(--gap);
+  width: 100%;
+  margin: 0 auto;
+  /* Right padding holds the skew overhang so the group looks centered */
+  padding: 0 calc(var(--pad) + var(--overhang)) 0 var(--pad);
+}
+
+/* Unskewed slot: owns size and lets the portrait sit outside the parallelogram */
+.slot {
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--slot);
+  overflow: visible;
+}
+
+.slotShort {
+  height: var(--short-h);
+}
+
+.slotTall {
+  height: var(--tall-h);
+}
+
+/* Skewed green parallelogram — text only */
+.panel {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: skewX(calc(var(--skew) * -1));
+  transform-origin: bottom center;
+}
+
+.panelBg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.toneOuter {
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 18%, rgb(255 255 255 / 0.08), transparent 55%),
+    linear-gradient(180deg, #042012 0%, #0a3d1b 28%, #14632a 58%, #1f7a34 82%, rgb(31 122 52 / 0) 100%);
+}
+
+.toneMid {
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 18%, rgb(255 255 255 / 0.12), transparent 55%),
+    linear-gradient(180deg, #0a3d1b 0%, #147a32 30%, #2ea043 58%, #7bc91f 82%, rgb(123 201 31 / 0) 100%);
+}
+
+.toneCenter {
+  background:
+    radial-gradient(ellipse 120% 70% at 50% 16%, rgb(255 255 255 / 0.18), transparent 52%),
+    linear-gradient(180deg, #0f5c24 0%, #1f9a3a 26%, #58c21a 54%, #a1df0a 78%, rgb(161 223 10 / 0) 100%);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: clamp(0.9rem, calc(var(--slot) * 0.1), 1.55rem)
+    clamp(0.5rem, calc(var(--slot) * 0.075), 1.25rem) 0;
+  transform: skewX(var(--skew));
+  transform-origin: center top;
+}
+
+.textBlock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 0.3rem;
+  /* The slanted edge moves left as text goes down — nudge text so it stays inside */
+  transform: translateX(calc(var(--tan) * var(--zone) * -0.4));
+}
+
+.name {
+  margin: 0;
+  max-width: 100%;
+  color: #ffffff;
+  font-size: clamp(0.76rem, calc(var(--slot) / 14), 1.12rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-wrap: balance;
+}
+
+.divider {
+  display: block;
+  width: clamp(1.75rem, calc(var(--slot) * 0.1), 2.4rem);
+  height: 2px;
+  margin: 0.5rem 0 0.45rem;
+  background: #a1df0a;
+  border-radius: 999px;
+}
+
+.role {
+  margin: 0;
+  max-width: 100%;
+  color: rgb(255 255 255 / 0.95);
+  font-size: clamp(0.64rem, calc(var(--slot) / 19), 0.88rem);
+  font-weight: 500;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* Portrait lives outside the parallelogram clip, layered in front.
+   Sized from --slot so every side portrait is identical; same baseline and
+   same fade distance for all portraits. */
+.portrait {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  z-index: 2;
+  width: var(--portrait-w-side);
+  height: calc(var(--slot) * var(--portrait-side));
+  transform: translateX(-50%);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 var(--fade), #000 100%);
+  mask-image: linear-gradient(to top, transparent 0, #000 var(--fade), #000 100%);
+}
+
+.portraitCenter {
+  width: var(--portrait-w-center);
+  height: calc(var(--slot) * var(--portrait-center));
+}
+
+.portraitImage {
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+/* Tablet: all five panels in one row */
+@media (min-width: 768px) {
+  .section {
+    padding: 2.75rem 0 0;
+    margin-bottom: -0.75rem;
+  }
+
+  .track {
+    --cols: 5;
+    --pad: 1rem;
+    --gap: 0.4rem;
+    --skew: 14deg;
+    --tan: 0.2493;
+    --zone: 115px;
+    --portrait-side: 1.19;
+    --portrait-center: 1.395;
+    --portrait-w-side: 132%;
+    --portrait-w-center: 140%;
+    --slot-max: 268px;
+
+    flex-wrap: nowrap;
+    gap: 0 var(--gap);
+  }
+}
+
+/* Desktop */
+@media (min-width: 1024px) {
+  .section {
+    padding: 3.25rem 0 0;
+    margin-bottom: -1rem;
+  }
+
+  .track {
+    --pad: 1.5rem;
+    --gap: 0.55rem;
+    --zone: 110px;
+    --portrait-w-side: 136%;
+    --portrait-w-center: 144%;
+  }
+}

@@ -28,7 +28,7 @@ export default async function BoardOfManagementPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#F6F8F3]">
+    <div className="min-h-screen bg-white">
       <PageHero
         title={viewModel.hero.title}
         breadcrumbItems={viewModel.hero.breadcrumbItems}

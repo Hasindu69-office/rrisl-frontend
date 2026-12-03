@@ -27,7 +27,7 @@ export default async function SeniorManagementPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] pb-2">
+    <div className="min-h-screen bg-[#FFFFFF] pb-48 md:pb-52 lg:pb-56">
       <PageHero
         title={viewModel.hero.title}
         breadcrumbItems={viewModel.hero.breadcrumbItems}
@@ -35,9 +35,7 @@ export default async function SeniorManagementPage({
         backgroundImageAlt={viewModel.hero.backgroundImageAlt}
         locale={locale}
       />
-      <div className="mb-64 md:mb-72 lg:mb-72">
-        <SeniorManagementShowcaseSection items={viewModel.items} />
-      </div>
+      <SeniorManagementShowcaseSection items={viewModel.items} />
     </div>
   );
 }

@@ -22,7 +22,7 @@ export interface BoardSectionTitleViewModel {
 export interface BoardMemberCardViewModel {
   name: string;
   descriptor?: string;
-  organizationText?: string;
+  organizationLines?: string[];
   imageSrc: string;
   imageAlt: string;
 }
@@ -86,9 +86,8 @@ function mapSectionTitle(
 }
 
 function mapBoardMember(member: BoardMember): BoardMemberCardViewModel {
-  const organizationText = member.OrganizationLines?.map((line) => line?.Text?.trim())
-    .filter((line): line is string => Boolean(line))
-    .join(', ');
+  const organizationLines = member.OrganizationLines?.map((line) => line?.Text?.trim())
+    .filter((line): line is string => Boolean(line));
 
   const imageSrc =
     getOptimizedImageUrl(member.ProfileImage, 'medium') ||
@@ -99,7 +98,7 @@ function mapBoardMember(member: BoardMember): BoardMemberCardViewModel {
   return {
     name: member.FullName,
     descriptor: member.Position,
-    organizationText: organizationText || undefined,
+    organizationLines: organizationLines?.length ? organizationLines : undefined,
     imageSrc,
     imageAlt: member.ImageAlt || member.ProfileImage?.alternativeText || member.FullName,
   };
