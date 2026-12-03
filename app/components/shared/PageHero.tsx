@@ -41,9 +41,9 @@ export default async function PageHero({
 
   return (
     <section
-      className={`${styles.heroRoot} relative min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[480px] flex flex-col overflow-hidden`}
+      className={`${styles.heroRoot} relative z-[150] min-h-[220px] sm:min-h-[280px] md:min-h-[360px] lg:min-h-[440px] xl:min-h-[480px] flex flex-col overflow-visible`}
     >
-      <div className={`${styles.backgroundReveal} absolute inset-0 z-0`}>
+      <div className={`${styles.backgroundReveal} absolute inset-0 z-0 overflow-hidden`}>
         <PageHeroBackground
           src={backgroundImage}
           alt={backgroundImageAlt}
@@ -60,7 +60,7 @@ export default async function PageHero({
         />
       </div>
 
-      <div className="relative z-50">
+      <div className="relative z-[160]">
         <Header locale={locale} />
       </div>
 
