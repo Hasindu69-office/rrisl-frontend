@@ -1,70 +1,16 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import type { HomeUpdateSliderItem } from '@/app/lib/types';
+import { isLocalhostAssetUrl } from '@/app/lib/strapi';
+import type { HomeUpdateSliderImage, HomeUpdateSliderItem } from '@/app/lib/types';
 import { addLocaleToUrl } from '@/app/lib/locale';
 import { useSearchParams } from 'next/navigation';
 import { NEWS_AND_BLOGS_ROUTE } from '@/app/lib/news/pageData';
 
 interface AnnouncementSliderProps {
   items: HomeUpdateSliderItem[];
-  label?: string;
-}
-
-function renderAnnouncementLabel(label: string): React.ReactNode {
-  if (!label) {
-    return null;
-  }
-
-  if (label.includes('\n')) {
-    const lines = label.split('\n');
-    return lines.map((line, index) => (
-      <React.Fragment key={`${line}-${index}`}>
-        {index > 0 && <br />}
-        {line}
-      </React.Fragment>
-    ));
-  }
-
-  const words = label.trim().split(/\s+/);
-  if (words.length <= 1) {
-    return label;
-  }
-
-  const lastWord = words[words.length - 1];
-  const firstLine = words.slice(0, -1).join(' ');
-
-  return (
-    <>
-      {firstLine}
-      <br />
-      {lastWord}
-    </>
-  );
-}
-
-/**
- * Extract plain text from RichTextBlock array (for summary)
- */
-function extractTextFromSummary(summary: string | null): string {
-  if (!summary) return '';
-  // If it's already a string, return it
-  if (typeof summary === 'string') {
-    // Remove HTML tags if present
-    return summary.replace(/<[^>]*>/g, '').trim();
-  }
-  return '';
-}
-
-/**
- * Limit text to a specific number of words
- */
-function limitWords(text: string, maxWords: number = 5): string {
-  if (!text) return '';
-  const words = text.split(/\s+/);
-  if (words.length <= maxWords) return text;
-  return words.slice(0, maxWords).join(' ') + '...';
 }
 
 /**
@@ -81,10 +27,7 @@ function formatTitle(title: string): string {
   return words.join(' ');
 }
 
-export default function AnnouncementSlider({
-  items,
-  label = 'Research & Institute Updates',
-}: AnnouncementSliderProps) {
+export default function AnnouncementSlider({ items }: AnnouncementSliderProps) {
   const searchParams = useSearchParams();
   const currentLocale = searchParams.get('locale') || 'en';
   const [currentIndex, setCurrentIndex] = useState(() => items.length);
@@ -154,94 +97,37 @@ export default function AnnouncementSlider({
   // Use default desktop values during SSR to prevent hydration mismatch
   const isMobile = windowWidth > 0 && windowWidth < 640;
   const isTablet = windowWidth >= 640 && windowWidth < 1024;
-  const isDesktop = windowWidth === 0 || windowWidth >= 1024;
-  const isWideDesktop = windowWidth >= 1600;
 
-  // Card dimensions
+  // Card dimensions. The track fills whatever width the parent gives it (the cards
+  // simply overflow and get clipped), so only the card size needs to scale.
   const baseCardWidth = 303;
   const baseCardGap = 16;
+  const mobileScale = 0.85;
+  const tabletScale = 0.92;
 
-  // Scale factors - reduced mobile scale to fit better in viewport
-  const mobileScale = 0.4; // 40% of original size for mobile (smaller)
-  const tabletScale = 0.7; // 70% of original size for tablet
-
-  // Calculate scale and visible cards
   const scale = isMobile ? mobileScale : isTablet ? tabletScale : 1;
-  const visibleCards = isMobile ? 1 : isTablet ? 2 : 3;
-  const desktopVisibleCardRatio = 2.5;
-
-  // Calculate actual dimensions (scaled)
   const cardWidth = baseCardWidth * scale;
   const cardGap = baseCardGap * scale;
 
-  // Calculate container width (based on scaled dimensions)
-  const calculatedWidth = isDesktop
-    ? (cardWidth * desktopVisibleCardRatio) + (cardGap * Math.floor(desktopVisibleCardRatio))
-    : (cardWidth * visibleCards) + (cardGap * (visibleCards - 1));
-
-  // For tablet, ensure container doesn't exceed available viewport space
-  // Account for title section width, gaps, and padding
-  const titleEstimatedWidth = isMobile ? 100 : isTablet ? 180 : 0;
-  const gapAndPadding = isMobile ? 20 : isTablet ? 60 : 0;
-  const maxAvailableWidth = isTablet && windowWidth > 0
-    ? Math.max(0, windowWidth - titleEstimatedWidth - gapAndPadding)
-    : calculatedWidth;
-
-  // Use the smaller of calculated width or max available width (only for tablet)
-  const containerWidth = isTablet
-    ? Math.min(calculatedWidth, maxAvailableWidth)
-    : calculatedWidth;
-
-  // The transform value calculation is now simpler
   const transformValue = currentIndex * (cardWidth + cardGap);
+  const activeIndex = totalItems > 0 ? ((currentIndex % totalItems) + totalItems) % totalItems : 0;
+
+  const goToItem = (index: number) => {
+    setTransitionEnabled(true);
+    setCurrentIndex(totalItems + index);
+  };
 
   if (items.length === 0) {
     return null;
   }
 
   return (
-    <div
-      className="w-full flex flex-row items-center gap-6 md:gap-6 lg:gap-18 max-[490px]:mt-[-125px] max-[550px]:mt-[-145px] max-[770px]:mt-[-650px] max-[825px]:mt-[-600px] max-[920px]:mt-[-650px]"
-      style={{
-        overflow: 'visible',
-        position: 'relative',
-        maxWidth: '100%',
-        marginLeft: isMobile ? '-16px' : isDesktop ? '0' : '0', // Remove any container padding on mobile, keep desktop original
-      }}
-    >
-      {/* Left: Title Section */}
+    <div className="w-full min-w-0" style={{ position: 'relative' }}>
+      {/* Slider track - fills the available width, extra cards are clipped */}
       <div
-        className="flex flex-col gap-2 md:gap-3 lg:gap-4 flex-shrink-0 items-start ml-[100px] pl-0 max-[1024px]:ml-0 max-[1024px]:pl-6 max-[432px]:ml-8 max-[415px]:ml-6 max-[392px]:ml-4 max-[376px]:ml-2 max-[640px]:pl-0 max-[550px]:ml-16"
-        style={{
-          position: 'relative',
-          zIndex: 10,
-          transform: isMobile
-            ? 'translateX(0) translateY(0)'
-            : isTablet
-              ? 'translateX(-20px) translateY(40px)'
-              : isWideDesktop
-                ? 'translateX(-190px) translateY(100px)'
-                : 'translateX(-100px) translateY(100px)'
-        }}
-      >
-        {/* Main Title with Gradient */}
-        <h2
-          className="lg:-mt-22 font-semibold bg-gradient-to-r from-[#20C997] to-[#A1DF0A] bg-clip-text text-transparent text-[19px] md:text-[28px] lg:text-[40px] xl:text-[50px] md:ml-14 ml-0"
-          style={{
-            lineHeight: '130%',
-          }}
-        >
-          {renderAnnouncementLabel(label)}
-        </h2>
-      </div>
-
-      {/* Right: Slider Container - Responsive cards */}
-      <div
-        className="relative flex-shrink"
+        className="relative w-full"
         style={{
           overflow: 'hidden',
-          width: isMobile ? `${cardWidth + 12}px` : `${containerWidth}px`,
-          maxWidth: isMobile ? 'calc(100vw - 80px)' : isTablet ? `${maxAvailableWidth}px` : 'none',
           minWidth: 0,
         }}
       >
@@ -259,9 +145,6 @@ export default function AnnouncementSlider({
 
             // Leftmost card in current view is "selected"
             const isSelected = index === currentIndex;
-
-            const fullSummary = extractTextFromSummary(actualItem?.summary || null);
-            const summaryText = limitWords(fullSummary, 35);
 
             return (
               <div
@@ -344,32 +227,24 @@ export default function AnnouncementSlider({
                     }}
                   >
                     <div
-                      className={`w-full h-full pl-6 pr-6 pb-6 flex flex-col ${transitionEnabled ? 'transition-all duration-300' : ''} ${isSelected
+                      className={`w-full h-full px-5 pb-5 flex flex-col ${transitionEnabled ? 'transition-all duration-300' : ''} ${isSelected
                         ? 'bg-[#0F3F1D] text-white'
                         : 'bg-white text-[#0F3F1D]'
                         }`}
                       style={{
-                        paddingTop: '40px',
+                        paddingTop: '34px',
                       }}
                     >
-                      {/* Title */}
+                      {/* Title - width capped so it clears the circle action */}
                       <div
-                        className={`mb-2 overflow-hidden flex flex-col justify-start
-                          w-[180px] min-h-[50px]
-                          md:w-[180px] md:min-h-[60px]
-                          lg:w-[201px] lg:min-h-[75px]
-                          ${isSelected ? 'text-white' : 'text-[#0F3F1D]'}
-                        `}
+                        className={`mb-3 w-[196px] h-[72px] flex-shrink-0 overflow-hidden ${isSelected ? 'text-white' : 'text-[#0F3F1D]'}`}
                       >
                         <h3
-                          className="m-0 whitespace-pre-line break-words font-semibold
-                            text-[19px] leading-[28px]
-                            md:text-[16px] md:leading-[33px]
-                            lg:text-[16px] lg:leading-[30px]"
+                          className="m-0 break-words font-semibold text-[16px] leading-[24px]"
                           style={{
                             whiteSpace: 'normal',
                             display: '-webkit-box',
-                            WebkitLineClamp: isMobile ? 3 : isTablet ? 4 : 4,
+                            WebkitLineClamp: 3,
                             WebkitBoxOrient: 'vertical',
                             overflow: 'hidden',
                           }}
@@ -378,25 +253,13 @@ export default function AnnouncementSlider({
                         </h3>
                       </div>
 
-                      {/* Summary */}
-                      {summaryText && (
-                        <p
-                          className={`font-normal
-                            text-[16px] leading-[25px]
-                            md:text-[14px] md:leading-[28px]
-                            lg:text-[14px] lg:leading-[28px]
-                            ${isSelected ? 'text-white/90' : 'text-[#0F3F1D]/80'}
-                          `}
-                          style={{
-                            display: '-webkit-box',
-                            WebkitLineClamp: isMobile ? 5 : isTablet ? 4 : 4,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}
-                        >
-                          {summaryText}
-                        </p>
-                      )}
+                      {/* Featured image */}
+                      <ImageCollage
+                        featured={{ src: actualItem.imageSrc, alt: actualItem.imageAlt }}
+                        gallery={actualItem.galleryImages || []}
+                        kindLabel={actualItem.kind === 'announcement' ? 'Announcement' : 'Article'}
+                        isSelected={isSelected}
+                      />
 
                     </div>
                   </div>
@@ -407,6 +270,161 @@ export default function AnnouncementSlider({
         </div>
       </div>
 
+      {/* Progress dots - active item is a longer pill */}
+      {totalItems > 1 && (
+        <div className="mt-5 flex items-center justify-center gap-2">
+          {items.map((item, index) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-label={`Go to item ${index + 1}`}
+              aria-current={activeIndex === index}
+              onClick={() => goToItem(index)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${activeIndex === index
+                ? 'w-8 bg-[#2E7D32]'
+                : 'w-5 bg-[#D0D5DD] hover:bg-[#A8B3A0]'
+                }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const MAX_GALLERY_TILES = 3;
+
+interface ImageCollageProps {
+  featured: HomeUpdateSliderImage;
+  gallery: HomeUpdateSliderImage[];
+  kindLabel: string;
+  isSelected: boolean;
+}
+
+/**
+ * Bento-style collage: the featured image is the hero tile, up to three gallery
+ * images tile around it. Layout adapts to however many images exist.
+ */
+function ImageCollage({ featured, gallery, kindLabel, isSelected }: ImageCollageProps) {
+  const visibleGallery = gallery.slice(0, MAX_GALLERY_TILES);
+  const hiddenCount = Math.max(0, gallery.length - visibleGallery.length);
+  const tileCount = 1 + visibleGallery.length;
+
+  const gridTemplate: Record<number, { columns: string; rows: string }> = {
+    1: { columns: '1fr', rows: '1fr' },
+    2: { columns: '1.5fr 1fr', rows: '1fr' },
+    3: { columns: '1.5fr 1fr', rows: '1fr 1fr' },
+    4: { columns: '1.5fr 1fr 1fr', rows: '1fr 1fr' },
+  };
+
+  // Grid placement per tile: [featured, gallery0, gallery1, gallery2]
+  const placements: Record<number, Array<{ column: string; row: string }>> = {
+    1: [{ column: '1', row: '1' }],
+    2: [
+      { column: '1', row: '1' },
+      { column: '2', row: '1' },
+    ],
+    3: [
+      { column: '1', row: '1 / 3' },
+      { column: '2', row: '1' },
+      { column: '2', row: '2' },
+    ],
+    4: [
+      { column: '1', row: '1 / 3' },
+      { column: '2 / 4', row: '1' },
+      { column: '2', row: '2' },
+      { column: '3', row: '2' },
+    ],
+  };
+
+  const template = gridTemplate[tileCount];
+  const placement = placements[tileCount];
+
+  return (
+    <div
+      className="relative grid min-h-0 flex-1 gap-[6px]"
+      style={{
+        gridTemplateColumns: template.columns,
+        gridTemplateRows: template.rows,
+      }}
+    >
+      {/* Hero tile */}
+      <div
+        className={`relative min-h-0 min-w-0 overflow-hidden rounded-[18px] ring-1 transition-shadow duration-300 ${isSelected ? 'ring-[#A1DF0A]/70' : 'ring-[#2E7D32]/20'}`}
+        style={{ gridColumn: placement[0].column, gridRow: placement[0].row }}
+      >
+        {featured.src && (
+          <Image
+            src={featured.src}
+            alt={featured.alt}
+            fill
+            sizes={tileCount === 1 ? '263px' : '160px'}
+            className={`object-cover transition-all duration-700 ease-out ${isSelected ? 'scale-105 saturate-100' : 'scale-100 saturate-[0.7]'}`}
+            unoptimized={isLocalhostAssetUrl(featured.src)}
+          />
+        )}
+
+        {/* Soft tint on inactive cards + brand gradient so the pill stays legible */}
+        <div
+          className={`absolute inset-0 transition-opacity duration-300 ${isSelected ? 'opacity-0' : 'opacity-100'}`}
+          style={{ backgroundColor: 'rgba(15, 63, 29, 0.10)' }}
+        />
+        <div
+          className="absolute inset-x-0 bottom-0 h-1/2"
+          style={{
+            background: 'linear-gradient(to top, rgba(15, 63, 29, 0.6), rgba(15, 63, 29, 0))',
+          }}
+        />
+        <span className="absolute bottom-2 left-2 rounded-full bg-[#2E7D32] px-3 py-1 text-[11px] font-medium leading-none text-white">
+          {kindLabel}
+        </span>
+      </div>
+
+      {/* Gallery tiles - stagger in when the card becomes active */}
+      {visibleGallery.map((image, tileIndex) => {
+        const isLastTile = tileIndex === visibleGallery.length - 1;
+        const tilePlacement = placement[tileIndex + 1];
+
+        return (
+          <div
+            key={`${image.src}-${tileIndex}`}
+            className="relative min-h-0 min-w-0 overflow-hidden rounded-[12px]"
+            style={{
+              gridColumn: tilePlacement.column,
+              gridRow: tilePlacement.row,
+              opacity: isSelected ? 1 : 0.85,
+              transform: isSelected ? 'translateY(0) scale(1)' : 'translateY(6px) scale(0.96)',
+              transition: 'opacity 500ms ease, transform 500ms ease',
+              transitionDelay: isSelected ? `${120 + tileIndex * 90}ms` : '0ms',
+              boxShadow: isSelected
+                ? '0 0 0 1px rgba(161, 223, 10, 0.45)'
+                : '0 0 0 1px rgba(46, 125, 50, 0.2)',
+            }}
+          >
+            <Image
+              src={image.src}
+              alt={image.alt}
+              fill
+              sizes="130px"
+              className={`object-cover transition-all duration-700 ease-out ${isSelected ? 'saturate-100' : 'saturate-[0.7]'}`}
+              unoptimized={isLocalhostAssetUrl(image.src)}
+            />
+            <div
+              className={`absolute inset-0 transition-opacity duration-300 ${isSelected ? 'opacity-0' : 'opacity-100'}`}
+              style={{ backgroundColor: 'rgba(15, 63, 29, 0.10)' }}
+            />
+
+            {isLastTile && hiddenCount > 0 && (
+              <div
+                className="absolute inset-0 flex items-center justify-center text-[15px] font-semibold text-white"
+                style={{ backgroundColor: 'rgba(15, 63, 29, 0.6)' }}
+              >
+                +{hiddenCount}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

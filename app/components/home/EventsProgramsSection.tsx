@@ -13,76 +13,20 @@ import {
   getEventStatus,
   type EventItem,
 } from '@/app/lib/events/pageData';
+import {
+  CALENDAR_WEEKDAY_LABELS,
+  buildCalendarDays,
+  formatMonthYear,
+  toLocalDateKey,
+} from '@/app/lib/events/calendar';
 import type { HomeEventsProgramsSectionViewModel } from '@/app/lib/home/eventsProgramsSection';
 
-const MONTHS = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-const WEEKDAY_LABELS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+const WEEKDAY_LABELS = CALENDAR_WEEKDAY_LABELS;
 
 const LIST_PAGE_SIZE = 5;
 const TODAY = new Date();
 const INITIAL_MONTH = TODAY.getMonth();
 const INITIAL_YEAR = TODAY.getFullYear();
-
-function formatMonthYear(year: number, month: number) {
-  return `${MONTHS[month]} ${year}`;
-}
-
-function toLocalDateKey(date: Date) {
-  const year = date.getFullYear();
-  const month = `${date.getMonth() + 1}`.padStart(2, '0');
-  const day = `${date.getDate()}`.padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-}
-
-function buildCalendarDays(year: number, month: number) {
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-  const previousMonthLastDay = new Date(year, month, 0);
-
-  const daysFromPreviousMonth = (firstDay.getDay() + 6) % 7;
-  const daysInCurrentMonth = lastDay.getDate();
-  const trailingDays = (7 - ((daysFromPreviousMonth + daysInCurrentMonth) % 7)) % 7;
-
-  const days: Array<{ date: Date; isCurrentMonth: boolean }> = [];
-
-  for (let index = daysFromPreviousMonth; index > 0; index -= 1) {
-    days.push({
-      date: new Date(year, month - 1, previousMonthLastDay.getDate() - index + 1),
-      isCurrentMonth: false,
-    });
-  }
-
-  for (let day = 1; day <= daysInCurrentMonth; day += 1) {
-    days.push({
-      date: new Date(year, month, day),
-      isCurrentMonth: true,
-    });
-  }
-
-  for (let day = 1; day <= trailingDays; day += 1) {
-    days.push({
-      date: new Date(year, month + 1, day),
-      isCurrentMonth: false,
-    });
-  }
-
-  return days;
-}
 
 interface EventsProgramsSectionProps {
   section: HomeEventsProgramsSectionViewModel;

@@ -46,23 +46,26 @@ export interface HeroAnnouncementItem {
   locale?: string;
 }
 
+export interface HomeUpdateSliderImage {
+  src: string;
+  alt: string;
+}
+
+interface HomeUpdateSliderItemBase {
+  id: string;
+  title: string;
+  /** Featured image - the hero tile of the collage. */
+  imageSrc: string;
+  imageAlt: string;
+  /** Extra gallery images (already de-duplicated against the featured image). */
+  galleryImages: HomeUpdateSliderImage[];
+  publishedAt?: string;
+  slug: string;
+}
+
 export type HomeUpdateSliderItem =
-  | {
-      id: string;
-      kind: 'announcement';
-      title: string;
-      summary: string;
-      publishedAt?: string;
-      slug: string;
-    }
-  | {
-      id: string;
-      kind: 'article';
-      title: string;
-      summary: string;
-      publishedAt?: string;
-      slug: string;
-    };
+  | (HomeUpdateSliderItemBase & { kind: 'announcement' })
+  | (HomeUpdateSliderItemBase & { kind: 'article' });
 
 export interface AnnouncementSection {
   id: number;

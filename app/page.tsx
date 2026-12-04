@@ -36,12 +36,14 @@ import {
   formatArticleDate,
   getFeaturedArticle,
   getPrimaryCategory,
+  mapNewsArticle,
   mapNewsArticles,
   mapNewsPageData,
   NEWS_AND_BLOGS_ROUTE,
 } from '@/app/lib/news/pageData';
 import { mapEventsPageData } from '@/app/lib/events/pageData';
 import HomeHeroWithHeader from './components/home/HomeHeroWithHeader';
+import NewsEventsSection from './components/home/NewsEventsSection';
 import IndustrySupportSection from './components/home/IndustrySupportSection';
 import ResearchSection from './components/home/ResearchSection';
 import DataInsightsSection from './components/home/DataInsightsSection';
@@ -285,14 +287,24 @@ export default async function Home({ searchParams }: HomeProps) {
   const updateSliderItems: HomeUpdateSliderItem[] = [
     ...announcementArticles,
     ...regularArticles,
-  ].map((article) => ({
-    id: `article-${article.documentId || article.id}`,
-    kind: isAnnouncementArticle(article) ? 'announcement' : 'article',
-    title: article.title!.trim(),
-    summary: article.summary?.trim() || '',
-    publishedAt: article.publishedAt,
-    slug: article.slug!.trim(),
-  }));
+  ].map((article) => {
+    const mapped = mapNewsArticle(article);
+
+    return {
+      id: `article-${article.documentId || article.id}`,
+      kind: isAnnouncementArticle(article) ? 'announcement' : 'article',
+      title: article.title!.trim(),
+      imageSrc: mapped?.featuredImage || '',
+      imageAlt: mapped?.featuredImageAlt || article.title!.trim(),
+      galleryImages: (mapped?.galleryImages || []).filter(
+        (image, index, all) =>
+          image.src !== mapped?.featuredImage &&
+          all.findIndex((other) => other.src === image.src) === index
+      ),
+      publishedAt: article.publishedAt,
+      slug: article.slug!.trim(),
+    };
+  });
   const featuredNewsArticle = getFeaturedArticle(newsArticles);
   const homepageNewsArticles = newsArticles
     .filter((article) => article.slug !== featuredNewsArticle?.slug)
@@ -337,13 +349,27 @@ export default async function Home({ searchParams }: HomeProps) {
           researchMegaMenuImages={researchMegaMenuImages}
           researchManagersMenuCopy={researchManagersMenuCopy}
           headerCta={headerCta}
-          updateSliderItems={showAnnouncementCard ? updateSliderItems : []}
-          announcementLabel={announcementLabel}
+        />
+      </Suspense>
+
+      {/* News & Events: events calendar + latest news slider */}
+      <Suspense fallback={null}>
+        <NewsEventsSection
+          items={showAnnouncementCard ? updateSliderItems : []}
+          label={announcementLabel}
+          eventsCalendar={{
+            events: homeEventsProgramsSection.events,
+            upcomingLabel: homeEventsProgramsSection.upcomingLabel,
+            pastLabel: homeEventsProgramsSection.pastLabel,
+            title:
+              `${homeEventsProgramsSection.titlePart1}${homeEventsProgramsSection.titlePart2}`.trim(),
+            emptyMessage: homeEventsProgramsSection.upcomingEmptyTitle,
+          }}
         />
       </Suspense>
 
       {/* Announcement Content Section */}
-      <div className="mt-2 md:mt-6 lg:mt-56">
+      <div className="mt-6">
         <RubberAnnouncement
           tagText={aboutSection.eyebrow}
           titlePart1={aboutSection.title}

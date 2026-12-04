@@ -8,7 +8,6 @@ import type {
   GlobalLayout,
   HeaderCtaItem,
   Hero,
-  HomeUpdateSliderItem,
   MenuItem,
   ResearchMegaMenuImages,
   ResearchManagersMenuCopy,
@@ -27,8 +26,6 @@ import LogoSection from '../header/LogoSection';
 import Navigation from '../header/Navigation';
 import HeaderActions from '../header/HeaderActions';
 import HeroStatistics from './HeroStatistics';
-import AnnouncementSlider from './AnnouncementSlider';
-
 interface HomeHeroWithHeaderProps {
   heroes: Hero[];
   globalLayout: GlobalLayout | null;
@@ -36,8 +33,6 @@ interface HomeHeroWithHeaderProps {
   researchMegaMenuImages: ResearchMegaMenuImages;
   researchManagersMenuCopy: ResearchManagersMenuCopy;
   headerCta?: HeaderCtaItem | null;
-  updateSliderItems?: HomeUpdateSliderItem[];
-  announcementLabel?: string;
   statistics?: HeroStatisticItem[];
 }
 
@@ -51,8 +46,6 @@ export default function HomeHeroWithHeader({
   researchMegaMenuImages,
   researchManagersMenuCopy,
   headerCta = null,
-  updateSliderItems = [],
-  announcementLabel,
   statistics,
 }: HomeHeroWithHeaderProps) {
   const searchParams = useSearchParams();
@@ -147,7 +140,7 @@ export default function HomeHeroWithHeader({
   return (
     <section className="relative md:min-h-screen flex flex-col overflow-x-clip">
       {totalSlides > 0 && (
-        <div className="absolute top-0 left-0 w-full h-[75%] lg:w-full lg:h-full z-0">
+        <div className="absolute top-0 left-0 w-full h-full z-0">
           <div className="hidden lg:block absolute top-0 left-0 w-full h-full">
             {heroes.map((hero, index) => {
               const imageUrl = getHeroDesktopImage(hero, index);
@@ -175,7 +168,7 @@ export default function HomeHeroWithHeader({
             })}
           </div>
 
-          <div className="hidden md:block lg:hidden absolute top-0 left-0 w-full z-0" style={{ height: '85%', minHeight: '600px' }}>
+          <div className="hidden md:block lg:hidden absolute top-0 left-0 h-full w-full z-0">
             {heroes.map((hero, index) => {
               const imageUrl = getHeroDesktopImage(hero, index);
               if (!imageUrl) return null;
@@ -202,7 +195,7 @@ export default function HomeHeroWithHeader({
             })}
           </div>
 
-          <div className="block md:hidden absolute top-0 left-0 w-full z-0" style={{ height: '80%', minHeight: '500px' }}>
+          <div className="block md:hidden absolute top-0 left-0 h-full w-full z-0">
             {heroes.map((hero, index) => {
               const imageUrl = getHeroMobileImage(hero, index);
               if (!imageUrl) return null;
@@ -268,7 +261,7 @@ export default function HomeHeroWithHeader({
       </div>
 
       <div className="flex-1 flex items-start relative z-10 mt-6 md:mt-8 lg:mt-[120px]">
-        <div className="container mx-auto px-4 pt-4 md:pt-6 pb-8 md:pb-12 w-full max-w-[1440px]">
+        <div className="container mx-auto px-4 pt-4 md:pt-6 pb-24 md:pb-36 lg:pb-12 w-full max-w-[1440px]">
           <div
             className={`grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center hero-banner-sequence ${
               isHeroSequenceReady ? 'hero-sequence-ready' : ''
@@ -453,7 +446,7 @@ export default function HomeHeroWithHeader({
             </div>
 
             <div className="relative flex items-start justify-center lg:justify-end h-auto lg:min-h-[600px]">
-              <div className="relative w-full max-w-lg aspect-square mt-[-100px] max-[1028px]:mt-[-80px] max-[825px]:mt-[-50px] max-[780px]:mt-[-50px] max-[550px]:mt-[-210px] max-[480px]:mt-[-100px] max-[400px]:mt-[-60px] max-[345px]:mt-[-40px]">
+              <div className="relative w-full max-w-lg aspect-square max-md:hidden mt-[-100px] max-[1028px]:mt-[-80px] max-[825px]:mt-[-50px] max-[780px]:mt-[-50px] max-[550px]:mt-[-210px] max-[480px]:mt-[-100px] max-[400px]:mt-[-60px] max-[345px]:mt-[-40px]">
                 {currentHero.badges && (
                   <div
                     key={`desktop-badge-${currentSlide}`}
@@ -624,14 +617,14 @@ export default function HomeHeroWithHeader({
         </div>
       </div>
 
-      <div className="absolute z-20 pointer-events-none bottom-[30%] right-0 md:bottom-[32%] md:right-0 lg:-bottom-2 lg:translate-y-0 lg:-right-4 w-[300px] md:w-[650px] lg:w-[575px] xl:w-[1064px] lg:h-[80px] xl:h-[150px]">
+      <div className="absolute z-20 pointer-events-none bottom-0 right-0 max-lg:translate-y-2 lg:translate-y-0 lg:-right-48 w-[300px] md:w-[650px] lg:w-[575px] xl:w-[1064px] lg:h-[80px] xl:h-[150px]">
         <svg
           width="100%"
           className="h-[80px] md:h-[120px] lg:h-[110px] xl:h-[151px]"
           viewBox="0 0 1077 151"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          preserveAspectRatio="xMinYMin meet"
+          preserveAspectRatio="xMaxYMax meet"
         >
           <g clipPath="url(#clip0_251_42)">
             <path
@@ -647,13 +640,6 @@ export default function HomeHeroWithHeader({
         </svg>
       </div>
 
-      {updateSliderItems.length > 0 && (
-        <div className="absolute bottom-36 md:bottom-0 lg:-bottom-64 xl:-bottom-64 right-0 md:right-0 z-30 pointer-events-auto pr-0 md:pr-8 lg:pr-8 left-[20px] xl:left-auto" style={{ overflow: 'visible' }}>
-          <div className="flex justify-start md:justify-end lg:justify-end" style={{ overflow: 'visible', maxWidth: '100%' }}>
-            <AnnouncementSlider items={updateSliderItems} label={announcementLabel} />
-          </div>
-        </div>
-      )}
     </section>
   );
 }
