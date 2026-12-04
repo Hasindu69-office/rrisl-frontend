@@ -21,11 +21,15 @@ function buildRubberPricePageQuery(locale: string): string {
   return params.toString();
 }
 
-function buildRubberAuctionPricesQuery(): string {
+const DEFAULT_RUBBER_AUCTION_PRICES_PAGE_SIZE = 100;
+
+function buildRubberAuctionPricesQuery(
+  pageSize: number = DEFAULT_RUBBER_AUCTION_PRICES_PAGE_SIZE
+): string {
   const params = new URLSearchParams();
 
   params.set('populate[price]', 'true');
-  params.set('pagination[pageSize]', '100');
+  params.set('pagination[pageSize]', String(pageSize));
   params.set('sort[0]', 'date:desc');
 
   return params.toString();
@@ -50,8 +54,10 @@ export async function getRubberPricePage(
   });
 }
 
-async function fetchRubberAuctionPrices(): Promise<RubberAuctionPrice[]> {
-  const queryString = buildRubberAuctionPricesQuery();
+async function fetchRubberAuctionPrices(
+  pageSize: number = DEFAULT_RUBBER_AUCTION_PRICES_PAGE_SIZE
+): Promise<RubberAuctionPrice[]> {
+  const queryString = buildRubberAuctionPricesQuery(pageSize);
   const url = queryString
     ? `/api/rubber-auction-prices?${queryString}`
     : '/api/rubber-auction-prices';
@@ -87,6 +93,21 @@ export async function getRubberAuctionPrices(): Promise<RubberAuctionPrice[]> {
     return await fetchRubberAuctionPrices();
   } catch (error) {
     console.error('Error fetching rubber auction prices:', error);
+    return [];
+  }
+}
+
+/**
+ * Fetch only the newest auction sheets (sorted by date desc). Used by the home
+ * page widget so we don't pull the full archive. Never throws.
+ */
+export async function getLatestRubberAuctionPrices(
+  limit: number = 6
+): Promise<RubberAuctionPrice[]> {
+  try {
+    return await fetchRubberAuctionPrices(Math.max(1, Math.floor(limit)));
+  } catch (error) {
+    console.error('Error fetching latest rubber auction prices:', error);
     return [];
   }
 }

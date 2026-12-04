@@ -10,9 +10,11 @@ import {
   getHomePage,
   getHomepageResearchNetworkLocations,
   getHomepageStatistics,
+  getLatestRubberAuctionPrices,
   getMenuBySlug,
   getNewsAndBlogPage,
   getResearchManagersPage,
+  getRubberPricePage,
 } from '@/app/lib/strapi';
 import { mapAboutSection } from '@/app/lib/home/aboutSection';
 import {
@@ -25,6 +27,7 @@ import { resolveHeroSlides } from '@/app/lib/home/hero';
 import { mapIndustrySupportSection } from '@/app/lib/home/industrySupportSection';
 import { mapHomeQuickLinksSection } from '@/app/lib/home/quickLinksSection';
 import { mapHomeResearchNetworkSection } from '@/app/lib/home/researchNetworkSection';
+import { mapHomeRubberPricesWidget } from '@/app/lib/home/rubberPricesWidget';
 import { resolveHomePageStats } from '@/app/lib/home/stats';
 import { addLocaleToUrl, normalizeLocale } from '@/app/lib/locale';
 import { mapResearchMegaMenuImages } from '@/app/lib/navigation/megaMenuImages';
@@ -47,6 +50,7 @@ import ResearchNetworkSection from './components/home/ResearchNetworkSection';
 import EventsProgramsSection from './components/home/EventsProgramsSection';
 import HomeQuickLinksSection from './components/home/HomeQuickLinksSection';
 import RubberAnnouncement from './components/home/RubberAnnouncement';
+import RubberPricesWidget from './components/home/RubberPricesWidget';
 import type {
   HeaderCtaItem,
   HomeUpdateSliderItem,
@@ -104,6 +108,9 @@ export default async function Home({ searchParams }: HomeProps) {
     fallbackEventPage,
     researchManagersPage,
     fallbackResearchManagersPage,
+    rubberPricePage,
+    fallbackRubberPricePage,
+    latestRubberAuctionPrices,
   ] = await Promise.all([
     getHomePage(locale),
     locale !== 'en' ? getHomePage('en') : Promise.resolve(null),
@@ -126,6 +133,9 @@ export default async function Home({ searchParams }: HomeProps) {
     locale !== 'en' ? getEventPage('en') : Promise.resolve(null),
     getResearchManagersPage(locale),
     locale !== 'en' ? getResearchManagersPage('en') : Promise.resolve(null),
+    getRubberPricePage(locale),
+    locale !== 'en' ? getRubberPricePage('en') : Promise.resolve(null),
+    getLatestRubberAuctionPrices(6),
   ]);
 
   const effectiveHomePage = homePage?.hero
@@ -254,6 +264,12 @@ export default async function Home({ searchParams }: HomeProps) {
     homePage?.quicklinkssection || fallbackHomePage?.quicklinkssection,
     locale
   );
+  const rubberPricesWidget = mapHomeRubberPricesWidget(
+    rubberPricePage,
+    fallbackRubberPricePage,
+    latestRubberAuctionPrices,
+    locale
+  );
   const newsArticles = mapNewsArticles(
     localizedNewsArticles.length > 0 ? localizedNewsArticles : fallbackNewsArticles
   );
@@ -372,6 +388,9 @@ export default async function Home({ searchParams }: HomeProps) {
       <div className="mb-48 md:mb-62 lg:mb-[275px]">
         <HomeQuickLinksSection section={quickLinksSection} />
       </div>
+
+      {/* Floating Rubber Auction Prices Widget (fixed bottom-right) */}
+      <RubberPricesWidget widget={rubberPricesWidget} />
 
     </div>
   );
