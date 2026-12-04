@@ -18,7 +18,7 @@ const ABOUT_SECTION_FALLBACKS: AboutSectionViewModel = {
   highlightedText: "Research for Sri Lanka's Future",
   description:
     'Rubber Research Institute of Sri Lanka is the oldest research institute on rubber in the world and is the nodal agency in Sri Lanka with the statutory responsibility for research and development on all aspects of rubber cultivation and processing for the benefit of the rubber industry.',
-  announcementLabel: 'Research & Institute Updates',
+  announcementLabel: 'Latest News',
   imageSrc: '/images/sec1-img 1.png',
   imageAlt: 'Rubber Research Institute of Sri Lanka',
   cta: {

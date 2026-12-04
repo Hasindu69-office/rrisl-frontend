@@ -183,9 +183,10 @@ function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: strin
         onClick={(event) => {
           if (event.target === event.currentTarget) closePlayer();
         }}
-        className={`${styles.videoDialog} fixed inset-0 m-auto w-[92vw] max-w-[1000px] max-h-[92dvh] overflow-hidden rounded-[24px] border border-white/15 bg-[#07170e] p-0 text-white shadow-[0_30px_90px_rgba(0,0,0,.5)] backdrop:bg-[#03100A]/85 backdrop:backdrop-blur-sm`}
+        className={`${styles.videoDialog} fixed inset-0 m-auto h-[100dvh] w-full max-h-[100dvh] max-w-full overflow-hidden rounded-none border-0 bg-[#07170e] p-0 text-white shadow-[0_30px_90px_rgba(0,0,0,.5)] backdrop:bg-[#03100A]/85 backdrop:backdrop-blur-sm sm:h-auto sm:max-h-[92dvh] sm:w-[92vw] sm:max-w-[1000px] sm:rounded-[24px] sm:border sm:border-white/15`}
       >
-        <div className="flex min-h-16 items-center justify-between gap-4 px-4 sm:px-6">
+        <div className="flex h-full min-h-0 flex-col">
+        <div className="flex min-h-16 shrink-0 items-center justify-between gap-4 px-4 sm:px-6">
           <p className="min-w-0 truncate text-sm font-semibold sm:text-base">{title}</p>
           <button
             type="button"
@@ -196,12 +197,12 @@ function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: strin
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="aspect-video max-h-[calc(92dvh-64px)] w-full bg-black">
+        <div className="relative min-h-0 w-full flex-1 bg-black sm:aspect-video sm:max-h-[calc(92dvh-64px)] sm:flex-none">
           {isOpen && (embed ? (
             <iframe
               src={youtube ? `${youtube}&autoplay=1` : embed}
               title={title}
-              className="h-full w-full"
+              className="absolute inset-0 h-full w-full"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen
             />
@@ -210,13 +211,14 @@ function DepartmentVideo({ url, title, thumbnail }: { url?: string; title: strin
               src={url}
               poster={thumbnail}
               aria-label={title}
-              className="h-full w-full object-contain"
+              className="absolute inset-0 h-full w-full object-contain"
               controls
               autoPlay
               playsInline
               preload="metadata"
             />
           ))}
+        </div>
         </div>
       </dialog>
     </>

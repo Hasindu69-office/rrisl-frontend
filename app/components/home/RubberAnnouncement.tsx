@@ -130,7 +130,7 @@ export default function RubberAnnouncement({
         const drawHeight = img.height * scale;
 
         const x = mode === 'desktop' ? -20 : (w - drawWidth) / 2 + (w * responsiveXOffset);
-        const y = mode === 'desktop' ? h - drawHeight + 60 : h - drawHeight + (h * responsiveYOffset);
+        const y = mode === 'desktop' ? h - drawHeight + 110 : h - drawHeight + (h * responsiveYOffset);
 
         context.drawImage(img, x, y, drawWidth, drawHeight);
       };
@@ -303,7 +303,7 @@ export default function RubberAnnouncement({
         </div>
 
         <div className="relative z-10 max-w-[1440px] mx-auto px-8 xl:px-16">
-          <div className="grid grid-cols-2 items-center h-screen">
+          <div className="grid grid-cols-2 items-start h-screen pt-6">
             <div
               ref={desktopVisualRef}
               className="relative h-[75vh] w-full"
@@ -348,7 +348,7 @@ export default function RubberAnnouncement({
           </div>
         </div>
 
-        <div className="px-4 md:px-8 pt-10 md:pt-16 pb-12 md:pb-20">
+        <div className="px-4 md:px-8 pt-6 pb-12 md:pb-20">
           <div className="mx-auto max-w-2xl">
             {renderAnnouncementContent()}
           </div>
