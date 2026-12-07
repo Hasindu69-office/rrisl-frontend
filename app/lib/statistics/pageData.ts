@@ -16,14 +16,13 @@ import { mapStatisticsHero } from './hero';
 
 type StatisticsPageLabelSet = Pick<
   StatisticsPageContent,
-  'sectionTitle' | 'allYearsLabel' | 'atAGlanceLabel' | 'detailedDataLabel' | 'dataPointsLabel' | 'changeLabel' | 'periodLabel'
+  'sectionTitle' | 'allYearsLabel' | 'atAGlanceLabel' | 'dataPointsLabel' | 'changeLabel' | 'periodLabel'
 >;
 
 const STATISTICS_PAGE_LABEL_FALLBACKS: StatisticsPageLabelSet = {
   sectionTitle: 'Statistics',
   allYearsLabel: 'All years',
   atAGlanceLabel: 'At a glance',
-  detailedDataLabel: 'Detailed data',
   dataPointsLabel: 'data points',
   changeLabel: 'Change',
   periodLabel: 'Period',
@@ -39,7 +38,6 @@ function mapPageLabels(
     sectionTitle: page?.statisticslabel || STATISTICS_PAGE_LABEL_FALLBACKS.sectionTitle,
     allYearsLabel: page?.allyearslabel || STATISTICS_PAGE_LABEL_FALLBACKS.allYearsLabel,
     atAGlanceLabel: page?.ataglancelabel || STATISTICS_PAGE_LABEL_FALLBACKS.atAGlanceLabel,
-    detailedDataLabel: page?.detaileddatalabel || STATISTICS_PAGE_LABEL_FALLBACKS.detailedDataLabel,
     dataPointsLabel: page?.datapointslabel || STATISTICS_PAGE_LABEL_FALLBACKS.dataPointsLabel,
     changeLabel: page?.changelabel || STATISTICS_PAGE_LABEL_FALLBACKS.changeLabel,
     periodLabel: page?.periodlabel || STATISTICS_PAGE_LABEL_FALLBACKS.periodLabel,
@@ -56,7 +54,6 @@ function applyPageLabelsToCard(
       ...card.uiLabels,
       allYearsLabel: labels.allYearsLabel,
       atAGlanceLabel: labels.atAGlanceLabel,
-      detailedDataLabel: labels.detailedDataLabel,
       dataPointsLabel: labels.dataPointsLabel,
       changeLabel: labels.changeLabel,
       periodLabel: labels.periodLabel,

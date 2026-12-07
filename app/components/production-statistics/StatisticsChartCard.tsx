@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
 import StatisticsBarChart from './StatisticsBarChart';
 import StatisticsDonutChart from './StatisticsDonutChart';
 import StatisticsLineChart from './StatisticsLineChart';
@@ -89,42 +88,6 @@ function createDynamicMultiLineTrendKpis(
       detail: `${allYears.length > 0 ? new Set(allYears).size : 0} ${labels?.dataPointsLabel ?? 'data points'}`,
     },
   ];
-}
-
-function StatisticsDownloadPanel({
-  downloadUrl,
-  detailedDataLabel,
-  downloadLabel,
-  downloadDescription,
-}: {
-  downloadUrl: string;
-  detailedDataLabel?: string;
-  downloadLabel?: string;
-  downloadDescription?: string;
-}) {
-  return (
-    <div className="rounded-[20px] border border-[#DDEBDF] bg-[#F5FAF4] p-3.5 sm:rounded-[22px] sm:p-4 lg:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="text-[13px] font-semibold uppercase tracking-[0.08em] text-[#1E6B2F]">
-            {detailedDataLabel ?? 'Detailed data'}
-          </div>
-          <p className="mt-1 text-[13px] leading-6 text-[#667085] sm:text-[14px]">
-            {downloadDescription ?? 'Download the underlying dataset in CSV format.'}
-          </p>
-        </div>
-
-        <a
-          href={downloadUrl}
-          download
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[14px] bg-[#1E6B2F] px-4 py-3 text-[13px] font-semibold text-white transition-colors hover:bg-[#175426]"
-        >
-          <Download className="h-4 w-4" aria-hidden="true" />
-          {downloadLabel ?? 'Download CSV'}
-        </a>
-      </div>
-    </div>
-  );
 }
 
 function StatisticsSidePanel({
@@ -231,11 +194,7 @@ export default function StatisticsChartCard({
   }, [card.barSeries, selectedPeriod]);
 
   const activeKpis = useMemo(() => {
-    if (card.primaryChartType !== 'trend' || filteredTrendLines.length === 0) {
-      if (card.primaryChartType !== 'bar' || !activeBarSnapshot) {
-        return card.kpis;
-      }
-
+    if (activeBarSnapshot) {
       const total = activeBarSnapshot.bars.reduce((sum, bar) => sum + bar.value, 0);
       const topCategory = activeBarSnapshot.bars.reduce((best, current) =>
         current.value > best.value ? current : best,
@@ -265,6 +224,10 @@ export default function StatisticsChartCard({
       ];
     }
 
+    if (card.primaryChartType !== 'trend' || filteredTrendLines.length === 0) {
+      return card.kpis;
+    }
+
     if (filteredTrendLines.length === 1) {
       return createDynamicTrendKpis(filteredTrendLines[0].points, card.uiLabels, card.valueDecimals ?? 1);
     }
@@ -273,7 +236,7 @@ export default function StatisticsChartCard({
   }, [activeBarSnapshot, card.kpis, card.primaryChartType, card.uiLabels, card.valueDecimals, filteredTrendLines]);
 
   const activeShareSummary = useMemo<StatisticsSummaryData | undefined>(() => {
-    if (card.primaryChartType !== 'bar' || !activeBarSnapshot || !card.shareSummary) {
+    if (!activeBarSnapshot || !card.shareSummary) {
       return card.shareSummary;
     }
 
@@ -291,7 +254,7 @@ export default function StatisticsChartCard({
         color: bar.color,
       })),
     };
-  }, [activeBarSnapshot, card.primaryChartType, card.shareSummary]);
+  }, [activeBarSnapshot, card.shareSummary]);
 
   const periodOptions: StatisticsPeriod[] = card.periods ?? [];
 
@@ -396,15 +359,6 @@ export default function StatisticsChartCard({
                 ))}
               </div>
             </div>
-
-            {card.downloadUrl ? (
-              <StatisticsDownloadPanel
-                downloadUrl={card.downloadUrl}
-                detailedDataLabel={card.uiLabels?.detailedDataLabel}
-                downloadLabel={card.downloadLabel}
-                downloadDescription={card.downloadDescription}
-              />
-            ) : null}
           </div>
 
           <div className="xl:w-[360px] xl:justify-self-end xl:pl-2">
@@ -454,20 +408,11 @@ export default function StatisticsChartCard({
                 ))}
               </div>
             </div>
-
-            {card.downloadUrl ? (
-              <StatisticsDownloadPanel
-                downloadUrl={card.downloadUrl}
-                detailedDataLabel={card.uiLabels?.detailedDataLabel}
-                downloadLabel={card.downloadLabel}
-                downloadDescription={card.downloadDescription}
-              />
-            ) : null}
           </div>
 
           <div className="xl:w-[360px] xl:justify-self-end xl:pl-2">
-            {card.shareSummary ? (
-              <StatisticsDonutChart summary={card.shareSummary} compact />
+            {activeShareSummary ? (
+              <StatisticsDonutChart summary={activeShareSummary} compact />
             ) : card.sidePanel ? (
               <StatisticsSidePanel panel={card.sidePanel} />
             ) : null}

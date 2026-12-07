@@ -146,7 +146,6 @@ export interface StatisticsPageContent {
   sectionTitle: string;
   allYearsLabel: string;
   atAGlanceLabel: string;
-  detailedDataLabel: string;
   dataPointsLabel: string;
   changeLabel: string;
   periodLabel: string;
