@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ChevronDown, X } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -241,6 +242,11 @@ function SampleSubmissionPopup({
 
     return true;
   });
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) {
@@ -264,20 +270,21 @@ function SampleSubmissionPopup({
     };
   }, [isOpen]);
 
-  if (!isOpen) {
+  if (!isOpen || !isMounted) {
     return null;
   }
 
-  return (
+  // Portal above PageHero (z-150) and header (z-160) so the flyer is never clipped.
+  return createPortal(
     <div
-      className="fixed inset-0 z-[120] flex min-h-dvh items-center justify-center bg-[#03140B]/72 px-3 py-3 backdrop-blur-[6px] sm:px-4 md:px-6 lg:px-8"
+      className="fixed inset-0 z-[200] flex min-h-dvh items-center justify-center overflow-y-auto overscroll-contain bg-[#03140B]/72 px-3 py-4 backdrop-blur-[6px] sm:px-4 sm:py-6 md:px-6 lg:px-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="services-sample-submission-popup-title"
       onClick={() => setIsOpen(false)}
     >
       <div
-        className="relative flex w-full max-w-[860px] flex-col overflow-hidden rounded-[24px] border border-white/14 bg-[#F8FBF6] shadow-[0_40px_120px_rgba(0,0,0,0.34)] md:rounded-[28px] lg:rounded-[30px]"
+        className="relative my-auto flex w-full max-w-[860px] max-h-[min(92dvh,920px)] flex-col overflow-hidden rounded-[24px] border border-white/14 bg-[#F8FBF6] shadow-[0_40px_120px_rgba(0,0,0,0.34)] md:rounded-[28px] lg:rounded-[30px]"
         onClick={(event) => event.stopPropagation()}
       >
         <button
@@ -297,10 +304,10 @@ function SampleSubmissionPopup({
           </h3>
         </div>
 
-        <div className="bg-[linear-gradient(180deg,#F6F9F3_0%,#FFFFFF_100%)] p-3 sm:p-4 md:p-5 lg:p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,#F6F9F3_0%,#FFFFFF_100%)] p-3 sm:p-4 md:p-5 lg:p-6">
           <div className="rounded-[22px] border border-[#E1EBDD] bg-white p-2.5 shadow-[0_18px_40px_rgba(15,63,29,0.08)] sm:rounded-[24px] sm:p-3 md:rounded-[26px] md:p-4">
             <div className="rounded-[18px] border border-dashed border-[#D7E4D1] bg-[#FAFCF8] p-2 sm:rounded-[20px] sm:p-3 md:rounded-[22px] md:p-4">
-              <div className="relative mx-auto aspect-[5/7] w-full max-w-[560px] max-h-[70dvh] overflow-hidden rounded-[16px] bg-white shadow-[0_18px_40px_rgba(15,63,29,0.08)]">
+              <div className="relative mx-auto aspect-[5/7] w-full max-w-[560px] max-h-[min(70dvh,720px)] overflow-hidden rounded-[16px] bg-white shadow-[0_18px_40px_rgba(15,63,29,0.08)]">
                 <Image
                   src={popup.imageSrc}
                   alt={popup.imageAlt}
@@ -315,7 +322,8 @@ function SampleSubmissionPopup({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
