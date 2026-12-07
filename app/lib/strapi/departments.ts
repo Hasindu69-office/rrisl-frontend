@@ -101,6 +101,23 @@ function buildDepartmentHomepageProjectsQuery(locale: string): string {
   return params.toString();
 }
 
+function buildDepartmentServicesSummaryQuery(locale: string): string {
+  const params = new URLSearchParams();
+
+  if (locale && locale !== 'en') {
+    params.set('locale', locale);
+  }
+
+  params.set('populate[servicesection][populate][sectionheader]', 'true');
+  params.set('populate[servicesection][populate][servicecards]', 'true');
+  params.set(
+    'populate[servicesection][populate][servicegroups][populate][items][populate][details]',
+    'true'
+  );
+
+  return params.toString();
+}
+
 function getDepartmentApiSlug(slug: string): string {
   return `${slug}-department`;
 }
@@ -196,9 +213,57 @@ export async function getDepartmentHomepageCurrentProjects(
   });
 }
 
+async function fetchDepartmentServicesSummary(
+  slug: string,
+  locale: string
+): Promise<DepartmentSingleTypePage | null> {
+  const apiSlug = getDepartmentApiSlug(slug);
+  const baseQueryString = buildDepartmentBaseQuery(locale);
+  const baseUrl = baseQueryString ? `/api/${apiSlug}?${baseQueryString}` : `/api/${apiSlug}`;
+  const baseResponse = await fetchStrapi<unknown>(baseUrl);
+  const basePage = unwrapSingleEntity<DepartmentSingleTypePage>(baseResponse);
+
+  if (!basePage) {
+    return null;
+  }
+
+  if (basePage.slug && basePage.slug !== slug && basePage.slug !== apiSlug) {
+    return null;
+  }
+
+  if (!Object.prototype.hasOwnProperty.call(basePage, 'servicesection')) {
+    return basePage;
+  }
+
+  const queryString = buildDepartmentServicesSummaryQuery(locale);
+  const url = queryString ? `/api/${apiSlug}?${queryString}` : `/api/${apiSlug}`;
+  const response = await fetchStrapi<unknown>(url);
+  const page = unwrapSingleEntity<DepartmentSingleTypePage>(response) ?? basePage;
+
+  if (page.slug && page.slug !== slug && page.slug !== apiSlug) {
+    return null;
+  }
+
+  return page;
+}
+
+export async function getDepartmentServicesSummary(
+  slug: string,
+  locale: string = 'en'
+): Promise<DepartmentSingleTypePage | null> {
+  return withLocaleFallback({
+    locale,
+    label: `${slug} department services summary`,
+    fetcher: (currentLocale) => fetchDepartmentServicesSummary(slug, currentLocale),
+    hasValue: (value) => value !== null,
+    emptyValue: null,
+  });
+}
+
 export {
   buildDepartmentBaseQuery,
   buildDepartmentHomepageProjectsQuery,
   buildDepartmentQuery,
+  buildDepartmentServicesSummaryQuery,
   getDepartmentApiSlug,
 };
