@@ -9,10 +9,8 @@ import {
   getGlobalLayout,
   getHomePage,
   getHomepageResearchNetworkLocations,
-  getHomepageStatistics,
   getLatestRubberAuctionPrices,
   getMenuBySlug,
-  getNewsAndBlogPage,
   getResearchManagersPage,
   getRubberPricePage,
 } from '@/app/lib/strapi';
@@ -21,7 +19,6 @@ import {
   extractDepartmentSlugsFromMenuItems,
   mapHomeResearchSection,
 } from '@/app/lib/home/currentResearchSection';
-import { mapDataInsightsSection } from '@/app/lib/home/dataInsightsSection';
 import { mapHomeEventsProgramsSection } from '@/app/lib/home/eventsProgramsSection';
 import { resolveHeroSlides } from '@/app/lib/home/hero';
 import { mapIndustrySupportSection } from '@/app/lib/home/industrySupportSection';
@@ -29,27 +26,16 @@ import { mapHomeQuickLinksSection } from '@/app/lib/home/quickLinksSection';
 import { mapHomeResearchNetworkSection } from '@/app/lib/home/researchNetworkSection';
 import { mapHomeRubberPricesWidget } from '@/app/lib/home/rubberPricesWidget';
 import { resolveHomePageStats } from '@/app/lib/home/stats';
-import { addLocaleToUrl, normalizeLocale } from '@/app/lib/locale';
+import { normalizeLocale } from '@/app/lib/locale';
 import { mapResearchMegaMenuImages } from '@/app/lib/navigation/megaMenuImages';
 import { mapResearchManagersMenuCopy } from '@/app/lib/navigation/researchManagersMenuCopy';
-import {
-  formatArticleDate,
-  getFeaturedArticle,
-  getPrimaryCategory,
-  mapNewsArticle,
-  mapNewsArticles,
-  mapNewsPageData,
-  NEWS_AND_BLOGS_ROUTE,
-} from '@/app/lib/news/pageData';
+import { mapNewsArticle } from '@/app/lib/news/pageData';
 import { mapEventsPageData } from '@/app/lib/events/pageData';
 import HomeHeroWithHeader from './components/home/HomeHeroWithHeader';
 import NewsEventsSection from './components/home/NewsEventsSection';
 import IndustrySupportSection from './components/home/IndustrySupportSection';
 import ResearchSection from './components/home/ResearchSection';
-import DataInsightsSection from './components/home/DataInsightsSection';
-import NewsBlogSection from './components/home/NewsBlogSection';
 import ResearchNetworkSection from './components/home/ResearchNetworkSection';
-import EventsProgramsSection from './components/home/EventsProgramsSection';
 import HomeQuickLinksSection from './components/home/HomeQuickLinksSection';
 import RubberAnnouncement from './components/home/RubberAnnouncement';
 import RubberPricesWidget from './components/home/RubberPricesWidget';
@@ -91,12 +77,8 @@ export default async function Home({ searchParams }: HomeProps) {
   const [
     homePage,
     fallbackHomePage,
-    homePageStatistics,
-    fallbackHomePageStatistics,
     globalLayout,
     fallbackGlobalLayout,
-    localizedNewsPage,
-    fallbackNewsPage,
     localizedNewsArticles,
     fallbackNewsArticles,
     researchNetworkLocations,
@@ -116,12 +98,8 @@ export default async function Home({ searchParams }: HomeProps) {
   ] = await Promise.all([
     getHomePage(locale),
     locale !== 'en' ? getHomePage('en') : Promise.resolve(null),
-    getHomepageStatistics(locale),
-    locale !== 'en' ? getHomepageStatistics('en') : Promise.resolve([]),
     getGlobalLayout(locale),
     locale !== 'en' ? getGlobalLayout('en') : Promise.resolve(null),
-    getNewsAndBlogPage(locale),
-    locale !== 'en' ? getNewsAndBlogPage('en') : Promise.resolve(null),
     getAllNewsArticles(locale),
     locale !== 'en' ? getAllNewsArticles('en') : Promise.resolve([]),
     getHomepageResearchNetworkLocations(locale),
@@ -220,10 +198,6 @@ export default async function Home({ searchParams }: HomeProps) {
   const industrySupportSection = mapIndustrySupportSection(
     homePage?.industrysupportsection || fallbackHomePage?.industrysupportsection
   );
-  const dataInsightsSection = mapDataInsightsSection(
-    homePage?.datainsightssection || fallbackHomePage?.datainsightssection,
-    homePageStatistics.length > 0 ? homePageStatistics : fallbackHomePageStatistics
-  );
   const researchNetworkSection = mapHomeResearchNetworkSection(
     homePage?.researchnetworksection || fallbackHomePage?.researchnetworksection,
     researchNetworkLocations,
@@ -240,9 +214,6 @@ export default async function Home({ searchParams }: HomeProps) {
   );
   const showAnnouncementCard = true;
   const announcementLabel = aboutSection.announcementLabel;
-  const newsPageData = mapNewsPageData(localizedNewsPage, fallbackNewsPage, [], []);
-  const newsSectionHeader =
-    homePage?.newssectionheader || fallbackHomePage?.newssectionheader || null;
   const eventPageData = mapEventsPageData(
     localizedEventPage,
     fallbackEventPage,
@@ -271,9 +242,6 @@ export default async function Home({ searchParams }: HomeProps) {
     fallbackRubberPricePage,
     latestRubberAuctionPrices,
     locale
-  );
-  const newsArticles = mapNewsArticles(
-    localizedNewsArticles.length > 0 ? localizedNewsArticles : fallbackNewsArticles
   );
   const effectiveNewsArticles =
     localizedNewsArticles.length > 0 ? localizedNewsArticles : fallbackNewsArticles;
@@ -305,30 +273,6 @@ export default async function Home({ searchParams }: HomeProps) {
       slug: article.slug!.trim(),
     };
   });
-  const featuredNewsArticle = getFeaturedArticle(newsArticles);
-  const homepageNewsArticles = newsArticles
-    .filter((article) => article.slug !== featuredNewsArticle?.slug)
-    .slice(0, 3)
-    .map((article) => ({
-      imageSrc: article.featuredImage,
-      imageAlt: article.featuredImageAlt,
-      title: article.title,
-      categoryLabel: getPrimaryCategory(article)?.label || newsPageData.labels.article,
-      date: formatArticleDate(article.publishedDate),
-      link: addLocaleToUrl(`${NEWS_AND_BLOGS_ROUTE}/${article.slug}`, locale),
-    }));
-  const homepageFeaturedArticle = featuredNewsArticle
-    ? {
-        imageSrc: featuredNewsArticle.featuredImage,
-        imageAlt: featuredNewsArticle.featuredImageAlt,
-        title: featuredNewsArticle.title,
-        description: featuredNewsArticle.summary,
-        categoryLabel:
-          getPrimaryCategory(featuredNewsArticle)?.label || newsPageData.labels.article,
-        date: formatArticleDate(featuredNewsArticle.publishedDate),
-        link: addLocaleToUrl(`${NEWS_AND_BLOGS_ROUTE}/${featuredNewsArticle.slug}`, locale),
-      }
-    : null;
 
   return (
     <div className="min-h-screen">
@@ -385,33 +329,13 @@ export default async function Home({ searchParams }: HomeProps) {
       {/* Research Section */}
       {researchSection ? <ResearchSection section={researchSection} /> : null}
 
-      {/* Data Insights Section */}
-      <DataInsightsSection section={dataInsightsSection} />
-
-      {/* News & Blog Section */}
-      <div className="mt-8 md:mt-16 lg:mt-[150px]">
-        <NewsBlogSection
-          featuredArticle={homepageFeaturedArticle}
-          smallArticles={homepageNewsArticles}
-          tagText={newsSectionHeader?.eyebrow?.trim() || newsPageData.labels.title}
-          titlePart1={newsSectionHeader?.title?.trim() || 'Tips, Stories, and Updates from'}
-          titlePart2={newsSectionHeader?.hightlightedtext?.trim() || 'Our Research Institute'}
-          readMoreLabel={newsPageData.labels.readArticle}
-        />
-      </div>
-
       {/* Research Network Section */}
       <div className="mt-8 md:mt-16 lg:mt-[150px]">
         <ResearchNetworkSection section={researchNetworkSection} />
       </div>
 
-      {/* Events & Programs Section */}
-      <div className="mt-8 md:mt-16">
-        <EventsProgramsSection section={homeEventsProgramsSection} />
-      </div>
-
       {/* Home Quick Links Section */}
-      <div className="mb-48 md:mb-62 lg:mb-[275px]">
+      <div className="mb-36 md:mb-44 lg:mb-[210px]">
         <HomeQuickLinksSection section={quickLinksSection} />
       </div>
 

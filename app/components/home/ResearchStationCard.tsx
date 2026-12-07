@@ -93,7 +93,7 @@ export default function ResearchStationCard({
 
   return (
     <div
-      className={`relative rounded-2xl p-4 md:p-8 w-full h-auto lg:w-[925px] lg:h-[990px] ${className}`}
+      className={`relative rounded-2xl p-4 md:p-6 xl:p-8 w-full max-w-full min-w-0 h-auto ${className}`}
       style={{
         opacity: cardOpacity,
         transform: cardTransform,
@@ -119,87 +119,94 @@ export default function ResearchStationCard({
       />
 
       {/* Image Grid - Responsive Section */}
-      <div className="relative mb-8 md:mb-12 lg:mb-[60px] min-h-[250px] md:min-h-[350px]">
-        {/* Desktop Absolute Layout (lg) */}
-        <div className="hidden lg:block h-[350px]">
-          {/* Left Vertical Image */}
+      <div className="relative mb-6 md:mb-8 xl:mb-6 2xl:mb-10 min-w-0">
+        {/* Desktop fluid collage (lg+) — mirrors original 3-column layout without fixed px widths */}
+        <div
+          className="hidden lg:grid w-full max-w-[820px] mx-auto gap-x-2.5 xl:gap-x-[10px] gap-y-4 xl:gap-y-4 2xl:gap-y-[22px]"
+          style={{
+            gridTemplateColumns: 'minmax(0,1.05fr) minmax(0,1.36fr) minmax(0,1.05fr)',
+            gridTemplateAreas: `
+              "left top right"
+              "left bottom right"
+            `,
+          }}
+        >
           <div
             key={`left-${stationData.images.leftVertical}`}
-            className="absolute overflow-hidden"
-            style={{
-              left: '85px',
-              top: '40px',
-              width: '206px',
-              height: '310px',
-              borderRadius: '30px',
-            }}
+            className="relative h-full min-h-[160px] xl:min-h-[145px] 2xl:min-h-[185px] overflow-hidden rounded-[24px] xl:rounded-[30px]"
+            style={{ gridArea: 'left' }}
           >
             <Image
               src={stationData.images.leftVertical}
               alt={stationData.title}
-              width={206}
-              height={310}
-              className="object-cover w-full h-full"
+              fill
+              sizes="(min-width: 1280px) 20vw, 28vw"
+              className="object-cover"
               unoptimized={useUnoptimizedLeftImage}
             />
           </div>
 
-          {/* Middle Column */}
-          <div className="absolute flex flex-col gap-[25px]" style={{ left: '301px', top: '47px' }}>
-            <div
-              key={`top-${stationData.images.topRight}`}
-              className="relative overflow-hidden w-[281px] h-[139px] rounded-[30px]"
-            >
-              <Image
-                src={stationData.images.topRight}
-                alt={stationData.title}
-                width={281}
-                height={139}
-                className="object-cover w-full h-full"
-                unoptimized={useUnoptimizedTopImage}
-              />
-            </div>
-            <div
-              key={`bottom-${stationData.images.bottomRight}`}
-              className="relative overflow-hidden w-[281px] h-[139px] rounded-[30px]"
-            >
-              <Image
-                src={stationData.images.bottomRight}
-                alt={stationData.title}
-                width={281}
-                height={139}
-                className="object-cover w-full h-full"
-                unoptimized={useUnoptimizedBottomImage}
-              />
-            </div>
+          <div
+            key={`top-${stationData.images.topRight}`}
+            className="relative aspect-[281/139] overflow-hidden rounded-[24px] xl:rounded-[30px]"
+            style={{ gridArea: 'top' }}
+          >
+            <Image
+              src={stationData.images.topRight}
+              alt={stationData.title}
+              fill
+              sizes="(min-width: 1280px) 24vw, 34vw"
+              className="object-cover"
+              unoptimized={useUnoptimizedTopImage}
+            />
           </div>
 
-          {/* Right Vertical Image */}
+          <div
+            key={`bottom-${stationData.images.bottomRight}`}
+            className="relative aspect-[281/139] overflow-hidden rounded-[24px] xl:rounded-[30px]"
+            style={{ gridArea: 'bottom' }}
+          >
+            <Image
+              src={stationData.images.bottomRight}
+              alt={stationData.title}
+              fill
+              sizes="(min-width: 1280px) 24vw, 34vw"
+              className="object-cover"
+              unoptimized={useUnoptimizedBottomImage}
+            />
+          </div>
+
           <div
             key={`right-${stationData.images.rightVertical}`}
-            className="absolute overflow-hidden"
-            style={{
-              left: '592px',
-              top: '40px',
-              width: '206px',
-              height: '310px',
-              borderRadius: '30px',
-            }}
+            className="relative h-full min-h-[160px] xl:min-h-[145px] 2xl:min-h-[185px] overflow-hidden rounded-[24px] xl:rounded-[30px]"
+            style={{ gridArea: 'right' }}
           >
             <Image
               src={stationData.images.rightVertical}
               alt={stationData.title}
-              width={206}
-              height={310}
-              className="object-cover w-full h-full"
+              fill
+              sizes="(min-width: 1280px) 20vw, 28vw"
+              className="object-cover"
               unoptimized={useUnoptimizedRightImage}
             />
           </div>
         </div>
 
-        {/* Mobile/Tablet Grid Layout (non-lg) */}
-        <div className="lg:hidden grid grid-cols-2 gap-3 md:gap-4 p-2">
-          <div className="relative aspect-[3/4] rounded-[20px] overflow-hidden">
+        {/* Mobile/Tablet collage — compact 3-column layout so images stay UI-friendly */}
+        <div
+          className="lg:hidden grid w-full gap-1.5 sm:gap-2 p-1"
+          style={{
+            gridTemplateColumns: 'minmax(0,0.95fr) minmax(0,1.25fr) minmax(0,0.95fr)',
+            gridTemplateAreas: `
+              "left top right"
+              "left bottom right"
+            `,
+          }}
+        >
+          <div
+            className="relative h-full min-h-[96px] sm:min-h-[112px] md:min-h-[132px] overflow-hidden rounded-[14px] sm:rounded-[18px]"
+            style={{ gridArea: 'left' }}
+          >
             <Image
               src={stationData.images.leftVertical}
               alt=""
@@ -208,27 +215,34 @@ export default function ResearchStationCard({
               unoptimized={useUnoptimizedLeftImage}
             />
           </div>
-          <div className="grid grid-rows-2 gap-3 md:gap-4">
-            <div className="relative rounded-[20px] overflow-hidden">
-              <Image
-                src={stationData.images.topRight}
-                alt=""
-                fill
-                className="object-cover"
-                unoptimized={useUnoptimizedTopImage}
-              />
-            </div>
-            <div className="relative rounded-[20px] overflow-hidden">
-              <Image
-                src={stationData.images.bottomRight}
-                alt=""
-                fill
-                className="object-cover"
-                unoptimized={useUnoptimizedBottomImage}
-              />
-            </div>
+          <div
+            className="relative aspect-[16/10] overflow-hidden rounded-[14px] sm:rounded-[18px]"
+            style={{ gridArea: 'top' }}
+          >
+            <Image
+              src={stationData.images.topRight}
+              alt=""
+              fill
+              className="object-cover"
+              unoptimized={useUnoptimizedTopImage}
+            />
           </div>
-          <div className="relative aspect-[3/4] rounded-[20px] overflow-hidden col-span-2 md:col-span-1">
+          <div
+            className="relative aspect-[16/10] overflow-hidden rounded-[14px] sm:rounded-[18px]"
+            style={{ gridArea: 'bottom' }}
+          >
+            <Image
+              src={stationData.images.bottomRight}
+              alt=""
+              fill
+              className="object-cover"
+              unoptimized={useUnoptimizedBottomImage}
+            />
+          </div>
+          <div
+            className="relative h-full min-h-[96px] sm:min-h-[112px] md:min-h-[132px] overflow-hidden rounded-[14px] sm:rounded-[18px]"
+            style={{ gridArea: 'right' }}
+          >
             <Image
               src={stationData.images.rightVertical}
               alt=""
@@ -240,25 +254,25 @@ export default function ResearchStationCard({
         </div>
       </div>
 
-      <div className="px-2 md:px-0 lg:pl-[50px]">
+      <div className="px-2 md:px-0 xl:pl-4 2xl:pl-[50px] min-w-0 overflow-hidden">
         {/* Title with Icon */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-3 md:mb-4 min-w-0">
           <div className="shrink-0 scale-75 md:scale-100 origin-left">
             <MapPinCheckGradientIcon />
           </div>
-          <h3 className="text-white font-semibold text-[20px] md:text-[24px] lg:text-[30px] leading-tight md:leading-[128%]">
+          <h3 className="text-white font-semibold text-[20px] md:text-[24px] xl:text-[26px] 2xl:text-[30px] leading-tight md:leading-[128%] min-w-0 break-words">
             {stationData.title}
           </h3>
         </div>
 
         {/* Description */}
-        <p className="text-white/80 mb-6 text-[14px] md:text-[16px] lg:text-[18px] leading-relaxed md:leading-[35px] font-normal">
+        <p className="text-white/80 mb-4 md:mb-6 text-[14px] md:text-[16px] xl:text-[16px] 2xl:text-[18px] leading-relaxed md:leading-[1.7] xl:leading-[28px] 2xl:leading-[35px] font-normal break-words">
           {stationData.description}
         </p>
 
         {/* Stats Grid - Responsive columns */}
         {stats.length > 0 ? (
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 md:gap-4 lg:gap-2 mb-8 pr-2">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 md:gap-4 xl:gap-2 mb-6 md:mb-8 pr-2">
             {stats.map((stat, index) => (
               <StatBox key={index} value={stat.value} label={stat.label} />
             ))}
@@ -266,11 +280,11 @@ export default function ResearchStationCard({
         ) : null}
 
         {/* Action Buttons - Responsive flow */}
-        <div className="flex flex-wrap gap-2 lg:gap-[10px] mt-6 md:mt-10 lg:ml-[20px]">
+        <div className="flex flex-wrap gap-2 xl:gap-[10px] mt-4 md:mt-8 xl:mt-6 2xl:mt-10 xl:ml-0 2xl:ml-[20px]">
           {stationData.actions.map((action, index) => (
             <div
               key={index}
-              className="relative rounded-[30px] px-3 md:px-4 py-2 md:py-3 text-center transition-all duration-300 hover:bg-[#20C997]/10"
+              className="relative rounded-[30px] px-3 md:px-4 py-2 md:py-3 text-center transition-all duration-300 hover:bg-[#20C997]/10 max-w-full shrink"
             >
               <div
                 className="pointer-events-none absolute inset-0 rounded-[30px]"
@@ -282,7 +296,7 @@ export default function ResearchStationCard({
                   maskComposite: 'exclude',
                 }}
               />
-              <span className="relative text-white text-[12px] md:text-[14px] font-medium leading-none">
+              <span className="relative text-white text-[12px] md:text-[14px] font-medium leading-none break-words">
                 {action}
               </span>
             </div>

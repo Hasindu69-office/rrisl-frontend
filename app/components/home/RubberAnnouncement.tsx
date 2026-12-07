@@ -314,7 +314,7 @@ export default function RubberAnnouncement({
               />
             </div>
 
-            <div className="pl-10 xl:pl-16">
+            <div className="pl-10 pt-16 xl:pl-16 xl:pt-24">
               {renderAnnouncementContent()}
             </div>
           </div>

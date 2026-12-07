@@ -36,7 +36,7 @@ export default function FooterLinksColumn({
       <h3 className="text-[18px] font-semibold leading-[128%] text-white md:text-[20px] lg:text-[24px]">
         {title}
       </h3>
-      <ul className="mt-4 space-y-2 text-white md:mt-6 md:space-y-3 lg:mt-[30px]">
+      <ul className="mt-3 space-y-1.5 text-white md:mt-4 md:space-y-2.5 lg:mt-5">
         {links.map((link) => (
           <li key={link.label}>
             <Link

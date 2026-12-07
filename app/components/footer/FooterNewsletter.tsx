@@ -71,12 +71,12 @@ export default function FooterNewsletter() {
       className="relative z-20 px-4 md:px-6 lg:px-36"
     >
       <div className="mx-auto w-full max-w-[1480px]">
-        <div className="relative flex items-center overflow-hidden rounded-[24px] md:rounded-[32px] bg-gradient-to-r from-[#20C997] to-[#A1DF0A] px-6 py-10 md:px-12 md:py-16 xl:px-[97px] xl:py-0 xl:h-[250px] shadow-[0_16px_40px_rgba(0,0,0,0.25)] md:shadow-[0_24px_60px_rgba(0,0,0,0.3)] lg:shadow-[0_32px_80px_rgba(0,0,0,0.35)]">
+        <div className="relative flex items-center overflow-hidden rounded-[24px] md:rounded-[32px] bg-gradient-to-r from-[#20C997] to-[#A1DF0A] px-6 py-8 md:px-12 md:py-12 xl:px-[97px] xl:py-0 xl:h-[200px] shadow-[0_16px_40px_rgba(0,0,0,0.25)] md:shadow-[0_24px_60px_rgba(0,0,0,0.3)] lg:shadow-[0_32px_80px_rgba(0,0,0,0.35)]">
           {/* Content layout */}
-          <div className="w-full grid items-center gap-8 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+          <div className="w-full grid items-center gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             {/* Text */}
-            <div className="space-y-4 text-center xl:text-left">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[30px] xl:text-[35px] font-bold leading-[1.2] xl:leading-[130%] text-white">
+            <div className="space-y-3 text-center xl:text-left">
+              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-[28px] xl:text-[32px] font-bold leading-[1.2] xl:leading-[130%] text-white">
                 {content.Title}
               </h2>
             </div>

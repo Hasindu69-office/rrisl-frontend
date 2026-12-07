@@ -84,6 +84,12 @@ export default function ResearchNetworkSection({
   );
   const [cardPhase, setCardPhase] = useState<CardAnimationPhase>('idle');
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [stableSectionMinHeight, setStableSectionMinHeight] = useState<number | null>(
+    null
+  );
+  const [stableCardMinHeight, setStableCardMinHeight] = useState<number | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const cardShellRef = useRef<HTMLDivElement | null>(null);
   const exitTimeoutRef = useRef<number | null>(null);
   const enterAnimationFrameRef = useRef<number | null>(null);
 
@@ -91,10 +97,6 @@ export default function ResearchNetworkSection({
   const activeStation =
     section.locations.find((station) => station.id === displayedStationId) ||
     section.locations[0];
-
-  if (!activeStation) {
-    return null;
-  }
 
   const handleLocationHover = (id: string) => {
     setActiveStationId(id);
@@ -206,10 +208,68 @@ export default function ResearchNetworkSection({
     };
   }, [cardPhase, prefersReducedMotion]);
 
+  // Keep section/card height from shrinking on mobile/tablet when switching locations.
+  // Otherwise object-cover background appears to zoom in/out with content height changes.
+  useEffect(() => {
+    if (viewportKind === 'desktop') {
+      setStableSectionMinHeight(null);
+      setStableCardMinHeight(null);
+      return;
+    }
+
+    const sectionEl = sectionRef.current;
+    const cardEl = cardShellRef.current;
+    if (!sectionEl) {
+      return;
+    }
+
+    let cancelled = false;
+
+    const captureHeights = () => {
+      if (cancelled) {
+        return;
+      }
+
+      const sectionHeight = Math.ceil(sectionEl.getBoundingClientRect().height);
+      setStableSectionMinHeight((prev) => Math.max(prev ?? 0, sectionHeight));
+
+      if (cardEl) {
+        const cardHeight = Math.ceil(cardEl.getBoundingClientRect().height);
+        setStableCardMinHeight((prev) => Math.max(prev ?? 0, cardHeight));
+      }
+    };
+
+    captureHeights();
+    const timeoutId = window.setTimeout(captureHeights, 360);
+    const resizeObserver = new ResizeObserver(captureHeights);
+    resizeObserver.observe(sectionEl);
+    if (cardEl) {
+      resizeObserver.observe(cardEl);
+    }
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+      resizeObserver.disconnect();
+    };
+  }, [cardPhase, displayedStationId, viewportKind]);
+
+  if (!activeStation) {
+    return null;
+  }
+
   return (
-    <section className="relative w-full overflow-hidden py-12 md:py-18 bg-white">
+    <section
+      ref={sectionRef}
+      className="relative w-full overflow-hidden pt-12 md:pt-18 pb-8 md:pb-10 bg-white"
+      style={
+        stableSectionMinHeight
+          ? { minHeight: `${stableSectionMinHeight}px` }
+          : undefined
+      }
+    >
       {/* Background Image - Behind content with overlay */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 overflow-hidden">
         {useFallbackBackground ? (
           <img
             src={section.backgroundImage}
@@ -250,10 +310,18 @@ export default function ResearchNetworkSection({
       </div>
 
       {/* Content Container */}
-      <div className="relative z-10 container mx-auto px-4 md:px-6 xl:px-8 mt-4 md:mt-0 mb-8 md:mb-8">
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 md:gap-12 xl:gap-16 items-start">
+      <div className="relative z-10 container mx-auto px-4 md:px-6 xl:px-8 mt-4 md:mt-0 mb-2 md:mb-3">
+        <div className="flex flex-col xl:flex-row xl:items-start xl:justify-center gap-8 md:gap-12 xl:gap-5 2xl:gap-8">
           {/* Left Side - Research Station Card */}
-          <div className="w-full order-2 xl:order-1">
+          <div
+            ref={cardShellRef}
+            className="w-full min-w-0 max-w-full xl:flex-1 xl:max-w-[620px] 2xl:max-w-[700px] overflow-hidden order-2 xl:order-1"
+            style={
+              stableCardMinHeight
+                ? { minHeight: `${stableCardMinHeight}px` }
+                : undefined
+            }
+          >
             <ResearchStationCard
               stationData={activeStation}
               animationPhase={cardPhase}
@@ -262,7 +330,7 @@ export default function ResearchNetworkSection({
           </div>
 
           {/* Right Side - Map */}
-          <div className="w-full flex justify-center xl:justify-start order-1 xl:order-2">
+          <div className="w-full min-w-0 xl:w-auto xl:shrink-0 overflow-hidden flex justify-center xl:justify-start order-1 xl:order-2">
             <ResearchNetworkMap
               buttonText={section.buttonText}
               titlePart1={section.titlePart1}

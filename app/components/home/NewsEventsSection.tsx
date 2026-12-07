@@ -41,29 +41,40 @@ export default function NewsEventsSection({
   const { eyebrow, headingLead, headingAccent } = splitLabel(label);
 
   return (
-    // Pulled up on very wide screens so the title sits inside the hero's white curve
+    // Pulled up so the title sits inside the hero's white curve
     <section className="relative z-30 pb-4 pt-8 md:pt-10 lg:pt-8 xl:-mt-[60px] xl:pt-0">
-      <div className="mx-auto w-full max-w-[1600px] px-4 md:px-8 xl:px-10">
-        {/* Block stays centred and left-aligned. On phones and tablets it is lifted
-            into the white curve; desktop keeps its own right and up offset. */}
-        <header className="mx-auto w-fit -mt-12 translate-x-6 text-left min-[400px]:translate-x-12 md:-mt-24 md:translate-x-8 lg:mt-0 lg:translate-x-52 lg:-translate-y-10 xl:translate-x-60">
-          {eyebrow ? (
-            <div className="flex items-center gap-3 lg:gap-4">
-              <p className="m-0 text-[10px] font-medium uppercase tracking-[0.28em] text-[#0F3F1D] md:text-xs lg:text-sm lg:tracking-[0.35em]">
-                {eyebrow}
-              </p>
-              <span
-                className="h-px w-16 bg-[#B9C4B0] md:w-24 lg:w-40"
-                aria-hidden="true"
-              />
-            </div>
-          ) : null}
-          <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-[22px] font-bold leading-[1.15] text-transparent md:text-[28px] lg:text-[40px] xl:text-[48px]">
-            {[headingLead, headingAccent].filter(Boolean).join(' ')}
-          </h2>
-        </header>
+      {/*
+        Desktop title is locked to the same right-edge geometry as the hero curve SVG
+        (width + -right-48), so zoom / viewport changes keep it near the swoosh.
+        Phones and tablets keep the earlier lift + nudge.
+      */}
+      <header
+        className={[
+          'mx-auto w-fit -mt-12 translate-x-6 text-left',
+          'min-[400px]:translate-x-12',
+          'md:-mt-24 md:translate-x-8',
+          'lg:ml-auto lg:mt-0 lg:w-[575px] lg:max-w-none lg:-translate-y-10 lg:translate-x-0 lg:-mr-48 lg:pl-28',
+          'xl:w-[1064px] xl:pl-44',
+        ].join(' ')}
+      >
+        {eyebrow ? (
+          <div className="flex items-center gap-3 lg:gap-4">
+            <p className="m-0 text-[10px] font-medium uppercase tracking-[0.28em] text-[#0F3F1D] md:text-xs lg:text-sm lg:tracking-[0.35em]">
+              {eyebrow}
+            </p>
+            <span
+              className="h-px w-16 bg-[#B9C4B0] md:w-24 lg:w-40"
+              aria-hidden="true"
+            />
+          </div>
+        ) : null}
+        <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-[22px] font-bold leading-[1.15] text-transparent md:text-[28px] lg:text-[40px] xl:text-[48px]">
+          {[headingLead, headingAccent].filter(Boolean).join(' ')}
+        </h2>
+      </header>
 
-        <div className="mt-8 flex flex-col items-center gap-8 lg:mt-10 lg:flex-row lg:items-start lg:gap-0">
+      <div className="mx-auto mt-8 w-full max-w-[1600px] px-4 md:px-8 lg:mt-10 xl:px-10">
+        <div className="flex flex-col items-center gap-8 lg:flex-row lg:items-start lg:gap-0">
           {eventsCalendar ? (
             <div className="order-2 w-full max-w-[430px] flex-shrink-0 lg:order-none lg:w-auto lg:max-w-none">
               <HeroEventsCalendar

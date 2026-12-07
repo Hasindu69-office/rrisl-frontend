@@ -44,8 +44,8 @@ export default function Footer() {
   }, [locale]);
 
   return (
-    <div className="-mt-[200px] md:-mt-[236px] lg:-mt-[248px]">
-      <div className="-mb-[220px]">
+    <div className="-mt-[150px] md:-mt-[170px] lg:-mt-[180px]">
+      <div className="-mb-[160px]">
         <FooterNewsletter />
       </div>
       <FooterMain config={config} locale={locale} />
