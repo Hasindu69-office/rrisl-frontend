@@ -69,26 +69,26 @@ export default function LocationMarker({
             }`}
         >
           {/* Ripple ring */}
-          <div className="circle-ripple absolute w-6 h-6 md:w-10 md:h-10 rounded-full bg-[#A1DF0A]/15" />
+          <div className="circle-ripple absolute w-5 h-5 md:w-8 md:h-8 rounded-full bg-[#A1DF0A]/15" />
 
           {/* Outer translucent ring */}
-          <div className="circle-outer absolute w-5 h-5 md:w-8 md:h-8 rounded-full bg-[#A1DF0A]/30" />
+          <div className="circle-outer absolute w-4 h-4 md:w-6 md:h-6 rounded-full bg-[#A1DF0A]/30" />
 
           {/* Main Pin Circle */}
           <div
             className="circle-inner relative rounded-full bg-[#A1DF0A] flex items-center justify-center"
             style={{
-              width: '18px',
-              height: '18px',
-              boxShadow: isHovered || isActive ? '0 0 15px rgba(161, 223, 10, 0.8)' : 'none',
+              width: '14px',
+              height: '14px',
+              boxShadow: isHovered || isActive ? '0 0 12px rgba(161, 223, 10, 0.8)' : 'none',
             }}
           >
             {/* Inner Dot */}
             <div
               className="rounded-full bg-white"
               style={{
-                width: '8px',
-                height: '8px',
+                width: '6px',
+                height: '6px',
               }}
             />
           </div>
@@ -127,20 +127,20 @@ export default function LocationMarker({
       <style jsx>{`
         @media (min-width: 768px) {
           .circle-inner {
+            width: 18px !important;
+            height: 18px !important;
+          }
+          .circle-inner > div {
+            width: 8px !important;
+            height: 8px !important;
+          }
+          .circle-outer {
             width: 24px !important;
             height: 24px !important;
           }
-          .circle-inner > div {
-            width: 10px !important;
-            height: 10px !important;
-          }
-          .circle-outer {
-            width: 32px !important;
-            height: 32px !important;
-          }
           .circle-ripple {
-             width: 40px !important;
-             height: 40px !important;
+             width: 32px !important;
+             height: 32px !important;
           }
         }
         @keyframes circleFadeIn {

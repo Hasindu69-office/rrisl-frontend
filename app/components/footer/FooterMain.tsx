@@ -57,7 +57,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
   const useNativeLogoImage = !resolvedLogoSrc.startsWith('/');
 
   return (
-    <footer className="relative mt-24 overflow-hidden bg-black text-white">
+    <footer className="relative mt-12 overflow-hidden bg-black text-white md:mt-16">
       <div className="pointer-events-none absolute inset-0">
         {useNativeBackgroundImage ? (
           <img
@@ -89,15 +89,15 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
         </div>
       </div>
 
-      <div className="relative z-10 px-4 pb-10 pt-16 md:px-6 md:pt-24 lg:px-4 lg:pt-[237px]">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-12">
-          <div className="mt-36 flex flex-col items-center gap-6 text-center md:mt-28 lg:mt-0">
+      <div className="relative z-10 px-4 pb-6 pt-12 md:px-6 md:pb-8 md:pt-16 lg:px-4 lg:pt-[180px]">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-8 md:gap-10">
+          <div className="mt-16 flex flex-col items-center gap-4 text-center md:mt-12 lg:mt-0">
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
               {useNativeLogoImage ? (
                 <img
                   src={resolvedLogoSrc}
                   alt={logo.alt}
-                  className="h-12 w-auto md:h-16 lg:h-20"
+                  className="h-10 w-auto md:h-14 lg:h-16"
                 />
               ) : (
                 <Image
@@ -105,13 +105,13 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
                   alt={logo.alt}
                   width={1080}
                   height={168}
-                  className="h-12 w-auto md:h-16 lg:h-20"
+                  className="h-10 w-auto md:h-14 lg:h-16"
                 />
               )}
             </div>
           </div>
 
-          <div className="mt-8 ml-2 grid w-full max-w-[1080px] grid-cols-2 gap-x-4 gap-y-10 md:mt-10 md:ml-4 md:grid-cols-3 md:gap-x-12 lg:mt-10 lg:ml-8 lg:grid-cols-3 lg:gap-x-0 lg:gap-y-6 xl:gap-x-0">
+          <div className="mt-4 ml-2 grid w-full max-w-[1080px] grid-cols-2 gap-x-4 gap-y-6 md:mt-6 md:ml-4 md:grid-cols-3 md:gap-x-12 md:gap-y-8 lg:mt-6 lg:ml-8 lg:grid-cols-3 lg:gap-x-0 lg:gap-y-5 xl:gap-x-0">
             {linkGroups.map((group) => (
               <FooterLinksColumn
                 key={group.title}
@@ -122,7 +122,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
             ))}
 
             <div className="hidden items-start justify-end pr-4 md:flex lg:hidden">
-              <div className="pt-[54px]">
+              <div className="pt-10">
                 <FooterSocials links={socialLinks} />
               </div>
             </div>
@@ -142,7 +142,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 text-[11px] text-white/50 md:flex-row md:text-xs">
+          <div className="flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 text-[11px] text-white/50 md:flex-row md:pt-6 md:text-xs">
             <p className="max-w-[300px] text-center md:max-w-none md:text-left">
               {rightsText}
             </p>
@@ -157,7 +157,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
 
         <FooterSocials
           links={socialLinks}
-          className="pointer-events-auto absolute right-10 hidden lg:flex xl:right-16 lg:top-[12%] xl:top-1/4"
+          className="pointer-events-auto absolute right-10 hidden lg:flex xl:right-16 lg:top-[10%] xl:top-[22%]"
         />
       </div>
     </footer>

@@ -40,6 +40,7 @@ type StatisticsContentRecord = Partial<StatisticsContentEntry> & {
 
 type ParsedProductionRow = {
   year: number;
+  total: number;
   values: Record<(typeof PRODUCTION_SERIES_DEFINITIONS)[number]['label'], number>;
 };
 
@@ -295,6 +296,11 @@ function buildHeaderIndex(header: string[]): Map<string, number> {
 }
 
 function getRequiredProductionColumnIndexes(headerIndex: Map<string, number>) {
+  const totalColumn =
+    headerIndex.get('total (mt)') ??
+    headerIndex.get('total') ??
+    [...headerIndex.entries()].find(([key]) => key.startsWith('total'))?.[1];
+
   const columnMap = {
     year: headerIndex.get('year'),
     Sheet: headerIndex.get('sheet'),
@@ -303,6 +309,7 @@ function getRequiredProductionColumnIndexes(headerIndex: Map<string, number>) {
     'Latex Crepe': headerIndex.get('latex crepe'),
     'T.S.R.': headerIndex.get('t.s.r.'),
     'Latex Other': headerIndex.get('latex other'),
+    total: totalColumn,
   } as const;
 
   const missingColumn = Object.entries(columnMap).find(([, value]) => value === undefined);
@@ -348,7 +355,7 @@ function parseProductionRows(csvContent: string): ParsedProductionRow[] {
       continue;
     }
 
-    const values = {
+    const rawValues = {
       Sheet: parseNumericValue(row[columnIndexes.Sheet] ?? ''),
       'Sole Crepe': parseNumericValue(row[columnIndexes['Sole Crepe']] ?? ''),
       'Scrap Crepe': parseNumericValue(row[columnIndexes['Scrap Crepe']] ?? ''),
@@ -356,14 +363,28 @@ function parseProductionRows(csvContent: string): ParsedProductionRow[] {
       'T.S.R.': parseNumericValue(row[columnIndexes['T.S.R.']] ?? ''),
       'Latex Other': parseNumericValue(row[columnIndexes['Latex Other']] ?? ''),
     };
+    const categorySum = Object.values(rawValues).reduce<number>(
+      (sum, value) => sum + (value ?? 0),
+      0,
+    );
+    const csvTotal = parseNumericValue(row[columnIndexes.total] ?? '');
+    const total = csvTotal ?? (categorySum > 0 ? categorySum : null);
 
-    if (Object.values(values).some((value) => value === null)) {
+    if (total === null) {
       continue;
     }
 
     parsedRows.push({
       year,
-      values: values as ParsedProductionRow['values'],
+      total,
+      values: {
+        Sheet: rawValues.Sheet ?? 0,
+        'Sole Crepe': rawValues['Sole Crepe'] ?? 0,
+        'Scrap Crepe': rawValues['Scrap Crepe'] ?? 0,
+        'Latex Crepe': rawValues['Latex Crepe'] ?? 0,
+        'T.S.R.': rawValues['T.S.R.'] ?? 0,
+        'Latex Other': rawValues['Latex Other'] ?? 0,
+      },
     });
   }
 
@@ -490,7 +511,6 @@ async function fetchStatisticsCsv(csvUrl: string): Promise<string> {
 
 function buildExportCard(
   rows: ParsedExportConsumptionRow[],
-  csvUrl: string,
   exportTab?: StatExportTab | null,
   statisticsPage?: StatisticsPage | null,
 ): StatisticsChartCardData {
@@ -508,16 +528,9 @@ function buildExportCard(
     })),
     {
       valueDecimals: 1,
-      downloadUrl: csvUrl,
-      downloadLabel:
-        exportTabLabels?.statisticdownloadbuttonlabel || 'Download export and consumption data (CSV)',
-      downloadDescription:
-        exportTabLabels?.statisticdownloaddescription ||
-        'Includes year-by-year export and domestic consumption data.',
       uiLabels: {
         allYearsLabel: statisticsPage?.allyearslabel,
         atAGlanceLabel: statisticsPage?.ataglancelabel,
-        detailedDataLabel: statisticsPage?.detaileddatalabel,
         dataPointsLabel: statisticsPage?.datapointslabel,
         changeLabel: statisticsPage?.changelabel,
         latestValueLabel: exportTab?.latestvaluelabel,
@@ -531,7 +544,6 @@ function buildExportCard(
 
 function buildConsumptionCard(
   rows: ParsedExportConsumptionRow[],
-  csvUrl: string,
   consumptionTab?: StatConsumptionTab | null,
   statisticsPage?: StatisticsPage | null,
 ): StatisticsChartCardData {
@@ -550,16 +562,9 @@ function buildConsumptionCard(
     })),
     {
       valueDecimals: 1,
-      downloadUrl: csvUrl,
-      downloadLabel:
-        consumptionTabLabels?.statisticdownloadbuttonlabel || 'Download export and consumption data (CSV)',
-      downloadDescription:
-        consumptionTabLabels?.statisticdownloaddescription ||
-        'Includes year-by-year export and domestic consumption data.',
       uiLabels: {
         allYearsLabel: statisticsPage?.allyearslabel,
         atAGlanceLabel: statisticsPage?.ataglancelabel,
-        detailedDataLabel: statisticsPage?.detaileddatalabel,
         dataPointsLabel: statisticsPage?.datapointslabel,
         changeLabel: statisticsPage?.changelabel,
         latestValueLabel: consumptionTab?.latestvaluelabel,
@@ -573,7 +578,6 @@ function buildConsumptionCard(
 
 function buildPriceCard(
   rows: ParsedPriceRow[],
-  csvUrl: string,
   priceTab?: StatPriceTab | null,
   statisticsPage?: StatisticsPage | null,
 ): StatisticsChartCardData {
@@ -610,12 +614,6 @@ function buildPriceCard(
     ],
     {
       valueDecimals: 2,
-      downloadUrl: csvUrl,
-      downloadLabel:
-        priceTabLabels?.statisticdownloadbuttonlabel || 'Download price data (CSV)',
-      downloadDescription:
-        priceTabLabels?.statisticdownloaddescription ||
-        'Includes Exports f.o.b and Colombo RSS yearly price data.',
       sidePanel: {
         title: priceTab?.pricesummarylabel || 'Price summary',
         description: priceTab?.pricesummarydescription || `Latest market snapshot for ${latestRow.year}.`,
@@ -645,7 +643,6 @@ function buildPriceCard(
       uiLabels: {
         allYearsLabel: statisticsPage?.allyearslabel,
         atAGlanceLabel: statisticsPage?.ataglancelabel,
-        detailedDataLabel: statisticsPage?.detaileddatalabel,
         dataPointsLabel: statisticsPage?.datapointslabel,
         changeLabel: statisticsPage?.changelabel,
       },
@@ -681,7 +678,6 @@ function buildProductionCardUiLabels(
   return {
     allYearsLabel: statisticsPage?.allyearslabel,
     atAGlanceLabel: statisticsPage?.ataglancelabel,
-    detailedDataLabel: statisticsPage?.detaileddatalabel,
     dataPointsLabel: statisticsPage?.datapointslabel,
     changeLabel: statisticsPage?.changelabel,
     snapshotYearLabel: productionTab?.snapshotyearlabel,
@@ -711,14 +707,14 @@ async function buildProductionCard(
 
   return createProductionStatisticsCard(
     buildProductionSeries(parsedRows, buildProductionSeriesLabelOverrides(productionTab)),
+    parsedRows.map((row) => ({
+      year: row.year,
+      value: row.total,
+    })),
     {
       title: productionTabLabels?.statisticcharttitle,
-      xAxisLabel: productionTabLabels?.xaxislabel,
       yAxisLabel: productionTabLabels?.yaxislabel,
       contextLabel: productionTab?.snapshotyearlabel,
-      downloadUrl: productionUrl,
-      downloadLabel: productionTabLabels?.statisticdownloadbuttonlabel,
-      downloadDescription: productionTabLabels?.statisticdownloaddescription,
       summaryTitle: productionDonutLabels?.title,
       summaryDescription: productionDonutLabels?.description,
       summaryCenterLabel: productionDonutLabels?.middlevalue,
@@ -820,7 +816,7 @@ export async function getStatisticsPageCards(
         const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
         const parsedRows = parseExportConsumptionRows(csvContent);
 
-        return buildExportCard(parsedRows, exportConsumptionUrl);
+        return buildExportCard(parsedRows);
       })().catch((error) => {
         console.error('Failed to load export statistics from CSV', error);
         return null;
@@ -833,7 +829,7 @@ export async function getStatisticsPageCards(
         const csvContent = await fetchStatisticsCsv(priceTrendUrl);
         const parsedRows = parsePriceRows(csvContent);
 
-        return buildPriceCard(parsedRows, priceTrendUrl);
+        return buildPriceCard(parsedRows);
       })().catch((error) => {
         console.error('Failed to load price statistics from CSV', error);
         return null;
@@ -846,7 +842,7 @@ export async function getStatisticsPageCards(
         const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
         const parsedRows = parseExportConsumptionRows(csvContent);
 
-        return buildConsumptionCard(parsedRows, exportConsumptionUrl);
+        return buildConsumptionCard(parsedRows);
       })().catch((error) => {
         console.error('Failed to load consumption statistics from CSV', error);
         return null;
@@ -965,7 +961,6 @@ export async function getStatisticsPageData(
 
           return buildExportCard(
             parsedRows,
-            exportConsumptionUrl,
             localizedExportTab || fallbackExportTab,
             localizedPage || fallbackPage,
           );
@@ -982,7 +977,6 @@ export async function getStatisticsPageData(
 
           return buildPriceCard(
             parsedRows,
-            priceTrendUrl,
             localizedPriceTab || fallbackPriceTab,
             localizedPage || fallbackPage,
           );
@@ -999,7 +993,6 @@ export async function getStatisticsPageData(
 
           return buildConsumptionCard(
             parsedRows,
-            exportConsumptionUrl,
             localizedConsumptionTab || fallbackConsumptionTab,
             localizedPage || fallbackPage,
           );

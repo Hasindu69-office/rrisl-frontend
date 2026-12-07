@@ -67,7 +67,6 @@ export interface StatisticsSidePanelData {
 export interface StatisticsCardUiLabels {
   allYearsLabel?: string;
   atAGlanceLabel?: string;
-  detailedDataLabel?: string;
   dataPointsLabel?: string;
   changeLabel?: string;
   latestValueLabel?: string;
@@ -91,9 +90,6 @@ export interface StatisticsChartCardData {
   xAxisLabel: string;
   yAxisLabel: string;
   valueDecimals?: number;
-  downloadUrl?: string;
-  downloadLabel?: string;
-  downloadDescription?: string;
   contextLabel?: string;
   contextValue?: string;
   periods?: StatisticsPeriod[];
@@ -248,9 +244,6 @@ export function createTrendStatisticsCard(
   points: StatisticsPoint[],
   options?: {
     valueDecimals?: number;
-    downloadUrl?: string;
-    downloadLabel?: string;
-    downloadDescription?: string;
     uiLabels?: StatisticsCardUiLabels;
   },
 ): StatisticsChartCardData {
@@ -261,9 +254,6 @@ export function createTrendStatisticsCard(
     xAxisLabel: 'Year',
     yAxisLabel: lineLabel,
     valueDecimals: options?.valueDecimals ?? 1,
-    downloadUrl: options?.downloadUrl,
-    downloadLabel: options?.downloadLabel,
-    downloadDescription: options?.downloadDescription,
     periods: createPeriodsFromYears(points.map((point) => point.year)),
     line: {
       label: lineLabel,
@@ -283,9 +273,6 @@ export function createMultiLineTrendStatisticsCard(
   lines: StatisticsLine[],
   options?: {
     valueDecimals?: number;
-    downloadUrl?: string;
-    downloadLabel?: string;
-    downloadDescription?: string;
     sidePanel?: StatisticsSidePanelData;
     uiLabels?: StatisticsCardUiLabels;
   },
@@ -304,9 +291,6 @@ export function createMultiLineTrendStatisticsCard(
     xAxisLabel: 'Year',
     yAxisLabel,
     valueDecimals: options?.valueDecimals ?? 2,
-    downloadUrl: options?.downloadUrl,
-    downloadLabel: options?.downloadLabel,
-    downloadDescription: options?.downloadDescription,
     sidePanel: options?.sidePanel,
     uiLabels: options?.uiLabels,
     periods: createPeriodsFromYears(yearValues),
@@ -328,14 +312,11 @@ export function createMultiLineTrendStatisticsCard(
 
 export function createProductionStatisticsCard(
   barSeries: StatisticsBarSeries[],
+  totalPoints: StatisticsPoint[],
   options?: {
-    downloadUrl?: string;
     title?: string;
-    xAxisLabel?: string;
     yAxisLabel?: string;
     contextLabel?: string;
-    downloadLabel?: string;
-    downloadDescription?: string;
     summaryTitle?: string;
     summaryDescription?: string;
     summaryCenterLabel?: string;
@@ -343,14 +324,16 @@ export function createProductionStatisticsCard(
     uiLabels?: StatisticsCardUiLabels;
   },
 ): StatisticsChartCardData {
-  const availableYears = barSeries.flatMap((series) => series.points.map((point) => point.year));
+  const availableYears = totalPoints.map((point) => point.year);
   const latestYear = Math.max(...availableYears);
   const bars: StatisticsBarDatum[] = barSeries.map((series) => {
-    const latestPoint = series.points[series.points.length - 1];
+    const latestPoint =
+      [...series.points].reverse().find((point) => point.year <= latestYear) ??
+      series.points[series.points.length - 1];
 
     return {
       label: series.label,
-      value: latestPoint.value,
+      value: latestPoint?.value ?? 0,
       color: series.color,
     };
   });
@@ -361,6 +344,7 @@ export function createProductionStatisticsCard(
   const lowestProduction = bars.reduce((lowest, current) =>
     current.value < lowest.value ? current : lowest,
   );
+  const yAxisLabel = options?.yAxisLabel || 'Production volume';
 
   const productionSummary: StatisticsSummaryData = {
     title: options?.summaryTitle || 'Production mix',
@@ -376,35 +360,39 @@ export function createProductionStatisticsCard(
   };
 
   return {
-    title: options?.title || 'Latest production comparison',
-    primaryChartType: 'bar',
-    xAxisLabel: options?.xAxisLabel || 'Rubber type',
-    yAxisLabel: options?.yAxisLabel || 'Production volume',
-    downloadUrl: options?.downloadUrl,
-    downloadLabel: options?.downloadLabel || 'Download production data (CSV)',
-    downloadDescription: options?.downloadDescription || 'Includes year-by-year production by rubber type.',
+    title: options?.title || 'Production trend',
+    primaryChartType: 'trend',
+    xAxisLabel: 'Year',
+    yAxisLabel,
     periods: createPeriodsFromYears(availableYears),
     contextLabel: options?.contextLabel || 'Snapshot year',
     contextValue: `${latestYear}`,
+    line: {
+      label: yAxisLabel,
+      color: '#2AC669',
+      points: totalPoints,
+    },
     barSeries,
     bars,
     shareSummary: productionSummary,
     uiLabels: options?.uiLabels,
     kpis: [
       {
-        label: 'Latest total',
+        label: options?.uiLabels?.latestTotalLabel || 'Latest total',
         value: formatCompactValue(totalProduction),
-        detail: `Year ${latestYear} across all categories`,
+        detail: options?.uiLabels?.latestTotalDescription
+          ? `${options.uiLabels.latestTotalDescription} (${latestYear})`
+          : `Year ${latestYear} across all categories`,
       },
       {
-        label: 'Top category',
+        label: options?.uiLabels?.topCategoryLabel || 'Top category',
         value: topProduction.label,
-        detail: `${topProduction.value.toLocaleString()} in ${latestYear}`,
+        detail: `${topProduction.value.toLocaleString()} ${options?.uiLabels?.inLabel || 'in'} ${latestYear}`,
       },
       {
-        label: 'Lowest category',
+        label: options?.uiLabels?.lowestCategoryLabel || 'Lowest category',
         value: lowestProduction.label,
-        detail: `${lowestProduction.value.toLocaleString()} in ${latestYear}`,
+        detail: `${lowestProduction.value.toLocaleString()} ${options?.uiLabels?.inLabel || 'in'} ${latestYear}`,
       },
     ],
   };
@@ -472,7 +460,16 @@ const productionBarSeries: StatisticsBarSeries[] = productionSeries.map((series,
   color: summaryPalette[index % summaryPalette.length],
   points: buildPoints(series.values),
 }));
-export const defaultProductionCard = createProductionStatisticsCard(productionBarSeries);
+
+const productionTotalPoints: StatisticsPoint[] = years.map((year, index) => ({
+  year,
+  value: productionSeries.reduce((sum, series) => sum + (series.values[index] ?? 0), 0),
+}));
+
+export const defaultProductionCard = createProductionStatisticsCard(
+  productionBarSeries,
+  productionTotalPoints,
+);
 
 const exportPoints = buildPoints([
   1200, 7800, 15800, 17600, 24300, 22800,

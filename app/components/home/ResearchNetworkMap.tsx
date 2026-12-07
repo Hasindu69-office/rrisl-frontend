@@ -41,7 +41,7 @@ export default function ResearchNetworkMap({
   className = '',
 }: ResearchNetworkMapProps) {
   return (
-    <div className={`flex flex-col gap-4 md:gap-6 items-center xl:items-end w-full max-w-[800px] ${className}`}>
+    <div className={`flex flex-col gap-3 md:gap-5 xl:gap-3 2xl:gap-4 items-center xl:items-end w-full xl:w-auto min-w-0 max-w-full ${className}`}>
       {/* Our Research Button */}
       <div className="xl:text-right">
         <GradientTag
@@ -55,20 +55,20 @@ export default function ResearchNetworkMap({
       </div>
 
       {/* Title */}
-      <div className="mb-4 lg:mb-6">
+      <div className="mb-2 md:mb-3 lg:mb-4 xl:mb-2 2xl:mb-3 w-full xl:w-[340px] 2xl:w-[460px] min-w-0">
         <GradientTitle
           part1={titlePart1}
           part2={titlePart2}
           part1Color="white"
           size="custom"
           align="center"
-          className="font-bold text-[28px] md:text-[40px] xl:text-[50px] xl:text-right"
+          className="font-bold text-[28px] md:text-[40px] xl:text-[32px] 2xl:text-[42px] xl:text-right break-words"
           style={{ lineHeight: '130%' }}
         />
       </div>
 
-      {/* Map Container - Responsive sizing */}
-      <div className="relative w-full max-w-[400px] md:max-w-[500px] xl:w-[635px] aspect-[635/725] md:h-auto xl:h-[725px]">
+      {/* Map Container - sized to stay inside the right column on scaled/zoomed desktops */}
+      <div className="relative w-full max-w-[280px] md:max-w-[360px] xl:w-[340px] xl:max-w-[340px] 2xl:w-[460px] 2xl:max-w-[460px] aspect-[635/725]">
         {/* Map Image */}
         <div className="relative w-full h-full rounded-lg overflow-hidden">
           <Image
