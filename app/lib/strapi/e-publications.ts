@@ -13,6 +13,7 @@ type PublicationRecord = Partial<Publication> & {
   publication_categories?: unknown;
   CoverImage?: unknown;
   PublicationDocument?: unknown;
+  FlipbookContents?: unknown;
 };
 
 function normalizeRelation<T>(relation: unknown): T | null {
@@ -116,6 +117,7 @@ function buildPublicationsQuery(locale: string): string {
   params.set('populate[publication_categories][populate][publication_category]', 'true');
   params.set('populate[CoverImage]', 'true');
   params.set('populate[PublicationDocument]', 'true');
+  params.set('populate[FlipbookContents]', 'true');
 
   return params.toString();
 }
@@ -133,8 +135,49 @@ export function buildPublicationBySlugQuery(slug: string, locale: string): strin
   params.set('populate[publication_categories][populate][publication_category]', 'true');
   params.set('populate[CoverImage]', 'true');
   params.set('populate[PublicationDocument]', 'true');
+  params.set('populate[FlipbookContents]', 'true');
 
   return params.toString();
+}
+
+function mapFlipbookContents(value: unknown): Publication['FlipbookContents'] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .map((entry, index) => {
+      if (!entry || typeof entry !== 'object') {
+        return null;
+      }
+
+      const item = entry as Record<string, unknown>;
+      const title = typeof item.Title === 'string' ? item.Title.trim() : '';
+      const startPage = Number(item.StartPage);
+
+      if (!title || !Number.isFinite(startPage) || startPage < 1) {
+        return null;
+      }
+
+      const endPage = Number(item.EndPage);
+      const printedStart = Number(item.PrintedStartPage);
+      const printedEnd = Number(item.PrintedEndPage);
+      const displayOrder = Number(item.DisplayOrder);
+
+      return {
+        id: typeof item.id === 'number' ? item.id : undefined,
+        Title: title,
+        Authors: typeof item.Authors === 'string' ? item.Authors : null,
+        StartPage: startPage,
+        EndPage: Number.isFinite(endPage) && endPage >= 1 ? endPage : null,
+        PrintedStartPage:
+          Number.isFinite(printedStart) && printedStart >= 1 ? printedStart : null,
+        PrintedEndPage: Number.isFinite(printedEnd) && printedEnd >= 1 ? printedEnd : null,
+        DisplayOrder: Number.isFinite(displayOrder) && displayOrder >= 1 ? displayOrder : index + 1,
+      };
+    })
+    .filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((left, right) => left.DisplayOrder - right.DisplayOrder);
 }
 
 function mapPublicationRecord(item: PublicationRecord, locale: string): Publication {
@@ -152,6 +195,7 @@ function mapPublicationRecord(item: PublicationRecord, locale: string): Publicat
     CoverImage: normalizeRelation(attributes.CoverImage || item.CoverImage),
     CoverImgAltText: attributes.CoverImgAltText || item.CoverImgAltText,
     PublicationDocument: normalizeRelation(attributes.PublicationDocument || item.PublicationDocument),
+    FlipbookContents: mapFlipbookContents(attributes.FlipbookContents || item.FlipbookContents),
     DisplayOrder: attributes.DisplayOrder || item.DisplayOrder || 0,
     IsActive: attributes.IsActive ?? item.IsActive,
     createdAt: attributes.createdAt || item.createdAt,
