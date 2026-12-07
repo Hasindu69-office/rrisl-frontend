@@ -27,7 +27,7 @@ export default async function SeniorManagementPage({
   );
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] pb-48 md:pb-52 lg:pb-56">
+    <div className="min-h-screen bg-[#FFFFFF] pb-36 md:pb-40 lg:pb-44">
       <PageHero
         title={viewModel.hero.title}
         breadcrumbItems={viewModel.hero.breadcrumbItems}

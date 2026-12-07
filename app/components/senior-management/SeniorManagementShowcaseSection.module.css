@@ -18,7 +18,7 @@
   overflow-y: visible;
   background: #ffffff;
   padding: 2rem 0 0;
-  margin-bottom: -0.5rem;
+  margin-bottom: -1.5rem;
 }
 
 .track {
@@ -68,6 +68,12 @@
   flex: 0 0 auto;
   width: var(--slot);
   overflow: visible;
+  /* Mobile: keep sortOrder for desktop, but pull the center (Chairman) first. */
+  order: 1;
+}
+
+.slotCenter {
+  order: 0;
 }
 
 .slotShort {
@@ -196,7 +202,7 @@
 @media (min-width: 768px) {
   .section {
     padding: 2.75rem 0 0;
-    margin-bottom: -0.75rem;
+    margin-bottom: -2rem;
   }
 
   .track {
@@ -215,13 +221,18 @@
     flex-wrap: nowrap;
     gap: 0 var(--gap);
   }
+
+  .slot,
+  .slotCenter {
+    order: 0;
+  }
 }
 
 /* Desktop */
 @media (min-width: 1024px) {
   .section {
     padding: 3.25rem 0 0;
-    margin-bottom: -1rem;
+    margin-bottom: -2.5rem;
   }
 
   .track {

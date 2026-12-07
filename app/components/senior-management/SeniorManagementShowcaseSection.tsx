@@ -90,6 +90,7 @@ export default function SeniorManagementShowcaseSection({
               className={[
                 styles.slot,
                 isTall ? styles.slotTall : styles.slotShort,
+                isCenter ? styles.slotCenter : '',
               ]
                 .filter(Boolean)
                 .join(' ')}
