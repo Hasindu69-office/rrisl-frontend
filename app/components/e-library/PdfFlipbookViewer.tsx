@@ -1,10 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { FlipbookContentItem } from '@/app/lib/types/e-publications';
+
+export interface FlipbookOutlineItem {
+  title: string;
+  page: number;
+  items?: FlipbookOutlineItem[];
+}
 
 interface PdfFlipbookViewerProps {
   pdfUrl: string;
   title?: string;
+  contents?: FlipbookContentItem[] | null;
   className?: string;
 }
 
@@ -25,6 +33,7 @@ interface PdflipNamespace {
       lazy?: boolean;
       deepLink?: boolean;
       height?: 'auto' | number | string;
+      outline?: FlipbookOutlineItem[];
       pdfjs?: {
         disableRange?: boolean;
       };
@@ -40,6 +49,45 @@ declare global {
 
 const PDFLIP_SCRIPT_ID = 'pdflip-global-script';
 const PDFLIP_STYLE_ID = 'pdflip-global-style';
+
+function formatPrintedRange(item: FlipbookContentItem): string | null {
+  if (
+    typeof item.PrintedStartPage === 'number' &&
+    item.PrintedStartPage >= 1 &&
+    typeof item.PrintedEndPage === 'number' &&
+    item.PrintedEndPage >= item.PrintedStartPage
+  ) {
+    return `${item.PrintedStartPage}–${item.PrintedEndPage}`;
+  }
+
+  if (typeof item.PrintedStartPage === 'number' && item.PrintedStartPage >= 1) {
+    return String(item.PrintedStartPage);
+  }
+
+  return null;
+}
+
+export function mapFlipbookContentsToOutline(
+  contents: FlipbookContentItem[] | null | undefined
+): FlipbookOutlineItem[] {
+  if (!Array.isArray(contents) || contents.length === 0) {
+    return [];
+  }
+
+  return [...contents]
+    .filter((item) => item?.Title?.trim() && Number.isFinite(item.StartPage) && item.StartPage >= 1)
+    .sort((left, right) => (left.DisplayOrder || 0) - (right.DisplayOrder || 0))
+    .map((item) => {
+      const range = formatPrintedRange(item);
+      const title = range ? `${item.Title.trim()} (${range})` : item.Title.trim();
+
+      return {
+        title,
+        page: item.StartPage,
+        items: [],
+      };
+    });
+}
 
 function ensurePdflipAssets(): Promise<PdflipNamespace> {
   if (typeof window === 'undefined') {
@@ -95,11 +143,18 @@ function ensurePdflipAssets(): Promise<PdflipNamespace> {
 export default function PdfFlipbookViewer({
   pdfUrl,
   title,
+  contents,
   className = '',
 }: PdfFlipbookViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const outline = useMemo(() => mapFlipbookContentsToOutline(contents), [contents]);
+  const outlineKey = useMemo(
+    () => outline.map((item) => `${item.page}:${item.title}`).join('|'),
+    [outline]
+  );
 
   useEffect(() => {
     const container = containerRef.current;
@@ -131,6 +186,7 @@ export default function PdfFlipbookViewer({
           lazy: false,
           deepLink: true,
           height: 'min(78vh, 920px)',
+          ...(outline.length > 0 ? { outline } : {}),
           pdfjs: {
             // Strapi/static uploads often break byte-range progressive loading.
             disableRange: true,
@@ -173,7 +229,7 @@ export default function PdfFlipbookViewer({
       offError?.();
       book?.destroy();
     };
-  }, [pdfUrl]);
+  }, [pdfUrl, outlineKey, outline]);
 
   return (
     <div

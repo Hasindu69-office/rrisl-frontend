@@ -31,6 +31,17 @@ export interface PublicationCategory {
   locale?: string;
 }
 
+export interface FlipbookContentItem {
+  id?: number;
+  Title: string;
+  Authors?: string | null;
+  StartPage: number;
+  EndPage?: number | null;
+  PrintedStartPage?: number | null;
+  PrintedEndPage?: number | null;
+  DisplayOrder: number;
+}
+
 export interface Publication {
   id: number;
   documentId?: string;
@@ -40,6 +51,7 @@ export interface Publication {
   CoverImage: StrapiImage | null;
   CoverImgAltText?: string | null;
   PublicationDocument: StrapiMedia | null;
+  FlipbookContents?: FlipbookContentItem[] | null;
   DisplayOrder: number;
   IsActive?: boolean;
   createdAt?: string;

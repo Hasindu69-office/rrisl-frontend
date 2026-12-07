@@ -371,7 +371,7 @@ export default function ServicesSection({ section, directory, cta }: ServicesSec
   return (
     <section
       ref={sectionRef}
-      className="bg-white px-4 pb-20 pt-12 md:px-6 md:pb-24 md:pt-16 lg:px-36 lg:pb-28 lg:pt-16"
+      className="bg-[#F6F8F3] px-4 pb-20 pt-12 md:px-6 md:pb-24 md:pt-16 lg:px-36 lg:pb-28 lg:pt-16"
     >
       <div className="mx-auto w-full max-w-[1480px]">
         <div ref={introRef} className="max-w-[920px]">

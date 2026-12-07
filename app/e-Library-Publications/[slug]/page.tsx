@@ -91,7 +91,11 @@ export default async function PublicationReaderPage({
             </p>
           </div>
 
-          <PdfFlipbookViewer pdfUrl={pdfUrl} title={title} />
+          <PdfFlipbookViewer
+            pdfUrl={pdfUrl}
+            title={title}
+            contents={resolvedPublication.FlipbookContents}
+          />
         </div>
       </section>
     </div>
