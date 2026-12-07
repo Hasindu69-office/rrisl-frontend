@@ -271,11 +271,11 @@ export default function DepartmentSection({
           <span className="inline-flex rounded-full border border-[#71bf1c] px-6 py-1.5 text-sm font-semibold text-[#0e4e25] shadow-sm">
             {tagText}
           </span>
-          <h2 id="department-overview-title" className="mt-5 max-w-[1100px] text-[28px] font-bold leading-[1.2] tracking-[-.025em] text-[#103d24] sm:text-3xl lg:text-4xl">
+          <h2 id="department-overview-title" className="mt-5 max-w-[1100px] text-heading-lg font-bold tracking-[-.025em] text-[#103d24] sm:text-display lg:text-display-lg">
             {titlePart1}{titlePart2}
           </h2>
           <div className="mt-3 h-1.5 w-28 rounded-full bg-gradient-to-r from-[#43a00d] to-[#a9d600]" aria-hidden="true" />
-          <p className="mt-4 max-w-[1040px] text-[15px] leading-[1.65] text-[#46536b] sm:text-base">
+          <p className="mt-4 max-w-[1040px] text-body-sm text-[#46536b] sm:text-body">
             {description}
           </p>
         </div>
@@ -337,7 +337,7 @@ export default function DepartmentSection({
               <div className="grid h-14 w-full shrink-0 place-items-center bg-[linear-gradient(140deg,#0b6030,#32861c)] text-white sm:h-auto sm:w-24 xl:w-32">
                 <Leaf className="h-8 w-8 sm:h-12 sm:w-12" strokeWidth={1.5} aria-hidden="true" />
               </div>
-              <p className="px-5 py-4 text-sm leading-[1.6] sm:px-7 sm:text-[15px]">{closingDescription}</p>
+              <p className="px-5 py-4 text-body-sm sm:px-7">{closingDescription}</p>
             </div>
           ) : null}
         </div>

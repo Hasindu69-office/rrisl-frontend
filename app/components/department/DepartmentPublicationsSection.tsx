@@ -71,7 +71,7 @@ function PublicationCategoryItem({
                 {section.entries.map((entry) => (
                   <li
                     key={entry}
-                    className="flex gap-3 text-[14px] leading-[1.8] text-[#35473A] md:text-[15px] md:leading-[1.85]"
+                    className="flex gap-3 text-body-sm text-[#35473A] md:text-body"
                   >
                     <span
                       className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#2E7D32]"
@@ -82,7 +82,7 @@ function PublicationCategoryItem({
                 ))}
               </ul>
             ) : (
-              <p className="text-[15px] leading-[1.8] text-[#5A6B5F]">
+              <p className="text-body-sm text-[#5A6B5F] md:text-body">
                 Publication details will be added soon.
               </p>
             )}

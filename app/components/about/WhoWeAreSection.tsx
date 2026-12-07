@@ -129,10 +129,9 @@ const WhoWeAreSection = ({
               part2={highlightedText}
               size="lg"
               lineBreak={true}
-              style={{ lineHeight: '130%' }}
             />
 
-            <p className="text-lg md:text-[16px] lg:text-[16px] leading-relaxed max-w-xl text-justify">
+            <p className="text-body-lg md:text-body max-w-xl text-justify">
               {description}
             </p>
           </div>

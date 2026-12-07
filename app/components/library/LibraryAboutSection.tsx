@@ -98,7 +98,7 @@ export default function LibraryAboutSection({
             customSize="clamp(1.85rem, 2.6vw, 2.85rem)"
             className="mt-3 leading-[1.15] tracking-[-0.02em]"
           />
-          <div className="mt-5 space-y-4 text-[15px] leading-[1.85] text-[#26362B] md:mt-6 md:text-[16px] md:leading-[1.9]">
+          <div className="mt-5 space-y-4 text-body-sm text-[#26362B] md:mt-6 md:text-body">
             {about.paragraphs.map((paragraph) => (
               <p key={paragraph.slice(0, 48)} className="max-w-[720px] text-justify">
                 {paragraph}
@@ -131,7 +131,7 @@ export default function LibraryAboutSection({
                 <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#E8F6E1] text-[#2E7D32]">
                   <CheckCircle2 className="h-3.5 w-3.5" strokeWidth={2.2} aria-hidden="true" />
                 </span>
-                <p className="text-[14px] leading-6 text-[#2A3A30] md:text-[15px] md:leading-7">
+                <p className="text-body-sm text-[#2A3A30] md:text-body">
                   {item}
                 </p>
               </li>

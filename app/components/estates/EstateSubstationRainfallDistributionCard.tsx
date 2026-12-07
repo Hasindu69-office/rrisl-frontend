@@ -23,9 +23,7 @@ import {
   CloudRain,
   Droplets,
   Info,
-  Sprout,
   SunMedium,
-  Waves,
 } from 'lucide-react';
 
 export interface RainfallMonthDatum {
@@ -57,8 +55,9 @@ export interface RainfallPeakAnnotation {
 export interface RainfallMetricCard {
   label: string;
   value: string;
-  icon: 'highest' | 'lowest' | 'average' | 'pattern' | 'period';
-  accent: 'green' | 'blue' | 'mint' | 'purple' | 'amber';
+  detail?: string;
+  icon: 'highest' | 'lowest' | 'average' | 'period';
+  accent: 'green' | 'blue' | 'mint' | 'amber';
 }
 
 export interface EstateSubstationRainfallDistributionCardContent {
@@ -79,7 +78,6 @@ export interface EstateSubstationRainfallDistributionCardContent {
   };
   sourceNote: string;
   metricCards: RainfallMetricCard[];
-  footerNote: string;
 }
 
 interface TooltipContentProps {
@@ -125,11 +123,6 @@ const accentStyles = {
     iconColor: 'text-[#57B885]',
     valueColor: 'text-[#228B52]',
   },
-  purple: {
-    iconBg: 'bg-[#F2EEFF]',
-    iconColor: 'text-[#7D61D6]',
-    valueColor: 'text-[#5140A8]',
-  },
   amber: {
     iconBg: 'bg-[#FFF6E6]',
     iconColor: 'text-[#B88413]',
@@ -151,8 +144,6 @@ function MetricIcon({
       return <Droplets className={className} strokeWidth={1.8} />;
     case 'average':
       return <CloudRain className={className} strokeWidth={1.8} />;
-    case 'pattern':
-      return <Waves className={className} strokeWidth={1.8} />;
     case 'period':
       return <CalendarRange className={className} strokeWidth={1.8} />;
     default:
@@ -191,7 +182,7 @@ function RainfallTooltip({ active, payload, label }: TooltipContentProps) {
       <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#2E7D32]">
         {label}
       </div>
-      <div className="mt-1 text-[15px] font-semibold text-[#246BDE]">
+      <div className="mt-1 text-body-sm font-semibold text-[#246BDE]">
         {rainfall} mm
       </div>
       <div className="text-[11px] text-[#5A6A80]">Monthly rainfall average</div>
@@ -338,20 +329,25 @@ function MetricCard({ item }: { item: RainfallMetricCard }) {
   const accent = accentStyles[item.accent];
 
   return (
-    <article className="min-h-[96px] rounded-[16px] border border-[#E6EDF6] bg-white/88 px-4 py-2.5 shadow-[0_10px_24px_rgba(31,62,95,0.05)] backdrop-blur-sm md:min-h-[104px] md:py-3">
-      <div className="flex items-start gap-2.5">
+    <article className="flex h-full min-h-[122px] items-start rounded-[16px] border border-[#E3EAF3] bg-white/80 px-3 py-3 md:px-4">
+      <div className="flex items-start gap-3">
         <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full md:h-11 md:w-11 ${accent.iconBg}`}
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${accent.iconBg}`}
         >
           <MetricIcon icon={item.icon} className={`h-5 w-5 ${accent.iconColor}`} />
         </div>
         <div className="min-w-0">
-          <div className="text-[11px] font-medium leading-[1.3] text-[#617089]">
+          <div className="text-[11px] font-medium leading-[1.35] text-[#617089]">
             {item.label}
           </div>
-          <div className={`mt-0.5 text-[15px] font-semibold leading-[1.1] ${accent.valueColor} md:text-[16px]`}>
+          <div className={`mt-1 text-body font-semibold ${accent.valueColor}`}>
             {item.value}
           </div>
+          {item.detail ? (
+            <div className="mt-1 text-[12px] leading-[1.45] text-[#6A7A91]">
+              {item.detail}
+            </div>
+          ) : null}
         </div>
       </div>
     </article>
@@ -397,17 +393,17 @@ export default function EstateSubstationRainfallDistributionCard({
   }, []);
 
   return (
-    <article className="w-full rounded-[22px] border border-white/80 bg-white/88 p-3.5 shadow-[0_22px_60px_rgba(31,62,95,0.08)] backdrop-blur-[2px] md:rounded-[30px] md:p-5 lg:p-6">
+    <article className="flex h-full w-full flex-col rounded-[22px] border border-white/80 bg-white/88 p-3.5 shadow-[0_22px_60px_rgba(31,62,95,0.08)] backdrop-blur-[2px] md:rounded-[30px] md:p-5 lg:p-6">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_258px] lg:items-start lg:gap-5">
         <div className="flex min-w-0 items-start gap-3 text-left md:gap-4">
           <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_top,#F5FFEC_0%,#EBF7D8_100%)] md:h-[64px] md:w-[64px]">
             <CloudRain className="h-7 w-7 text-[#4BA965] md:h-8 md:w-8" strokeWidth={1.8} />
           </div>
           <div className="min-w-0 max-w-[500px]">
-            <h3 className="text-[21px] font-semibold leading-[1.04] tracking-[-0.02em] text-[#125F46] md:text-[26px]">
+            <h3 className="text-heading font-semibold tracking-[-0.02em] text-[#125F46] md:text-heading-lg">
               {content.title}
             </h3>
-            <p className="mt-1.5 max-w-[500px] text-[14px] leading-[1.3] text-[#516684] md:text-[17px]">
+            <p className="mt-1.5 max-w-[500px] text-body-sm text-[#516684] md:text-body">
               {content.subtitle}
             </p>
           </div>
@@ -422,7 +418,7 @@ export default function EstateSubstationRainfallDistributionCard({
               <div className="text-[10px] leading-[1.3] text-[#6B7C94] md:text-[11px]">
                 {content.summaryBadge.label}
               </div>
-              <div className="mt-1 text-[15px] font-semibold leading-none text-[#246BDE] md:text-[16px]">
+              <div className="mt-1 text-body-sm font-semibold leading-none text-[#246BDE] md:text-body">
                 {content.summaryBadge.value}
               </div>
             </div>
@@ -430,7 +426,7 @@ export default function EstateSubstationRainfallDistributionCard({
         </div>
       </div>
 
-      <p className="mt-4 max-w-[720px] text-left text-[13px] leading-[1.72] text-[#5E6F87] md:text-[15px]">
+      <p className="mt-4 max-w-[720px] text-left text-body-sm text-[#5E6F87]">
         {content.description}
       </p>
 
@@ -588,19 +584,14 @@ export default function EstateSubstationRainfallDistributionCard({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {content.metricCards.map((item) => (
-          <MetricCard key={`${item.label}-${item.value}`} item={item} />
-        ))}
-      </div>
+      <div className="min-h-4 flex-1 md:min-h-5" aria-hidden="true" />
 
-      <div className="mt-5 flex items-start gap-3 text-left">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#EAF7E8]">
-          <Sprout className="h-4 w-4 text-[#59A85C]" strokeWidth={1.8} />
+      <div className="rounded-[18px] border border-[#CDE6D7] bg-[linear-gradient(180deg,#FCFEFD_0%,#F7FBF8_100%)] p-3 md:p-4">
+        <div className="grid auto-rows-fr gap-3 md:grid-cols-2">
+          {content.metricCards.map((item) => (
+            <MetricCard key={`${item.label}-${item.value}`} item={item} />
+          ))}
         </div>
-        <p className="max-w-[980px] text-[13px] leading-[1.75] text-[#5D7089] md:text-[14px]">
-          {content.footerNote}
-        </p>
       </div>
 
       <div className="sr-only">

@@ -16,10 +16,10 @@ interface GradientTitleProps {
 }
 
 const sizeClasses = {
-  sm: 'text-2xl md:text-3xl',
-  md: 'text-3xl md:text-4xl lg:text-5xl',
-  lg: 'text-4xl md:text-5xl lg:text-6xl',
-  xl: 'text-5xl md:text-6xl lg:text-7xl',
+  sm: 'text-heading md:text-heading-lg',
+  md: 'text-heading-lg md:text-display lg:text-display-lg',
+  lg: 'text-display md:text-display-lg',
+  xl: 'text-display-lg md:text-[3.5rem] md:leading-[1.1]',
   custom: '',
 };
 

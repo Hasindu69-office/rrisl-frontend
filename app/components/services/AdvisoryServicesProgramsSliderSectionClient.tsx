@@ -35,11 +35,11 @@ function AdvisoryProgramCard({ card }: { card: AdvisoryTrainingCard }) {
 
       <div className="relative z-10 flex h-full flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:py-5 sm:pl-8 sm:pr-5 md:gap-6 md:pl-10 md:pr-5 lg:gap-7 lg:py-5 lg:pl-12 lg:pr-5">
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <h3 className="max-w-[270px] text-[17px] font-medium leading-[1.35] text-[#237B2D] sm:text-[18px] md:text-[19px] lg:text-[21px]">
+          <h3 className="max-w-[270px] text-body-lg font-medium text-[#237B2D] md:text-heading-sm">
             {card.title}
           </h3>
 
-          <p className="mt-4 max-w-[300px] text-[13px] font-normal leading-[1.75] text-[#1E281E] sm:mt-7 sm:leading-[1.85] md:text-[14px] lg:text-[15px]">
+          <p className="mt-4 max-w-[300px] text-body-sm font-normal text-[#1E281E] sm:mt-7">
             {card.description}
           </p>
         </div>

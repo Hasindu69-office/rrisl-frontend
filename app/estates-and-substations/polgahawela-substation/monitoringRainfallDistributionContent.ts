@@ -69,34 +69,30 @@ export const polgahawelaRainfallDistributionContent: EstateSubstationRainfallDis
       {
         label: 'Highest Rainfall',
         value: 'October',
+        detail: 'Peak month',
         icon: 'highest',
         accent: 'green',
       },
       {
         label: 'Lowest Rainfall',
         value: 'January',
+        detail: 'Lowest month',
         icon: 'lowest',
         accent: 'blue',
       },
       {
         label: 'Annual Average',
         value: '2,512 mm',
+        detail: 'Average rainfall',
         icon: 'average',
         accent: 'mint',
       },
       {
-        label: 'Rainfall Pattern',
-        value: 'Bimodal',
-        icon: 'pattern',
-        accent: 'purple',
-      },
-      {
         label: 'Data Period',
         value: '10 Years',
+        detail: 'Historical records',
         icon: 'period',
         accent: 'amber',
       },
     ],
-    footerNote:
-      'Rainfall pattern shows a bimodal distribution with peaks during the Southwest Monsoon (Apr-May) and Northeast Monsoon (Oct-Nov) periods.',
   };

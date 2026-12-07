@@ -161,7 +161,7 @@ function NestedServiceItem({ item }: { item: DepartmentStructuredServiceItem }) 
 
   if (!hasDetails) {
     return (
-      <li className="flex gap-3 text-[14px] leading-7 text-[#263A2C] sm:text-[15px] md:text-[16px]">
+      <li className="flex gap-3 text-body-sm text-[#263A2C] md:text-body">
         <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#2E7D32]" aria-hidden="true" />
         <span className="min-w-0 break-words">{item.title}</span>
       </li>
@@ -209,7 +209,7 @@ function NestedServiceItem({ item }: { item: DepartmentStructuredServiceItem }) 
         <div className="min-h-0 overflow-hidden">
           <div className="min-w-0 space-y-4 border-t border-[#E7EFE2] px-3.5 py-4 sm:px-4 md:px-5 md:py-5">
             {item.description ? (
-              <p className="break-words whitespace-pre-line text-[13px] leading-[1.8] text-[#35473A] sm:text-[14px] md:text-[15px]">
+              <p className="break-words whitespace-pre-line text-body-sm text-[#35473A] md:text-body">
                 {item.description}
               </p>
             ) : null}
@@ -232,7 +232,7 @@ function ServiceTopicContent({ group }: { group: DepartmentServiceGroupItem }) {
   if (!hasContent) {
     return (
       <div className="rounded-[20px] border border-dashed border-[#D5E4CE] bg-[#FBFDF9] px-6 py-10 text-center">
-        <p className="text-[15px] leading-[1.8] text-[#66756C] md:text-[16px]">
+        <p className="text-body-sm text-[#66756C] md:text-body">
           Detailed information for this service will be added soon.
         </p>
       </div>
@@ -242,7 +242,7 @@ function ServiceTopicContent({ group }: { group: DepartmentServiceGroupItem }) {
   return (
     <div className="w-full min-w-0 space-y-5 md:space-y-6">
       {group.description ? (
-        <p className="break-words whitespace-pre-line text-[14px] leading-[1.85] text-[#35473A] sm:text-[15px] md:text-[16px]">
+        <p className="break-words whitespace-pre-line text-body-sm text-[#35473A] md:text-body">
           {group.description}
         </p>
       ) : null}

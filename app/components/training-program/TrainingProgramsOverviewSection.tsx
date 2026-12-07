@@ -73,7 +73,7 @@ function TrainingProgramCard({
                 className={`mt-1 h-[18px] w-[18px] shrink-0 ${isGreen ? 'brightness-0' : ''}`}
                 aria-hidden="true"
               />
-              <p className="text-[14px] font-normal leading-[1.7] text-black md:text-[15px] md:leading-[1.75] lg:text-base lg:leading-[1.9]">
+              <p className="text-body-sm font-normal text-black md:text-body">
                 {item}
               </p>
             </li>
@@ -236,9 +236,7 @@ export default function TrainingProgramsOverviewSection({
                 part2={pageData.section.title.part2}
                 lineBreak
                 size="custom"
-                customSize="clamp(2.25rem, 5vw, 3.75rem)"
-                className="mt-5 font-bold"
-                style={{ lineHeight: '130%' }}
+                className="mt-5 font-bold text-heading-lg md:text-display lg:text-display-lg"
                 align={pageData.section.title.align}
                 gradientFrom="#20C997"
                 gradientTo="#9BDE10"
@@ -246,7 +244,7 @@ export default function TrainingProgramsOverviewSection({
             </div>
 
             <div className="max-w-[520px] lg:justify-self-end lg:pt-14">
-              <p className="text-[15px] font-normal leading-[1.7] text-[#111111] md:text-[16px] lg:text-lg">
+              <p className="text-body-sm font-normal text-[#111111] md:text-body lg:text-body-lg">
                 {pageData.section.description}
               </p>
             </div>

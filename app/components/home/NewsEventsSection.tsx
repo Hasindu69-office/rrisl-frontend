@@ -59,7 +59,7 @@ export default function NewsEventsSection({
       >
         {eyebrow ? (
           <div className="flex items-center gap-3 lg:gap-4">
-            <p className="m-0 text-[10px] font-medium uppercase tracking-[0.28em] text-[#0F3F1D] md:text-xs lg:text-sm lg:tracking-[0.35em]">
+            <p className="m-0 text-caption font-medium uppercase tracking-[0.28em] text-[#0F3F1D] md:text-xs lg:text-body-sm lg:tracking-[0.35em]">
               {eyebrow}
             </p>
             <span
@@ -68,7 +68,7 @@ export default function NewsEventsSection({
             />
           </div>
         ) : null}
-        <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-[22px] font-bold leading-[1.15] text-transparent md:text-[28px] lg:text-[40px] xl:text-[48px]">
+        <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-heading font-bold text-transparent md:text-heading-lg lg:text-display xl:text-display-lg">
           {[headingLead, headingAccent].filter(Boolean).join(' ')}
         </h2>
       </header>

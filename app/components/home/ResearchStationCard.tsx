@@ -260,13 +260,13 @@ export default function ResearchStationCard({
           <div className="shrink-0 scale-75 md:scale-100 origin-left">
             <MapPinCheckGradientIcon />
           </div>
-          <h3 className="text-white font-semibold text-[20px] md:text-[24px] xl:text-[26px] 2xl:text-[30px] leading-tight md:leading-[128%] min-w-0 break-words">
+          <h3 className="text-white font-semibold text-heading-sm md:text-heading xl:text-heading-lg min-w-0 break-words">
             {stationData.title}
           </h3>
         </div>
 
         {/* Description */}
-        <p className="text-white/80 mb-4 md:mb-6 text-[14px] md:text-[16px] xl:text-[16px] 2xl:text-[18px] leading-relaxed md:leading-[1.7] xl:leading-[28px] 2xl:leading-[35px] font-normal break-words">
+        <p className="text-white/80 mb-4 md:mb-6 text-body-sm md:text-body font-normal break-words">
           {stationData.description}
         </p>
 

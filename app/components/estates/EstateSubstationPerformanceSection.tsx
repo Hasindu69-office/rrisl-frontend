@@ -163,7 +163,7 @@ function PerformanceCardShell({
     <article
       tabIndex={0}
       aria-label={title}
-      className={`group flex h-full min-h-[420px] flex-col overflow-hidden rounded-[24px] border ${styles.softBorder} ${styles.softPanel} px-5 py-5 text-left shadow-[0_18px_40px_rgba(15,63,29,0.05)] ring-1 ring-transparent outline-none ${cardMotionClass} hover:-translate-y-0.5 hover:scale-[1.003] focus-visible:-translate-y-0.5 focus-visible:scale-[1.003] focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-offset-white ${styles.hoverRing} ${styles.hoverShadow} md:px-6 md:py-6`}
+      className={`group flex h-full min-h-[360px] flex-col overflow-hidden rounded-[24px] border ${styles.softBorder} ${styles.softPanel} px-5 py-5 text-left shadow-[0_18px_40px_rgba(15,63,29,0.05)] ring-1 ring-transparent outline-none ${cardMotionClass} hover:-translate-y-0.5 hover:scale-[1.003] focus-visible:-translate-y-0.5 focus-visible:scale-[1.003] focus-visible:ring-2 focus-visible:ring-offset-4 focus-visible:ring-offset-white ${styles.hoverRing} ${styles.hoverShadow} md:px-6 md:py-6`}
     >
       {children}
     </article>
@@ -218,20 +218,20 @@ function ProductionTrendCard({
     <PerformanceCardShell accent={card.accent} title={card.title}>
       <CardIcon type={card.type} accent={card.accent} />
 
-      <h3 className={`mt-5 text-[20px] font-semibold leading-[1.25] ${styles.titleColor}`}>
+      <h3 className={`mt-4 text-heading-sm font-semibold ${styles.titleColor}`}>
         {card.title}
       </h3>
 
       <div className="mt-4 flex items-end justify-center gap-2 text-center">
-        <span className={`text-[34px] font-semibold leading-none ${styles.valueColor}`}>
+        <span className={`text-heading-lg font-semibold leading-none ${styles.valueColor}`}>
           {card.value}
         </span>
-        <span className="pb-1 text-[18px] font-medium leading-none text-[#4C5C50]">
+        <span className="pb-1 text-body-lg font-medium leading-none text-[#4C5C50]">
           {card.unit}
         </span>
       </div>
 
-      <p className="mt-3 text-center text-[15px] leading-[1.75] text-[#4D5D4F]">
+      <p className="mt-3 text-center text-body-sm text-[#4D5D4F]">
         {card.description}
       </p>
 
@@ -268,7 +268,7 @@ function ProductionTrendCard({
 
       <div className="mt-auto pt-5">
         <div
-          className={`inline-flex items-center gap-2 rounded-full px-4 py-3 text-[14px] font-medium ${styles.badgeBg} ${styles.badgeText}`}
+          className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-body-sm font-medium ${styles.badgeBg} ${styles.badgeText}`}
         >
           <CalendarDays className="h-4 w-4" strokeWidth={2} />
           <span>{card.badgeLabel}</span>
@@ -306,7 +306,7 @@ function YieldGaugeCard({
     <PerformanceCardShell accent={card.accent} title={card.title}>
       <CardIcon type={card.type} accent={card.accent} />
 
-      <h3 className={`mt-5 text-[20px] font-semibold leading-[1.25] ${styles.titleColor}`}>
+      <h3 className={`mt-4 text-heading-sm font-semibold ${styles.titleColor}`}>
         {card.title}
       </h3>
 
@@ -331,22 +331,22 @@ function YieldGaugeCard({
         </ResponsiveContainer>
 
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className={`text-[34px] font-semibold leading-none ${styles.valueColor}`}>
+          <span className={`text-heading-lg font-semibold leading-none ${styles.valueColor}`}>
             {card.value}
           </span>
-          <span className={`mt-1 text-[18px] font-semibold leading-none ${styles.valueColor}`}>
+          <span className={`mt-1 text-body-lg font-semibold leading-none ${styles.valueColor}`}>
             {card.unit}
           </span>
         </div>
       </div>
 
-      <p className="mt-1 text-center text-[15px] leading-[1.75] text-[#4D5D4F]">
+      <p className="mt-1 text-center text-body-sm text-[#4D5D4F]">
         {card.description}
       </p>
 
       <div className="mt-auto pt-5">
         <div
-          className={`rounded-[18px] border px-4 py-4 text-[14px] leading-[1.55] ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
+          className={`rounded-[18px] border px-4 py-4 text-body-sm ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
         >
           {card.insight}
         </div>
@@ -378,7 +378,7 @@ function QualityGaugeCard({
     <PerformanceCardShell accent={card.accent} title={card.title}>
       <CardIcon type={card.type} accent={card.accent} />
 
-      <h3 className={`mt-5 text-[20px] font-semibold leading-[1.25] ${styles.titleColor}`}>
+      <h3 className={`mt-4 text-heading-sm font-semibold ${styles.titleColor}`}>
         {card.title}
       </h3>
 
@@ -404,28 +404,28 @@ function QualityGaugeCard({
         </ResponsiveContainer>
 
         <div className="pointer-events-none absolute inset-x-0 top-[72%] flex -translate-y-1/2 flex-col items-center justify-center text-center">
-          <span className={`text-[34px] font-semibold leading-none ${styles.valueColor}`}>
+          <span className={`text-heading-lg font-semibold leading-none ${styles.valueColor}`}>
             {card.value}
           </span>
-          <span className={`mt-1 text-[18px] font-semibold leading-none ${styles.valueColor}`}>
+          <span className={`mt-1 text-body-lg font-semibold leading-none ${styles.valueColor}`}>
             {card.supportingValue}
           </span>
         </div>
       </div>
 
-      <div className="mt-2 flex items-center justify-between text-[13px] text-[#4D5D4F]">
+      <div className="mt-2 flex items-center justify-between text-body-sm text-[#4D5D4F]">
         <span>0%</span>
         <span>50%</span>
         <span>100%</span>
       </div>
 
-      <p className="mt-5 text-center text-[15px] leading-[1.75] text-[#4D5D4F]">
+      <p className="mt-4 text-center text-body-sm text-[#4D5D4F]">
         {card.description}
       </p>
 
       <div className="mt-auto pt-5">
         <div
-          className={`rounded-[18px] border px-4 py-4 text-[14px] leading-[1.55] ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
+          className={`rounded-[18px] border px-4 py-4 text-body-sm ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
         >
           {card.insight}
         </div>
@@ -453,20 +453,20 @@ function ProductivityBarsCard({
     <PerformanceCardShell accent={card.accent} title={card.title}>
       <CardIcon type={card.type} accent={card.accent} />
 
-      <h3 className={`mt-5 text-[20px] font-semibold leading-[1.25] ${styles.titleColor}`}>
+      <h3 className={`mt-4 text-heading-sm font-semibold ${styles.titleColor}`}>
         {card.title}
       </h3>
 
       <div className="mt-4 flex items-end justify-center gap-2 text-center">
-        <span className={`text-[34px] font-semibold leading-none ${styles.valueColor}`}>
+        <span className={`text-heading-lg font-semibold leading-none ${styles.valueColor}`}>
           {card.value}
         </span>
-        <span className="pb-1 text-[18px] font-medium leading-none text-[#4C5C50]">
+        <span className="pb-1 text-body-lg font-medium leading-none text-[#4C5C50]">
           {card.unit}
         </span>
       </div>
 
-      <p className="mt-3 text-center text-[15px] leading-[1.75] text-[#4D5D4F]">
+      <p className="mt-3 text-center text-body-sm text-[#4D5D4F]">
         {card.description}
       </p>
 
@@ -496,7 +496,7 @@ function ProductivityBarsCard({
         ) : null}
       </div>
 
-      <p className="mt-2 text-[15px] leading-[1.75] text-[#4D5D4F]">
+      <p className="mt-2 text-body-sm text-[#4D5D4F]">
         {card.highlightPrefix}{' '}
         <span className="font-semibold text-[#24A154]">{card.highlightText}</span>{' '}
         {card.highlightSuffix}
@@ -504,7 +504,7 @@ function ProductivityBarsCard({
 
       <div className="mt-auto pt-4">
         <div
-          className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] border px-4 py-3 text-[13px] font-medium ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
+          className={`flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[18px] border px-4 py-2.5 text-body-sm font-medium ${styles.softBorder} ${styles.badgeBg} ${styles.badgeText}`}
         >
           <Leaf className="h-4 w-4" strokeWidth={2} />
           {card.metadata.map((item, index) => (
@@ -665,7 +665,7 @@ export default function EstateSubstationPerformanceSection({
   return (
     <section
       ref={sectionRef}
-      className={`bg-white px-4 py-16 md:px-6 md:py-20 lg:px-36 lg:py-24 ${className}`.trim()}
+      className={`bg-white px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-16 ${className}`.trim()}
     >
       <div className="mx-auto w-full max-w-[1440px]">
         <div
@@ -684,16 +684,15 @@ export default function EstateSubstationPerformanceSection({
             lineBreak={false}
             align="center"
             size="custom"
-            customSize="clamp(2.2rem, 4vw, 3.85rem)"
-            className="mt-5 leading-[1.12] tracking-[-0.02em]"
+            className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
           />
 
-          <p className="mt-6 max-w-[720px] text-[15px] leading-[1.95] text-[#26362B] md:text-[16px] md:leading-[2]">
+          <p className="mt-4 max-w-[720px] text-body-sm text-[#26362B] md:mt-5 md:text-body">
             {content.description}
           </p>
         </div>
 
-        <div className="mt-10 grid gap-5 md:grid-cols-2 xl:mt-12 xl:grid-cols-4">
+        <div className="mt-8 grid gap-4 md:grid-cols-2 md:gap-5 xl:mt-10 xl:grid-cols-4">
           {content.cards.map((card, index) => (
             <div
               key={`${card.type}-${card.title}`}
@@ -716,7 +715,7 @@ export default function EstateSubstationPerformanceSection({
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#2E7D32] text-white">
                 <Leaf className="h-5 w-5" strokeWidth={2} />
               </div>
-              <p className="max-w-[760px] text-[15px] leading-[1.8] text-[#4D5D4F]">
+              <p className="max-w-[760px] text-body-sm text-[#4D5D4F] md:text-body">
                 {content.footerNote}
               </p>
             </div>

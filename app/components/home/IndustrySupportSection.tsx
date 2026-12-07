@@ -150,8 +150,7 @@ export default function IndustrySupportSection({
               part1Color="white"
               size="custom"
               align="center"
-              className="font-bold text-[28px] md:text-[40px] lg:text-[50px]"
-              style={{ lineHeight: '130%' }}
+              className="font-bold text-heading-lg md:text-display lg:text-display-lg"
             />
           </div>
 

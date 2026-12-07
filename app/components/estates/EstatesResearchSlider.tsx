@@ -170,11 +170,13 @@ function EstateSlideCard({
           }`}
         >
           <h3
-            className="font-semibold text-[#0F3F1D] transition-[font-size,line-height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              fontSize: expanded ? (compact ? '23px' : '26px') : '25px',
-              lineHeight: expanded ? (compact ? '1.25' : '1.2') : '1.35',
-            }}
+            className={`font-semibold text-[#0F3F1D] transition-[font-size,line-height] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              expanded
+                ? compact
+                  ? 'text-heading'
+                  : 'text-heading-lg'
+                : 'text-heading'
+            }`}
           >
             {slide.title}
           </h3>
@@ -197,25 +199,15 @@ function EstateSlideCard({
             pointerEvents: expanded ? 'auto' : 'none',
           }}
         >
-          <p
-            className="text-[#213A16]"
-            style={{
-              fontSize: compact ? '14px' : '15px',
-              lineHeight: compact ? '1.7' : '1.8',
-            }}
-          >
+          <p className="text-body-sm text-[#213A16]">
             {slide.description}
           </p>
 
-          <ul className="mt-4 space-y-3">
+          <ul className="mt-4 space-y-2.5">
             {slide.bullets.map((bullet) => (
               <li
                 key={bullet}
-                className="flex items-start gap-2 text-[#7E9B23]"
-                style={{
-                  fontSize: compact ? '14px' : '15px',
-                  lineHeight: compact ? '1.45' : '1.5',
-                }}
+                className="flex items-start gap-2 text-body-sm text-[#7E9B23]"
               >
                 <span className="mt-[5px] h-0 w-0 border-y-[5px] border-l-[6px] border-y-transparent border-l-[#C7C006]" />
                 <span>{bullet}</span>
@@ -223,12 +215,11 @@ function EstateSlideCard({
             ))}
           </ul>
 
-          <div className="mt-8 flex items-end justify-between gap-4">
+          <div className="mt-6 flex items-end justify-between gap-4">
             <div className="h-px flex-1 border-t border-dotted border-[#C7C006]" />
             <Link
               href={localizedHref}
-              className="inline-flex items-center gap-3 font-medium text-[#0F3F1D]"
-              style={{ fontSize: compact ? '16px' : '18px' }}
+              className="inline-flex items-center gap-3 text-body font-medium text-[#0F3F1D] md:text-body-lg"
               aria-label={`Read more about ${slide.title}`}
             >
               <span>{readMoreLabel}</span>

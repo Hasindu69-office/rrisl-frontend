@@ -31,7 +31,7 @@ export default async function EstatesAndSubstationsPage({
         locale={locale}
       />
 
-      <section className="relative overflow-hidden bg-white mb-48">
+      <section className="relative mb-16 overflow-hidden bg-white md:mb-24">
         <div
           className="absolute left-[-6%] top-1/2 hidden aspect-square w-[52vw] max-w-full -translate-y-1/2 bg-cover bg-center bg-no-repeat lg:block"
           style={{
@@ -42,11 +42,11 @@ export default async function EstatesAndSubstationsPage({
           aria-hidden="true"
         />
 
-        <div className="relative min-h-[820px] px-4 py-16 md:px-6 lg:px-36 lg:py-12">
+        <div className="relative px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-12">
           <div className="mx-auto w-full max-w-[1480px]">
-            <DepartmentAnimatedSection className="min-h-[820px] pt-4 lg:pt-0">
+            <DepartmentAnimatedSection className="pt-2 lg:pt-0">
               <div className="w-full lg:ml-[48%] lg:max-w-[620px]" data-department-reveal>
-                <div className="flex flex-col items-start gap-5">
+                <div className="flex flex-col items-start gap-4">
                   <GradientTag
                     text={pageData.section.eyebrow}
                     className="inline-block"
@@ -59,13 +59,12 @@ export default async function EstatesAndSubstationsPage({
                     lineBreak={false}
                     align="left"
                     size="custom"
-                    customSize="clamp(2.25rem, 3vw, 3.75rem)"
-                    className="max-w-full leading-[1.08]"
+                    className="max-w-full text-heading-lg tracking-[-0.02em] md:text-display lg:text-display-lg"
                   />
                 </div>
               </div>
 
-              <div className="mt-10 w-full lg:w-[80%] lg:ml-[10%]" data-department-reveal>
+              <div className="mt-8 w-full lg:ml-[10%] lg:w-[80%]" data-department-reveal>
                 <EstatesResearchSlider
                   slides={pageData.slides}
                   readMoreLabel={pageData.readMoreButtonLabel}
