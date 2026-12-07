@@ -127,10 +127,7 @@ export interface EstateSubstationRainfallDistributionCardData {
   highestrainfalllabel: string;
   lowestrainfalllabel: string;
   annualaveragelabel: string;
-  rainfallpatternlabel: string;
-  rainfallpatternnamelabel: string;
   dataperiodlabel: string;
-  footernote: string;
 }
 
 export interface EstateSubstationMonitoringSectionData {

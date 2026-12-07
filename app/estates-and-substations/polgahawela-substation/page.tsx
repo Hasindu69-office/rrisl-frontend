@@ -65,10 +65,10 @@ export default async function PolgahawelaSubstationPage({
       {pageData.monitoring && pageData.rainfallDistribution && pageData.annualRainfall ? (
         <EstateSubstationSectionShell
           content={pageData.monitoring}
-          contentClassName="px-4 py-12 md:px-6 md:py-16 lg:px-8 lg:py-24 xl:px-10"
+          contentClassName="px-4 py-10 md:px-6 md:py-14 lg:px-8 lg:py-16 xl:px-10"
           containerClassName="max-w-none"
         >
-          <div className="grid gap-4 md:gap-5 min-[960px]:grid-cols-2 min-[960px]:items-start xl:gap-6">
+          <div className="grid gap-4 md:gap-5 min-[960px]:grid-cols-2 min-[960px]:items-stretch xl:gap-6">
             <EstateSubstationRainfallDistributionCard content={pageData.rainfallDistribution} />
             <EstateSubstationAnnualRainfallCard content={pageData.annualRainfall} />
           </div>

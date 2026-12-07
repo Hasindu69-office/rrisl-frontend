@@ -117,7 +117,6 @@ export default function NewsBlogSection({
             size="md"
             align="center"
             className="font-bold"
-            style={{ lineHeight: '130%' }}
           />
         </div>
 

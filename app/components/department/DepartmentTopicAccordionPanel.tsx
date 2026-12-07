@@ -190,7 +190,7 @@ export default function DepartmentTopicAccordionPanel({
                                   {section.entries.map((entry) => (
                                     <li
                                       key={entry}
-                                      className="ml-5 list-disc text-[13px] leading-[1.85] md:text-[15px] md:leading-[1.9]"
+                                      className="ml-5 list-disc text-body-sm md:text-body"
                                     >
                                       {entry}
                                     </li>

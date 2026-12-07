@@ -154,7 +154,7 @@ function ResearchHighlightCard({
                 Research Highlight
               </p>
             ) : null}
-            <h3 className="max-w-[26ch] text-[17px] font-semibold leading-[1.4] text-white md:text-[18px]">
+            <h3 className="max-w-[26ch] text-body-lg font-semibold text-white">
               {item.title}
             </h3>
           </div>
@@ -185,7 +185,7 @@ function ResearchHighlightCard({
         >
           <div className="min-h-0 overflow-hidden">
             <div className="px-5 pb-6 pt-5 md:px-6 md:pb-7 md:pt-6">
-              <p className="text-[14px] leading-[1.7] text-white/95 md:text-[15px]">
+              <p className="text-body-sm text-white/95">
                 {item.description}
               </p>
 
@@ -194,7 +194,7 @@ function ResearchHighlightCard({
                   <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D5F08B]">
                     Research Team
                   </p>
-                  <p className="mt-2 text-[14px] leading-[1.6] text-white md:text-[15px]">
+                  <p className="mt-2 text-body-sm text-white">
                     {item.researchTeam}
                   </p>
                 </div>
@@ -240,7 +240,7 @@ function ResearchHighlightCard({
                   Research Highlight
                 </p>
               ) : null}
-              <h3 className="max-w-[22ch] text-[17px] font-semibold leading-[1.35] text-white">
+              <h3 className="max-w-[22ch] text-body-lg font-semibold text-white">
                 {item.title}
               </h3>
             </div>
@@ -271,12 +271,12 @@ function ResearchHighlightCard({
             )}
 
             <div className="relative z-10 flex h-full min-h-0 flex-col px-6 pb-7 pt-7">
-              <h3 className="shrink-0 text-[16px] font-semibold leading-[1.4] text-[#A1DF0A]">
+              <h3 className="shrink-0 text-body font-semibold text-[#A1DF0A]">
                 {item.title}
               </h3>
 
               <div className="location-details-scroll mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-3">
-                <p className="text-[14px] leading-[1.65] text-white/95">{item.description}</p>
+                <p className="text-body-sm text-white/95">{item.description}</p>
               </div>
 
               {item.researchTeam ? (
@@ -284,7 +284,7 @@ function ResearchHighlightCard({
                   <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#D5F08B]">
                     Research Team
                   </p>
-                  <p className="mt-2 text-[14px] leading-[1.5] text-white">
+                  <p className="mt-2 text-body-sm text-white">
                     {item.researchTeam}
                   </p>
                 </div>

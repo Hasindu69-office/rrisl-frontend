@@ -100,22 +100,14 @@ export default function FeaturedArticleCard({
       <div className="px-6 py-6 relative xl:flex xl:flex-1 xl:flex-col">
         {/* Title */}
         <h3
-          className="font-bold mb-3 md:mb-4 group-hover:text-[#2E7D32] transition-colors text-[18px] md:text-[20px]"
-          style={{
-            color: '#0F3F1D',
-            lineHeight: '1.4',
-          }}
+          className="font-bold mb-3 md:mb-4 group-hover:text-[#2E7D32] transition-colors text-body-lg md:text-heading-sm text-[#0F3F1D]"
         >
           {title}
         </h3>
 
         {/* Description */}
         <p
-          className="font-normal mb-5 md:mb-6 text-[14px] md:text-[16px]"
-          style={{
-            color: '#000000',
-            lineHeight: '1.5',
-          }}
+          className="font-normal mb-5 md:mb-6 text-body-sm md:text-body text-[#000000]"
         >
           {description}
         </p>

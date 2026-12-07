@@ -175,7 +175,7 @@ export default function EstateSubstationSectionShell({
       </div>
 
       <div
-        className={`relative z-10 px-4 py-12 md:px-6 md:py-16 lg:px-36 lg:py-24 ${contentClassName}`.trim()}
+        className={`relative z-10 px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-16 ${contentClassName}`.trim()}
       >
         <div className={`mx-auto flex w-full justify-center ${containerClassName}`.trim()}>
           <div className="flex w-full flex-col items-center">
@@ -195,13 +195,12 @@ export default function EstateSubstationSectionShell({
                 lineBreak={false}
                 align="center"
                 size="custom"
-                customSize="clamp(2rem, 5.2vw, 3.85rem)"
-                className="mt-4 leading-[1.08] tracking-[-0.02em] md:mt-5 md:leading-[1.12]"
+                className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
               />
             </div>
 
             {children ? (
-              <div ref={childrenRef} className="mt-8 w-full md:mt-10 lg:mt-12">
+              <div ref={childrenRef} className="mt-6 w-full md:mt-8 lg:mt-10">
                 {children}
               </div>
             ) : null}

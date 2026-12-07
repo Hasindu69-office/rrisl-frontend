@@ -39,7 +39,7 @@ function FacilityCard({
   const useUnoptimizedIcon = isLocalhostAssetUrl(iconSrc);
 
   return (
-    <article className="h-full rounded-[16px] border border-[#E7EED6] bg-white px-5 py-6 shadow-[0_14px_32px_rgba(15,63,29,0.05)] md:rounded-[20px] md:px-7 md:py-8">
+    <article className="h-full rounded-[16px] border border-[#E7EED6] bg-white px-4 py-5 shadow-[0_14px_32px_rgba(15,63,29,0.05)] md:rounded-[20px] md:px-6 md:py-6">
       <div className="flex h-11 w-11 items-center justify-center rounded-full bg-[#A1DF0A] md:h-[48px] md:w-[48px]">
         <Image
           src={iconSrc}
@@ -51,11 +51,11 @@ function FacilityCard({
         />
       </div>
 
-      <h3 className="mt-4 text-[18px] font-medium leading-[1.35] text-[#2E7D32] md:mt-5 md:text-[20px]">
+      <h3 className="mt-3 text-body-lg font-medium text-[#2E7D32] md:mt-4 md:text-heading-sm">
         {title}
       </h3>
 
-      <p className="mt-2.5 text-[14px] leading-[1.8] text-[#26362B] md:mt-3 md:text-[16px] md:leading-[1.95]">
+      <p className="mt-2 text-body-sm text-[#26362B] md:text-body">
         {description}
       </p>
     </article>
@@ -155,9 +155,9 @@ export default function EstateSubstationFacilitiesSection({
   return (
     <section
       ref={sectionRef}
-      className="bg-[#F5FCD9] px-4 py-12 md:px-6 md:py-[4.5rem] lg:px-36 lg:py-24"
+      className="bg-[#F5FCD9] px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-16"
     >
-      <div className="mx-auto grid w-full max-w-[1440px] gap-8 lg:grid-cols-[minmax(360px,0.92fr)_minmax(0,1.08fr)] lg:items-stretch lg:gap-14 xl:gap-[72px]">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-6 lg:grid-cols-[minmax(360px,0.92fr)_minmax(0,1.08fr)] lg:items-stretch lg:gap-10 xl:gap-14">
         <div ref={imageRef} className="order-2 lg:order-1 lg:h-full">
           <div className="relative overflow-hidden rounded-[24px] md:rounded-[36px] lg:h-full lg:rounded-[50px]">
             <Image
@@ -165,7 +165,7 @@ export default function EstateSubstationFacilitiesSection({
               alt={content.imageAlt}
               width={1439}
               height={740}
-              className="h-[240px] w-full object-cover sm:h-[280px] md:h-[360px] lg:h-full"
+              className="h-[220px] w-full object-cover sm:h-[260px] md:h-[320px] lg:h-full"
               sizes="(max-width: 767px) 100vw, (max-width: 1023px) 88vw, 46vw"
               unoptimized={useUnoptimizedImage}
             />
@@ -186,16 +186,15 @@ export default function EstateSubstationFacilitiesSection({
               lineBreak={false}
               align="left"
               size="custom"
-              customSize="clamp(2rem, 5.5vw, 3.65rem)"
-              className="mt-4 leading-[1.08] tracking-[-0.02em] md:mt-5 md:leading-[1.1]"
+              className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
             />
 
-            <p className="mt-5 max-w-[620px] text-[14px] leading-[1.8] text-[#26362B] md:mt-7 md:text-[16px] md:leading-[2]">
+            <p className="mt-4 max-w-[620px] text-body-sm text-[#26362B] md:mt-5 md:text-body">
               {content.description}
             </p>
           </div>
 
-          <div className="mt-7 grid gap-4 md:mt-9 md:grid-cols-2 md:gap-6">
+          <div className="mt-5 grid gap-4 md:mt-7 md:grid-cols-2 md:gap-5">
             {content.cards.map((card, index) => (
               <div
                 key={`${card.title}-${card.description}`}

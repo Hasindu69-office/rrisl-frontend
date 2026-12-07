@@ -103,11 +103,10 @@ export default function DataInsightsSection({
               size="lg"
               align="left"
               className="font-bold mb-6 md:mb-8"
-              style={{ lineHeight: '130%' }}
             />
 
             {/* Description */}
-            <div className="space-y-4 md:space-y-6 text-[#4A4A4A] text-sm md:text-base leading-[160%] max-w-[600px] mb-8 md:mb-10 text-justify">
+            <div className="space-y-4 md:space-y-6 text-[#4A4A4A] text-body-sm md:text-body max-w-[600px] mb-8 md:mb-10 text-justify">
               {section.descriptionParagraphs.map((paragraph, index) => (
                 <p key={index}>
                   {paragraph}

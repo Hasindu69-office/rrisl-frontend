@@ -149,11 +149,11 @@ export default function LibraryLibrarianSection({
               <h3 className="mt-2 text-[22px] font-semibold leading-tight text-[#0F3F1D] md:text-[26px]">
                 {librarian.name}
               </h3>
-              <p className="mt-2 text-[14px] leading-6 text-[#546F7A] md:text-[15px]">
+              <p className="mt-2 text-body-sm text-[#546F7A]">
                 {librarian.education}
               </p>
 
-              <div className="mt-5 space-y-3.5 border-t border-[#E4EDE0] pt-5 text-[14px] leading-7 text-[#2A3A30] md:text-[15px] md:leading-8">
+              <div className="mt-5 space-y-3.5 border-t border-[#E4EDE0] pt-5 text-body-sm text-[#2A3A30] md:text-body">
                 {librarian.biography.map((paragraph) => (
                   <p key={paragraph.slice(0, 48)} className="text-justify">
                     {paragraph}

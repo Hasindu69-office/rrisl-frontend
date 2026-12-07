@@ -68,10 +68,10 @@ export default function EstateSubstationContactSection({
   return (
     <section
       ref={sectionRef}
-      className={`bg-white px-4 py-16 md:px-6 md:py-20 lg:px-36 lg:py-8 mb-48 lg:mb-78 ${className}`.trim()}
+      className={`mb-48 bg-white px-4 py-10 md:mb-60 md:px-6 md:py-14 lg:mb-78 lg:px-36 lg:py-8 ${className}`.trim()}
     >
       <div className="mx-auto w-full max-w-[1440px]">
-        <div ref={cardRef} className="-mt-16 md:-mt-20">
+        <div ref={cardRef} className="-mt-12 md:-mt-16">
           <LocationCard {...content} />
         </div>
       </div>

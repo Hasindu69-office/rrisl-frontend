@@ -360,35 +360,32 @@ function getRainfallDistributionContent(
       {
         label: card.highestrainfalllabel,
         value: highest.month,
+        detail: 'Peak month',
         icon: 'highest',
         accent: 'green',
       },
       {
         label: card.lowestrainfalllabel,
         value: lowest.month,
+        detail: 'Lowest month',
         icon: 'lowest',
         accent: 'blue',
       },
       {
         label: card.annualaveragelabel,
         value: `${formatInteger(annualAverage)} mm`,
+        detail: 'Average rainfall',
         icon: 'average',
         accent: 'mint',
       },
       {
-        label: card.rainfallpatternlabel,
-        value: card.rainfallpatternnamelabel,
-        icon: 'pattern',
-        accent: 'purple',
-      },
-      {
         label: card.dataperiodlabel,
         value: dataPeriodValue,
+        detail: 'Historical records',
         icon: 'period',
         accent: 'amber',
       },
     ],
-    footerNote: card.footernote,
   };
 }
 

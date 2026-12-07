@@ -242,14 +242,12 @@ export default function RubberAnnouncement({
           part2={titlePart2}
           part1Color="dark-green"
           size="custom"
-          className="font-bold text-[28px] md:text-[40px] lg:text-[50px]"
-          style={{ lineHeight: '130%' }}
+          className="font-bold text-heading-lg md:text-display lg:text-display-lg"
         />
       </div>
 
       <p
-        className="text-gray-700 mt-6 max-w-2xl text-[14px] md:text-[16px] lg:text-[16px] leading-[1.6] lg:leading-[35px] text-justify"
-        style={{ fontWeight: 400 }}
+        className="text-gray-700 mt-6 max-w-2xl text-body-sm md:text-body font-normal text-justify"
       >
         {description}
       </p>

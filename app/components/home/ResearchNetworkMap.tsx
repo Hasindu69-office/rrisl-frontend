@@ -62,8 +62,7 @@ export default function ResearchNetworkMap({
           part1Color="white"
           size="custom"
           align="center"
-          className="font-bold text-[28px] md:text-[40px] xl:text-[32px] 2xl:text-[42px] xl:text-right break-words"
-          style={{ lineHeight: '130%' }}
+          className="font-bold text-heading-lg md:text-display xl:text-heading-lg 2xl:text-display xl:text-right break-words"
         />
       </div>
 

@@ -118,7 +118,7 @@ export default function LegacyDepartmentRecommendationsSection({
                             />
 
                             {description ? (
-                                <p className="mt-5 max-w-[32ch] text-[18px] leading-[35px] text-white md:mt-6 md:max-w-[28ch] lg:mt-7 lg:max-w-[470px]">
+                                <p className="mt-5 max-w-[32ch] text-body-lg text-white md:mt-6 md:max-w-[28ch] lg:mt-7 lg:max-w-[470px]">
                                     {description}
                                 </p>
                             ) : null}

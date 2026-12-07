@@ -98,9 +98,9 @@ export default function EstateSubstationIntroSection({
   return (
     <section
       ref={sectionRef}
-      className="bg-white px-4 py-16 md:px-6 md:py-20 lg:px-36 lg:py-24"
+      className="bg-white px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-16"
     >
-      <div className="mx-auto grid w-full max-w-[1440px] gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(340px,520px)] lg:items-center lg:gap-16 xl:gap-24">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(340px,520px)] lg:items-center lg:gap-10 xl:gap-14">
         <div ref={contentRef} className="max-w-[720px]">
           <GradientTag
             text={content.eyebrow}
@@ -114,11 +114,10 @@ export default function EstateSubstationIntroSection({
             lineBreak={false}
             align="left"
             size="custom"
-            customSize="clamp(2.2rem, 3vw, 3.55rem)"
-            className="mt-5 leading-[1.12] tracking-[-0.02em]"
+            className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
           />
 
-          <div className="mt-8 space-y-7 text-[15px] leading-[2] text-[#26362B] md:text-[16px] md:leading-[2.05]">
+          <div className="mt-5 space-y-4 text-body-sm text-[#26362B] md:mt-6 md:space-y-5 md:text-body">
             {content.paragraphs.map((paragraph) => (
               <p key={paragraph} className="max-w-[700px] text-justify">
                 {paragraph}

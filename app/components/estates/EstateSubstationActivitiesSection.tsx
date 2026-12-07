@@ -79,15 +79,15 @@ function ActivityRailCard({
       ? '28px 22px'
       : '24px 18px';
   const headingClassName = isDesktop
-    ? 'max-w-[300px] text-[18px] leading-[1.3] md:text-[20px]'
+    ? 'max-w-[300px] text-body-lg md:text-heading-sm'
     : isTablet
-      ? 'max-w-[420px] text-[24px] leading-[1.18]'
-      : 'max-w-[280px] text-[20px] leading-[1.22]';
+      ? 'max-w-[420px] text-heading'
+      : 'max-w-[280px] text-heading-sm';
   const descriptionClassName = isDesktop
-    ? 'mt-4 max-w-[300px] text-[13px] leading-[1.9] text-white/92 md:text-[14px]'
+    ? 'mt-4 max-w-[300px] text-body-sm text-white/92'
     : isTablet
-      ? 'mt-4 max-w-[420px] text-[14px] leading-[1.8] text-white/92'
-      : 'mt-3.5 max-w-[280px] text-[13px] leading-[1.72] text-white/90';
+      ? 'mt-4 max-w-[420px] text-body-sm text-white/92'
+      : 'mt-3.5 max-w-[280px] text-body-sm text-white/90';
   const sharedCardClasses =
     'relative overflow-hidden rounded-[12px] bg-white text-left outline-none focus-visible:ring-2 focus-visible:ring-[#A1DF0A] focus-visible:ring-offset-4 focus-visible:ring-offset-[#394E10]';
   const cardStyles = {
@@ -173,7 +173,7 @@ function ActivityRailCard({
             ) : (
               <div className="mt-10 flex flex-1 items-center justify-center">
                 <span
-                  className="text-center text-[18px] font-medium leading-none text-[#4DD24C]"
+                  className="text-center text-body-lg font-medium leading-none text-[#4DD24C]"
                   style={{
                     writingMode: 'vertical-rl',
                     transform: 'rotate(180deg)',
@@ -449,7 +449,7 @@ export default function EstateSubstationActivitiesSection({
         />
       </div>
 
-      <div className="relative z-10 px-4 py-12 md:px-6 md:py-16 lg:px-36 lg:py-24">
+      <div className="relative z-10 px-4 py-10 md:px-6 md:py-14 lg:px-36 lg:py-16">
         <div className="mx-auto w-full max-w-[1440px]">
           <div ref={introRef} className="max-w-[720px] pt-1">
             <GradientTag
@@ -464,14 +464,13 @@ export default function EstateSubstationActivitiesSection({
               lineBreak={false}
               align="left"
               size="custom"
-              customSize="clamp(2rem, 5vw, 3.5rem)"
-              className="mt-4 leading-[1.08] tracking-[-0.02em] md:mt-5 md:leading-[1.1]"
+              className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
             />
           </div>
 
           {isDesktop ? (
-            <div className="mt-10 overflow-x-auto pb-2 md:mt-12 lg:mt-14 [scrollbar-color:rgba(255,255,255,0.24)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/30">
-              <div className="flex min-w-max items-end justify-end gap-[42px] pl-1 md:pl-2 lg:ml-auto lg:w-full">
+            <div className="mt-8 overflow-x-auto pb-2 md:mt-10 lg:mt-12 [scrollbar-color:rgba(255,255,255,0.24)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:h-[5px] [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-white/30">
+              <div className="flex min-w-max items-end justify-end gap-8 pl-1 md:pl-2 lg:ml-auto lg:w-full">
                 {content.cards.map((card, index) => (
                   <div
                     key={`${card.title}-${index}`}

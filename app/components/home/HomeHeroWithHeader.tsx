@@ -373,9 +373,8 @@ export default function HomeHeroWithHeader({
               )}
 
               <h1
-                className="hero-content-item text-[28px] md:text-[40px] lg:text-[60px] font-semibold text-white"
+                className="hero-content-item text-heading-lg md:text-display lg:text-display-lg font-semibold text-white"
                 style={{
-                  lineHeight: '128%',
                   ['--hero-translate-y' as string]: '20px',
                   ['--hero-duration' as string]: '600ms',
                   ['--hero-delay' as string]: '0ms',
@@ -391,9 +390,8 @@ export default function HomeHeroWithHeader({
 
               {descriptionText && (
                 <p
-                  className="hero-content-item text-[14px] md:text-[16px] lg:text-[18px] font-normal text-[#FFFFFF] max-w-2xl text-justify"
+                  className="hero-content-item text-body-sm md:text-body lg:text-body-lg font-normal text-[#FFFFFF] max-w-2xl text-justify"
                   style={{
-                    lineHeight: '1.5',
                     ['--hero-translate-y' as string]: '18px',
                     ['--hero-duration' as string]: '500ms',
                     ['--hero-delay' as string]: '140ms',

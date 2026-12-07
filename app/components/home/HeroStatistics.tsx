@@ -21,20 +21,14 @@ export default function HeroStatistics({ statistics = defaultStatistics }: HeroS
         <div key={index} className="flex flex-col items-start max-w-[70px] md:max-w-[90px] lg:max-w-[150px]">
           {/* Percentage Text */}
           <div 
-            className="text-white font-bold text-[28px] md:text-[40px] lg:text-[50px]"
-            style={{ 
-              lineHeight: '128%'
-            }}
+            className="text-white font-bold text-heading-lg md:text-display lg:text-display-lg"
           >
             {stat.percentage}
           </div>
           
           {/* Label Text */}
           <div 
-            className="text-white text-[12px] md:text-[16px] lg:text-[25px] whitespace-normal break-words"
-            style={{ 
-              lineHeight: '120%'
-            }}
+            className="text-white text-caption md:text-body lg:text-heading-sm whitespace-normal break-words"
           >
             {stat.label}
           </div>

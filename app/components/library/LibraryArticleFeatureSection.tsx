@@ -211,7 +211,7 @@ export default function LibraryArticleFeatureSection({
               </div>
 
               {article.supportingText ? (
-                <p className="mt-5 max-w-[58ch] text-[14px] leading-7 text-white/78 md:text-[15px] md:leading-8">
+                <p className="mt-5 max-w-[58ch] text-body-sm text-white/78 md:text-body">
                   {article.supportingText}
                 </p>
               ) : null}

@@ -62,10 +62,10 @@ function HighlightTiles({ highlights }: { highlights: ServicesHighlightViewModel
             )}
           </div>
 
-          <h3 className="text-[18px] font-semibold leading-[1.3] text-[#0F3F1D] md:text-[20px]">
+          <h3 className="text-body-lg font-semibold text-[#0F3F1D] md:text-heading-sm">
             {title}
           </h3>
-          <p className="mt-3 text-[15px] leading-[1.75] text-[#334339] md:text-[16px]">
+          <p className="mt-3 text-body-sm text-[#334339] md:text-body">
             {description}
           </p>
         </article>
@@ -121,7 +121,7 @@ function ServicesTable({
             <span className="flex h-8 min-w-8 items-center justify-center rounded-full bg-[#2E7D32] text-[12px] font-semibold text-white">
               {item.displayNumber.toString().padStart(2, '0')}
             </span>
-            <p className="pt-1 text-[14px] leading-[1.6] text-[#1F2E24]">
+            <p className="pt-1 text-body-sm text-[#1F2E24]">
               {item.name}
             </p>
           </div>
@@ -482,12 +482,11 @@ export default function ServicesSection({
                 part1={section.title.part1}
                 part2={section.title.part2}
                 size="custom"
-                className="max-w-[820px] text-[32px] md:text-[42px] lg:text-[54px]"
-                style={{ lineHeight: '1.14' }}
+                className="max-w-[820px] text-heading-lg md:text-display lg:text-display-lg"
                 align={section.title.align}
               />
 
-              <p className="mt-6 max-w-[860px] text-justify text-[16px] leading-[1.9] text-[#26362B] md:text-[18px]">
+              <p className="mt-6 max-w-[860px] text-justify text-body text-[#26362B] md:text-body-lg">
                 {section.description}
               </p>
             </div>
@@ -514,13 +513,12 @@ export default function ServicesSection({
                   part1={testing.title.part1}
                   part2={testing.title.part2}
                   size="custom"
-                  className="text-[30px] md:text-[40px] lg:text-[50px]"
-                  style={{ lineHeight: '1.15' }}
+                  className="text-heading-lg md:text-display lg:text-display-lg"
                   align={testing.title.align}
                 />
               </div>
 
-              <p className="max-w-[430px] text-[15px] leading-[1.8] text-[#405144] md:text-[16px]">
+              <p className="max-w-[430px] text-body-sm text-[#405144] md:text-body">
                 {testing.description}
               </p>
             </div>
@@ -535,10 +533,10 @@ export default function ServicesSection({
             >
               <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                 <div className="max-w-[720px]">
-                  <h3 className="text-[24px] font-semibold leading-[1.25] text-white md:text-[30px]">
+                  <h3 className="text-heading font-semibold text-white md:text-heading-lg">
                     {cta.title}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-[1.8] text-white/82 md:text-[17px]">
+                  <p className="mt-3 text-body-sm text-white/82 md:text-body">
                     {cta.description}
                   </p>
                 </div>

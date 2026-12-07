@@ -139,7 +139,7 @@ export default function AdvisoryServicesOverviewSection({
               align="left"
             />
 
-            <div className="mt-8 flex max-w-[700px] flex-col gap-6 text-[15px] leading-[1.95] text-[#26362B] md:gap-7 md:text-[16px] md:leading-[2.02]">
+            <div className="mt-8 flex max-w-[700px] flex-col gap-6 text-body-sm text-[#26362B] md:gap-7 md:text-body">
               {overview.paragraphs.map((paragraph, index) => (
                 <p
                   key={`${paragraph}-${index}`}

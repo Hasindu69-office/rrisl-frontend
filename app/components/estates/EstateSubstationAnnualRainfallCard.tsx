@@ -167,7 +167,7 @@ function ChartTooltip({
       <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#2E7D32]">
         {label}
       </div>
-      <div className="mt-1 text-[15px] font-semibold text-[#246BDE]">
+      <div className="mt-1 text-body-sm font-semibold text-[#246BDE]">
         {rainfall.toLocaleString()} mm
       </div>
       <div className="text-[11px] text-[#5A6A80]">Total annual rainfall</div>
@@ -301,7 +301,7 @@ function SummaryCard({ item }: { item: AnnualRainfallSummaryCard }) {
         {item.label}
       </div>
       <div
-        className={`mt-1 text-[15px] font-semibold leading-[1.1] ${accent.valueColor} md:text-[16px]`}
+        className={`mt-1 text-body-sm font-semibold ${accent.valueColor} md:text-body`}
       >
         {item.value}
       </div>
@@ -316,7 +316,7 @@ function InsightCard({ item }: { item: AnnualRainfallInsightCard }) {
   const accent = accentStyles[item.accent];
 
   return (
-    <article className="min-h-[122px] rounded-[16px] border border-[#E3EAF3] bg-white/80 px-3 py-3 md:px-4">
+    <article className="flex h-full min-h-[122px] items-start rounded-[16px] border border-[#E3EAF3] bg-white/80 px-3 py-3 md:px-4">
       <div className="flex items-start gap-3">
         <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${accent.iconBg}`}>
           <InsightIcon icon={item.icon} className={`h-5 w-5 ${accent.iconColor}`} />
@@ -325,7 +325,7 @@ function InsightCard({ item }: { item: AnnualRainfallInsightCard }) {
           <div className="text-[11px] font-medium leading-[1.35] text-[#617089]">
             {item.label}
           </div>
-          <div className={`mt-1 text-[16px] font-semibold leading-[1.15] ${accent.valueColor}`}>
+          <div className={`mt-1 text-body font-semibold ${accent.valueColor}`}>
             {item.value}
           </div>
           <div className="mt-1 text-[12px] leading-[1.45] text-[#6A7A91]">
@@ -356,7 +356,7 @@ export default function EstateSubstationAnnualRainfallCard({
     ? 'h-[280px]'
     : isTablet
       ? 'h-[340px]'
-      : 'h-[420px]';
+      : 'h-[400px]';
   const chartMargin = isCompact
     ? { top: 22, right: 12, left: 4, bottom: 18 }
     : isTablet
@@ -379,17 +379,17 @@ export default function EstateSubstationAnnualRainfallCard({
   }, []);
 
   return (
-    <article className="w-full rounded-[22px] border border-white/80 bg-white/88 p-3.5 shadow-[0_22px_60px_rgba(31,62,95,0.08)] backdrop-blur-[2px] md:rounded-[30px] md:p-5 lg:p-6">
+    <article className="flex h-full w-full flex-col rounded-[22px] border border-white/80 bg-white/88 p-3.5 shadow-[0_22px_60px_rgba(31,62,95,0.08)] backdrop-blur-[2px] md:rounded-[30px] md:p-5 lg:p-6">
       <div className="grid gap-4 min-[960px]:grid-cols-[minmax(320px,1fr)_396px] min-[960px]:items-start min-[960px]:gap-5">
         <div className="flex min-w-0 items-start gap-3 text-left md:gap-4">
           <div className="flex h-[54px] w-[54px] shrink-0 items-center justify-center rounded-full bg-[radial-gradient(circle_at_top,#F5FFEC_0%,#EBF7D8_100%)] md:h-[64px] md:w-[64px]">
             <CloudRain className="h-7 w-7 text-[#4BA965] md:h-8 md:w-8" strokeWidth={1.8} />
           </div>
           <div className="min-w-0 max-w-[500px]">
-            <h3 className="max-w-[420px] text-[21px] font-semibold leading-[1.04] tracking-[-0.02em] text-[#1E7A3A] md:text-[26px] min-[960px]:max-w-[440px]">
+            <h3 className="max-w-[420px] text-heading font-semibold tracking-[-0.02em] text-[#1E7A3A] md:text-heading-lg min-[960px]:max-w-[440px]">
               {content.title}
             </h3>
-            <p className="mt-1.5 text-[14px] leading-[1.3] text-[#334D73] md:text-[17px]">
+            <p className="mt-1.5 text-body-sm text-[#334D73] md:text-body">
               {content.subtitle}
             </p>
           </div>
@@ -402,7 +402,7 @@ export default function EstateSubstationAnnualRainfallCard({
         </div>
       </div>
 
-      <p className="mt-4 max-w-[600px] text-left text-[13px] leading-[1.72] text-[#5E6F87] md:text-[15px]">
+      <p className="mt-4 max-w-[600px] text-left text-body-sm text-[#5E6F87]">
         {content.description}
       </p>
 
@@ -492,23 +492,25 @@ export default function EstateSubstationAnnualRainfallCard({
           </ResponsiveContainer>
         </div>
 
-        <div className="mt-4 rounded-[18px] border border-[#CDE6D7] bg-[linear-gradient(180deg,#FCFEFD_0%,#F7FBF8_100%)] p-3 md:mt-5 md:p-4">
-          <div className="grid gap-3 md:grid-cols-2">
-            {visibleInsightCards.map((item) => (
-              <InsightCard key={`${item.label}-${item.value}`} item={item} />
-            ))}
+        <div className="mt-4 flex flex-col items-start gap-3 md:flex-row md:justify-between md:gap-4">
+          <div className="flex items-start gap-2 text-left text-[11px] leading-[1.55] text-[#70819A] md:text-[12px]">
+            <Info className="mt-[1px] h-4 w-4 shrink-0 text-[#2E7D32]" strokeWidth={1.8} />
+            <span>{content.sourceNote}</span>
+          </div>
+          <div className="hidden shrink-0 items-center gap-1 text-[#67B06A] lg:flex">
+            <Leaf className="h-5 w-5" strokeWidth={1.6} />
+            <Leaf className="h-4 w-4 -translate-y-1" strokeWidth={1.6} />
           </div>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-col items-start gap-3 md:flex-row md:justify-between md:gap-4">
-        <div className="flex items-start gap-2 text-left text-[11px] leading-[1.55] text-[#70819A] md:text-[12px]">
-          <Info className="mt-[1px] h-4 w-4 shrink-0 text-[#2E7D32]" strokeWidth={1.8} />
-          <span>{content.sourceNote}</span>
-        </div>
-        <div className="hidden shrink-0 items-center gap-1 text-[#67B06A] lg:flex">
-          <Leaf className="h-5 w-5" strokeWidth={1.6} />
-          <Leaf className="h-4 w-4 -translate-y-1" strokeWidth={1.6} />
+      <div className="min-h-4 flex-1 md:min-h-5" aria-hidden="true" />
+
+      <div className="rounded-[18px] border border-[#CDE6D7] bg-[linear-gradient(180deg,#FCFEFD_0%,#F7FBF8_100%)] p-3 md:p-4">
+        <div className="grid auto-rows-fr gap-3 md:grid-cols-2">
+          {visibleInsightCards.map((item) => (
+            <InsightCard key={`${item.label}-${item.value}`} item={item} />
+          ))}
         </div>
       </div>
 
