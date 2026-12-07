@@ -106,28 +106,28 @@ function mapServiceGroupsForDirectory(
     (group): group is DepartmentServiceGroup => Boolean(group?.title?.trim())
   );
 
-  return groups
-    .map((group, index) => {
-      const title = group.title!.trim();
-      const key = group.servicekey?.trim() || slugify(title) || `service-group-${index}`;
-      const contact = extractGroupContact(group.items);
+  const mappedGroups: DepartmentServicesDirectoryGroupViewModel[] = [];
 
-      // Services without contact details are omitted from the directory.
-      if (!contact) {
-        return null;
-      }
+  groups.forEach((group, index) => {
+    const title = group.title!.trim();
+    const key = group.servicekey?.trim() || slugify(title) || `service-group-${index}`;
+    const contact = extractGroupContact(group.items);
 
-      return {
-        key,
-        title,
-        description: group.description?.trim() || undefined,
-        contact,
-        href: buildDepartmentServicesHref(slug, locale, key),
-      };
-    })
-    .filter(
-      (group): group is DepartmentServicesDirectoryGroupViewModel => group !== null
-    );
+    // Services without contact details are omitted from the directory.
+    if (!contact) {
+      return;
+    }
+
+    mappedGroups.push({
+      key,
+      title,
+      description: group.description?.trim() || undefined,
+      contact,
+      href: buildDepartmentServicesHref(slug, locale, key),
+    });
+  });
+
+  return mappedGroups;
 }
 
 export function mapDepartmentServicesDirectory(
@@ -138,43 +138,40 @@ export function mapDepartmentServicesDirectory(
   }>,
   locale: string
 ): DepartmentServicesDirectoryViewModel {
-  const departments = entries
-    .map(({ slug, page, fallbackPage }) => {
-      const isPresent =
-        page?.servicesectionpresent ?? fallbackPage?.servicesectionpresent;
+  const departments: DepartmentServicesDirectoryDepartmentViewModel[] = [];
 
-      if (isPresent !== true) {
-        return null;
-      }
+  entries.forEach(({ slug, page, fallbackPage }) => {
+    const isPresent =
+      page?.servicesectionpresent ?? fallbackPage?.servicesectionpresent;
 
-      const section = page?.servicesection || fallbackPage?.servicesection || null;
-      if (!section) {
-        return null;
-      }
+    if (isPresent !== true) {
+      return;
+    }
 
-      const groups = mapServiceGroupsForDirectory(section, slug, locale);
+    const section = page?.servicesection || fallbackPage?.servicesection || null;
+    if (!section) {
+      return;
+    }
 
-      if (groups.length === 0) {
-        return null;
-      }
+    const groups = mapServiceGroupsForDirectory(section, slug, locale);
 
-      const name =
-        page?.departmenttitle?.trim() ||
-        fallbackPage?.departmenttitle?.trim() ||
-        humanizeSlug(slug);
+    if (groups.length === 0) {
+      return;
+    }
 
-      return {
-        slug,
-        name,
-        href: buildDepartmentServicesHref(slug, locale),
-        groups,
-        isLegacyOnly: false,
-      } satisfies DepartmentServicesDirectoryDepartmentViewModel;
-    })
-    .filter(
-      (department): department is DepartmentServicesDirectoryDepartmentViewModel =>
-        department !== null
-    );
+    const name =
+      page?.departmenttitle?.trim() ||
+      fallbackPage?.departmenttitle?.trim() ||
+      humanizeSlug(slug);
+
+    departments.push({
+      slug,
+      name,
+      href: buildDepartmentServicesHref(slug, locale),
+      groups,
+      isLegacyOnly: false,
+    });
+  });
 
   return { departments };
 }
