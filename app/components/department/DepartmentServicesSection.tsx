@@ -53,6 +53,8 @@ interface DepartmentServicesSectionProps {
   locale?: string;
   containerClassName?: string;
   enableTouchFlip?: boolean;
+  initialServiceKey?: string | null;
+  sectionId?: string;
 }
 
 function groupHasContent(group: DepartmentServiceGroupItem) {
@@ -306,21 +308,38 @@ function TopicOptionButton({
   );
 }
 
-function ServiceDirectoryPanel({ groups }: { groups: DepartmentServiceGroupItem[] }) {
+function ServiceDirectoryPanel({
+  groups,
+  initialServiceKey = null,
+}: {
+  groups: DepartmentServiceGroupItem[];
+  initialServiceKey?: string | null;
+}) {
   const firstContentKey = useMemo(
     () => groups.find((group) => groupHasContent(group))?.key || groups[0]?.key || null,
     [groups]
   );
-  const [activeKey, setActiveKey] = useState<string | null>(firstContentKey);
+  const resolvedInitialKey = useMemo(() => {
+    if (initialServiceKey && groups.some((group) => group.key === initialServiceKey)) {
+      return initialServiceKey;
+    }
+
+    return firstContentKey;
+  }, [firstContentKey, groups, initialServiceKey]);
+  const [activeKey, setActiveKey] = useState<string | null>(resolvedInitialKey);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const mobilePickerRef = useRef<HTMLDivElement>(null);
   const contentPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setActiveKey(resolvedInitialKey);
+  }, [resolvedInitialKey]);
+
+  useEffect(() => {
     if (!groups.some((group) => group.key === activeKey)) {
-      setActiveKey(firstContentKey);
+      setActiveKey(resolvedInitialKey);
     }
-  }, [activeKey, firstContentKey, groups]);
+  }, [activeKey, groups, resolvedInitialKey]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -631,9 +650,12 @@ export default function DepartmentServicesSection({
   serviceGroups = [],
   containerClassName = '',
   enableTouchFlip = true,
+  initialServiceKey = null,
+  sectionId = 'services',
 }: DepartmentServicesSectionProps) {
   const [activeCard, setActiveCard] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const hasStructuredServices = serviceGroups.length > 0;
 
   useEffect(() => {
@@ -656,6 +678,25 @@ export default function DepartmentServicesSection({
     return () => mediaQuery.removeEventListener('change', updateIsDesktop);
   }, []);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const shouldScrollToServices =
+      window.location.hash === `#${sectionId}` || Boolean(initialServiceKey);
+
+    if (!shouldScrollToServices || !sectionRef.current) {
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [initialServiceKey, sectionId]);
+
   const handleToggle = (number: string) => {
     if (isDesktop || !enableTouchFlip) return;
 
@@ -664,10 +705,12 @@ export default function DepartmentServicesSection({
 
   return (
     <section
+      ref={sectionRef}
+      id={sectionId}
       className={
         hasStructuredServices
-          ? 'overflow-x-clip bg-[#F5F9F2] py-16 md:py-20 lg:py-24'
-          : 'bg-[rgba(161,223,10,0.13)] py-16 md:py-20 lg:py-24'
+          ? 'scroll-mt-28 overflow-x-clip bg-[#F5F9F2] py-16 md:py-20 lg:py-24'
+          : 'scroll-mt-28 bg-[rgba(161,223,10,0.13)] py-16 md:py-20 lg:py-24'
       }
     >
       <div className={`mx-auto w-full max-w-[1440px] min-w-0 px-4 md:px-6 lg:px-8 ${containerClassName}`}>
@@ -701,7 +744,10 @@ export default function DepartmentServicesSection({
         </div>
 
         {hasStructuredServices ? (
-          <ServiceDirectoryPanel groups={serviceGroups} />
+          <ServiceDirectoryPanel
+            groups={serviceGroups}
+            initialServiceKey={initialServiceKey}
+          />
         ) : (
           <div className="mt-10 grid grid-cols-1 gap-8 md:mt-12 md:grid-cols-2 md:gap-10 xl:grid-cols-3 xl:gap-12">
             {items.map((item) => (

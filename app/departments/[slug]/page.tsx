@@ -25,7 +25,7 @@ import { mapDepartmentRecommendations } from '../../lib/departments/recommendati
 
 interface DepartmentPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
+  searchParams: Promise<{ locale?: string; service?: string }>;
 }
 
 export default async function DepartmentPage({
@@ -34,6 +34,7 @@ export default async function DepartmentPage({
 }: DepartmentPageProps) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const locale = normalizeLocale(query.locale);
+  const initialServiceKey = query.service?.trim() || null;
   const [departmentPage, fallbackDepartmentPage] = await Promise.all([
     getDepartmentPage(slug, locale),
     locale !== 'en' ? getDepartmentPage(slug, 'en') : Promise.resolve(null),
@@ -146,6 +147,7 @@ export default async function DepartmentPage({
             items={services.items}
             serviceGroups={services.serviceGroups}
             locale={locale}
+            initialServiceKey={initialServiceKey}
             containerClassName="w-[85%]"
           />
         </DepartmentAnimatedSection>
