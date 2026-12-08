@@ -261,7 +261,7 @@ export default function HomeHeroWithHeader({
       </div>
 
       <div className="flex-1 flex items-start relative z-10 mt-6 md:mt-8 lg:mt-[120px]">
-        <div className="container mx-auto px-4 pt-4 md:pt-6 pb-24 md:pb-36 lg:pb-12 w-full max-w-[1440px]">
+        <div className="container mx-auto px-3 sm:px-4 md:px-5 lg:px-8 pt-4 md:pt-6 pb-24 md:pb-36 lg:pb-12 w-full max-w-[1440px]">
           <div
             className={`grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center hero-banner-sequence ${
               isHeroSequenceReady ? 'hero-sequence-ready' : ''
@@ -269,7 +269,7 @@ export default function HomeHeroWithHeader({
           >
             <div
               key={`${currentSlide}-${heroSequenceKey}`}
-              className="text-white space-y-4 md:space-y-6 z-10 relative hero-content-sequence"
+              className="text-white space-y-4 md:space-y-6 z-10 relative hero-content-sequence xl:pl-16"
             >
               <style jsx global>{`
                 @keyframes heroContentFadeUp {
@@ -333,40 +333,40 @@ export default function HomeHeroWithHeader({
                     ['--badge-delay' as string]: '920ms',
                   }}
                 >
-                  <div className="lg:hidden bg-white/10 backdrop-blur-md rounded-[20px] md:rounded-[25px] p-3 md:p-3.5 border border-white/20 z-20 shadow-lg floating-badge flex flex-col items-center gap-2 md:gap-3 w-[calc(100%-1rem)] md:w-[150px] md:max-w-[280px] h-auto min-h-[60px] md:min-h-[60px]">
-                    <div className="flex items-center justify-center -space-x-2 md:-space-x-3">
+                  <div className="lg:hidden bg-white/10 backdrop-blur-md rounded-[16px] md:rounded-[20px] p-2 md:p-2.5 border border-white/20 z-20 shadow-lg floating-badge flex flex-col items-center gap-1.5 md:gap-2 w-[calc(100%-1rem)] md:w-[130px] md:max-w-[220px] h-auto min-h-[48px]">
+                    <div className="flex items-center justify-center -space-x-2">
                       {avatars.slice(0, 2).map((avatar, index) => {
                         const avatarUrl = getAvatarUrl(avatar, index);
                         return avatarUrl ? (
                           <div
                             key={avatar.id || index}
-                            className="w-10 h-10 md:w-11 md:h-11 rounded-full overflow-hidden shadow-lg relative"
+                            className="w-8 h-8 md:w-9 md:h-9 rounded-full overflow-hidden shadow-lg relative"
                             style={{ zIndex: index + 1 }}
                           >
                             <Image
                               src={avatarUrl}
                               alt={`Avatar ${index + 1}`}
-                              width={48}
-                              height={48}
+                              width={36}
+                              height={36}
                               className="object-cover w-full h-full"
                               unoptimized={isLocalhost}
                             />
                             {index === 0 && (
-                              <div className="absolute -bottom-0.5 -right-0.5 md:-bottom-1 md:-right-1 w-4 h-4 md:w-5 md:h-5 bg-orange-500 rounded-full border-2 border-white flex items-center justify-center z-20">
-                                <span className="text-white text-[8px] md:text-[10px]">*</span>
+                              <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 md:w-4 md:h-4 bg-orange-500 rounded-full border-2 border-white flex items-center justify-center z-20">
+                                <span className="text-white text-[7px] md:text-[8px]">*</span>
                               </div>
                             )}
                           </div>
                         ) : null;
                       })}
-                      <div className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#2E7D32] flex items-center justify-center text-white text-lg md:text-xl font-bold shadow-lg relative z-10">
+                      <div className="w-8 h-8 md:w-9 md:h-9 rounded-full bg-[#2E7D32] flex items-center justify-center text-white text-sm md:text-base font-bold shadow-lg relative z-10">
                         +
                       </div>
                     </div>
 
                     <div className="text-white text-center w-full">
-                      <div className="text-[12px] md:text-[14px] font-normal text-[#FFFFFF] leading-tight">{badgeTitle}</div>
-                      <div className="text-[12px] md:text-[14px] font-normal text-[#FFFFFF] leading-tight">{badgeSubtitle}</div>
+                      <div className="text-[11px] md:text-[12px] font-normal text-[#FFFFFF] leading-tight">{badgeTitle}</div>
+                      <div className="text-[11px] md:text-[12px] font-normal text-[#FFFFFF] leading-tight">{badgeSubtitle}</div>
                     </div>
                   </div>
                 </div>
@@ -455,35 +455,35 @@ export default function HomeHeroWithHeader({
                       ['--badge-delay' as string]: '920ms',
                     }}
                   >
-                    <div className="hidden lg:flex bg-white/10 backdrop-blur-md rounded-[30px] p-4 border border-white/20 z-20 shadow-lg items-center gap-6 w-[318px] h-[105px] floating-badge">
-                      <div className="flex items-center -space-x-3">
+                    <div className="hidden lg:flex bg-white/10 backdrop-blur-md rounded-[24px] px-3 py-2.5 border border-white/20 z-20 shadow-lg items-center gap-3 w-[240px] h-[72px] floating-badge">
+                      <div className="flex items-center -space-x-2">
                         {avatars.slice(0, 2).map((avatar, index) => {
                           const avatarUrl = getAvatarUrl(avatar, index);
                           return avatarUrl ? (
                             <div
                               key={avatar.id || index}
-                              className="w-12 h-12 rounded-full overflow-hidden shadow-lg relative"
+                              className="w-9 h-9 rounded-full overflow-hidden shadow-lg relative"
                               style={{ zIndex: index + 1 }}
                             >
                               <Image
                                 src={avatarUrl}
                                 alt={`Avatar ${index + 1}`}
-                                width={48}
-                                height={48}
+                                width={36}
+                                height={36}
                                 className="object-cover"
                                 unoptimized={isLocalhost}
                               />
                             </div>
                           ) : null;
                         })}
-                        <div className="w-12 h-12 rounded-full bg-[#2E7D32] flex items-center justify-center text-white text-xl font-bold shadow-lg relative z-10">
+                        <div className="w-9 h-9 rounded-full bg-[#2E7D32] flex items-center justify-center text-white text-base font-bold shadow-lg relative z-10">
                           +
                         </div>
                       </div>
 
                       <div className="text-white">
-                        <div className="text-[18px] font-normal text-[#FFFFFF]" style={{ lineHeight: '30px' }}>{badgeTitle}</div>
-                        <div className="text-[18px] font-normal text-[#FFFFFF]" style={{ lineHeight: '30px' }}>{badgeSubtitle}</div>
+                        <div className="text-[14px] font-normal text-[#FFFFFF] leading-5">{badgeTitle}</div>
+                        <div className="text-[14px] font-normal text-[#FFFFFF] leading-5">{badgeSubtitle}</div>
                       </div>
                     </div>
                   </div>

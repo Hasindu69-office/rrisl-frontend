@@ -21,16 +21,18 @@ export default function HeroStatistics({ statistics = defaultStatistics }: HeroS
         <div key={index} className="flex flex-col items-start max-w-[70px] md:max-w-[90px] lg:max-w-[150px]">
           {/* Percentage Text */}
           <div 
-            className="text-white font-bold text-heading-lg md:text-display lg:text-display-lg"
+            className="text-white font-bold text-heading md:text-heading-lg lg:text-display"
           >
             {stat.percentage}
           </div>
           
-          {/* Label Text */}
-          <div 
-            className="text-white text-caption md:text-body lg:text-heading-sm whitespace-normal break-words"
-          >
-            {stat.label}
+          {/* Label Text — one word per line so all stats share the same two-line rhythm */}
+          <div className="text-white text-caption md:text-body lg:text-heading-sm">
+            {stat.label.split(/\s+/).map((word, wordIndex) => (
+              <span key={wordIndex} className="block">
+                {word}
+              </span>
+            ))}
           </div>
         </div>
       ))}
