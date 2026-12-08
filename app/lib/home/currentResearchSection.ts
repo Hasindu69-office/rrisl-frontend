@@ -103,6 +103,22 @@ export function extractDepartmentSlugsFromMenuItems(menuItems: MenuItem[]): stri
   return slugs;
 }
 
+function resolveProjectImage(card: DepartmentCurrentResearchProjectCard) {
+  const primaryImage = card.image;
+  const fallbackGalleryImage = card.galleryimages?.[0] || null;
+  const image = primaryImage || fallbackGalleryImage;
+
+  const imageSrc =
+    getOptimizedImageUrl(image, 'large') ||
+    getOptimizedImageUrl(image, 'medium') ||
+    getStrapiImageUrl(image);
+
+  return {
+    imageSrc,
+    imageAlt: image?.alternativeText || null,
+  };
+}
+
 function mapProjectCard(
   card: DepartmentCurrentResearchProjectCard,
   departmentName: string,
@@ -113,10 +129,7 @@ function mapProjectCard(
   }
 
   const title = card.title?.trim();
-  const imageSrc =
-    getOptimizedImageUrl(card.image, 'large') ||
-    getOptimizedImageUrl(card.image, 'medium') ||
-    getStrapiImageUrl(card.image);
+  const { imageSrc, imageAlt } = resolveProjectImage(card);
 
   if (!title || !imageSrc) {
     return null;
@@ -127,7 +140,7 @@ function mapProjectCard(
     title,
     href: `/departments/${departmentSlug}#current-projects`,
     imageSrc,
-    imageAlt: card.image?.alternativeText || title,
+    imageAlt: imageAlt || title,
     departmentName,
     sortorder: card.sortorder ?? Number.MAX_SAFE_INTEGER,
   };
