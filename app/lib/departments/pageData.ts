@@ -404,10 +404,12 @@ function mapStaffCards(
     .map((member): DepartmentStaffMember | null => {
       const name = member?.name?.trim();
       const role = member?.departmenttitle?.trim();
+      // Prefer the original PNG so transparent cutouts match Board of Management cards.
+      // Strapi "medium" derivatives can composite differently and fill the card like a full photo.
       const imageSrc =
+        getStrapiImageUrl(member?.portrait) ||
         getOptimizedImageUrl(member?.portrait, 'medium') ||
-        getOptimizedImageUrl(member?.portrait, 'small') ||
-        getStrapiImageUrl(member?.portrait);
+        getOptimizedImageUrl(member?.portrait, 'small');
 
       if (!name || !role || !imageSrc) {
         return null;
