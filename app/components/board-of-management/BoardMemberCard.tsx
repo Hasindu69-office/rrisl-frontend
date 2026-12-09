@@ -14,7 +14,7 @@ interface BoardMemberCardProps {
 }
 
 const PLACEHOLDER_AVATAR = '/images/avatarimages.png';
-const CARD_BACKGROUND = '/images/BoardMembersBackgroundnew.webp';
+const CARD_BACKGROUND = '/images/BoardMembersBackgroundnewbgremoved.webp';
 const MAX_ORGANIZATION_LINES = 3;
 
 function resolveMemberImageSrc(src: string): string {
@@ -60,7 +60,7 @@ export default function BoardMemberCard({
 
   return (
     <article
-      className="group relative aspect-[3/4] w-full overflow-hidden rounded-tl-none rounded-tr-[14px] rounded-br-[14px] rounded-bl-[14px] bg-white md:rounded-tr-[16px] md:rounded-br-[16px] md:rounded-bl-[16px] lg:rounded-tr-[18px] lg:rounded-br-[18px] lg:rounded-bl-[18px]"
+      className="group relative aspect-[3/4] w-full overflow-hidden rounded-tl-none rounded-tr-[14px] rounded-br-[14px] rounded-bl-[14px] bg-transparent md:rounded-tr-[16px] md:rounded-br-[16px] md:rounded-bl-[16px] lg:rounded-tr-[18px] lg:rounded-br-[18px] lg:rounded-bl-[18px]"
       style={{ containerType: 'inline-size' }}
     >
       {/* Full chrome asset — curve comes from the image, not card radius */}
@@ -83,13 +83,13 @@ export default function BoardMemberCard({
         </span>
       ) : null}
 
-      {/* Portrait */}
-      <div className="absolute inset-0 z-[2] overflow-hidden">
+      {/* Portrait — inset from top so green chrome stays visible above the head */}
+      <div className="absolute inset-x-0 bottom-0 top-[7%] z-[2] overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={imageSrc}
           alt={member.imageAlt}
-          className="h-full w-full object-cover object-center"
+          className="h-full w-full object-cover object-top"
           onError={() => {
             if (imageSrc !== PLACEHOLDER_AVATAR) {
               setImageSrc(PLACEHOLDER_AVATAR);

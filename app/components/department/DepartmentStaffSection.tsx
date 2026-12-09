@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import React, { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ClipboardList, FlaskConical, Microscope, Settings, Sprout, UserRound, UsersRound, X } from 'lucide-react';
 import GradientTag from '../ui/GradientTag';
 import GradientTitle from '../ui/GradientTitle';
@@ -41,21 +41,8 @@ interface DepartmentStaffSectionProps {
   containerClassName?: string;
 }
 
-const mobileCarouselMedia = '(max-width: 639px)';
-
-function subscribeMobileCarousel(onChange: () => void) {
-  const media = window.matchMedia(mobileCarouselMedia);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
-
-function getMobileCarouselSnapshot() {
-  return window.matchMedia(mobileCarouselMedia).matches;
-}
-
-function getMobileCarouselServerSnapshot() {
-  return false;
-}
+const STAFF_CARD_BACKGROUND = '/images/BoardMembersBackgroundnewbgremoved.webp';
+const STAFF_PLACEHOLDER_AVATAR = '/images/avatarimages.png';
 
 function DepartmentStaffCard({
   member,
@@ -64,45 +51,62 @@ function DepartmentStaffCard({
   member: DepartmentStaffMember;
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
-  const useUnoptimizedImage = isLocalhostAssetUrl(member.imageSrc);
-  const gradientId = useId().replaceAll(':', '');
-  const hexagonPath = 'M 128 6 Q 140 -1 152 6 L 268 72 Q 278 78 278 91 L 278 229 Q 278 242 268 248 L 152 314 Q 140 321 128 314 L 12 248 Q 2 242 2 229 L 2 91 Q 2 78 12 72 Z';
+  const [imageSrc, setImageSrc] = useState(member.imageSrc);
+
+  useEffect(() => {
+    setImageSrc(member.imageSrc);
+  }, [member.imageSrc]);
 
   return (
     <button
       type="button"
       data-department-reveal
       onClick={(event) => onOpen(event.currentTarget)}
-      className={`${styles.researchCard} group relative isolate flex shrink-0 cursor-pointer flex-col items-center justify-start text-center focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F3F1D]`}
+      className="group relative aspect-[3/4] w-full cursor-pointer overflow-hidden rounded-tl-none rounded-tr-[14px] rounded-br-[14px] rounded-bl-[14px] bg-transparent text-left focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0F3F1D] md:rounded-tr-[16px] md:rounded-br-[16px] md:rounded-bl-[16px] lg:rounded-tr-[18px] lg:rounded-br-[18px] lg:rounded-bl-[18px]"
+      style={{ containerType: 'inline-size' }}
       aria-label={`View profile of ${member.name}`}
     >
-      <svg className={styles.cardShape} viewBox="0 0 280 320" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#88c900" />
-            <stop offset="45%" stopColor="#378a05" />
-            <stop offset="100%" stopColor="#124d0b" />
-          </linearGradient>
-        </defs>
-        <path d={hexagonPath} fill="rgba(255,255,255,0.94)" />
-        <path className={styles.cardHoverFill} d={hexagonPath} fill={`url(#${gradientId})`} />
-        <path d={hexagonPath} fill="none" stroke="#8DCA18" strokeWidth="1.6" vectorEffect="non-scaling-stroke" />
-      </svg>
-      <div className={`${styles.portrait} relative z-10 mt-4 overflow-hidden`}>
-        <Image
-          src={member.imageSrc}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={STAFF_CARD_BACKGROUND}
+        alt=""
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 h-full w-full object-fill"
+      />
+
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[-10%] top-[38%] z-[1] origin-center -translate-y-1/2 -rotate-90 select-none whitespace-nowrap text-[clamp(2.2rem,17cqi,3.5rem)] font-semibold leading-none tracking-[0.08em] text-transparent"
+        style={{ WebkitTextStroke: '0.75px rgba(255, 255, 255, 0.5)' }}
+      >
+        Staff
+      </span>
+
+      {/* Portrait — inset from top so green chrome stays visible above the head */}
+      <div className="absolute inset-x-0 bottom-0 top-[7%] z-[2] overflow-hidden">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={imageSrc}
           alt={member.imageAlt}
-          fill
-          className="object-cover object-[center_20%] transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105"
-          sizes="(max-width: 319px) 78vw, 230px"
-          unoptimized={useUnoptimizedImage}
+          className="h-full w-full object-cover object-top"
+          onError={() => {
+            if (imageSrc !== STAFF_PLACEHOLDER_AVATAR) {
+              setImageSrc(STAFF_PLACEHOLDER_AVATAR);
+            }
+          }}
         />
       </div>
-      <div className="relative z-10 flex w-full flex-1 flex-col items-center px-5 pb-14 pt-0 sm:px-6">
-        <h3 className="max-w-[220px] break-words text-[16px] font-bold leading-[1.2] text-[#102817] transition-colors group-hover:text-white group-focus-visible:text-white">
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[46%] bg-[linear-gradient(180deg,rgba(4,32,18,0)_0%,rgba(4,32,18,0.42)_34%,rgba(4,32,18,0.88)_72%,#042012_100%)]"
+      />
+
+      <div className="absolute inset-x-0 bottom-0 z-[4] translate-y-0 px-4 pb-4 pt-8 transition-transform duration-300 ease-out motion-reduce:transition-none group-hover:-translate-y-1 md:px-5 md:pb-5 lg:px-[1.15rem] lg:pb-6">
+        <h3 className="max-w-[92%] text-[13px] font-bold leading-[1.18] text-white md:text-[15px] lg:text-[16px] xl:text-[17px]">
           {member.name}
         </h3>
-        <p className="mt-2 max-w-[180px] break-words text-[11px] font-semibold uppercase leading-[1.25] text-[#27342A] transition-colors group-hover:text-white group-focus-visible:text-white">
+        <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#A1DF0A] md:mt-2 md:text-[11px] lg:text-[12px]">
           {member.role}
         </p>
       </div>
@@ -307,17 +311,7 @@ export default function DepartmentStaffSection({
 }: DepartmentStaffSectionProps) {
   const [activeStaffId, setActiveStaffId] = useState<string | null>(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
-  const [activeSlide, setActiveSlide] = useState(0);
-  const isMobileCarousel = useSyncExternalStore(
-    subscribeMobileCarousel,
-    getMobileCarouselSnapshot,
-    getMobileCarouselServerSnapshot
-  );
   const activeTriggerRef = useRef<HTMLButtonElement | null>(null);
-  const carouselRef = useRef<HTMLDivElement | null>(null);
-  const touchStartXRef = useRef<number | null>(null);
-  const carouselInteractedRef = useRef(false);
-  const visibleSlide = activeSlide % Math.max(staff.length, 1);
 
   const activeMember = useMemo(
     () =>
@@ -326,31 +320,6 @@ export default function DepartmentStaffSection({
         : null,
     [activeStaffId, staff]
   );
-
-  useEffect(() => {
-    if (staff.length < 2 || activeStaffId || !isMobileCarousel) return;
-
-    const timer = window.setInterval(() => {
-      if (
-        carouselInteractedRef.current ||
-        document.visibilityState !== 'visible' ||
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-        (document.activeElement && carouselRef.current?.contains(document.activeElement))
-      ) return;
-
-      setActiveSlide((current) => (current + 1) % staff.length);
-    }, 5000);
-
-    return () => window.clearInterval(timer);
-  }, [activeStaffId, isMobileCarousel, staff.length]);
-
-  const handleTouchEnd = (endX: number) => {
-    if (touchStartXRef.current === null || staff.length < 2) return;
-    const movement = endX - touchStartXRef.current;
-    touchStartXRef.current = null;
-    if (Math.abs(movement) < 45) return;
-    setActiveSlide((current) => (current + (movement < 0 ? 1 : staff.length - 1)) % staff.length);
-  };
 
   const openProfile = (member: DepartmentStaffMember, trigger: HTMLButtonElement) => {
     activeTriggerRef.current = trigger;
@@ -394,54 +363,22 @@ export default function DepartmentStaffSection({
         </div>
 
         {staff.length > 0 ? (
-          <div className="mt-7 md:mt-10">
-            <div
-              ref={carouselRef}
-              className={`${styles.researchCarousel} mx-auto max-w-[960px]`}
-              role="region"
-              aria-label="Research staff profiles"
-              aria-roledescription={isMobileCarousel ? 'carousel' : undefined}
-              onPointerDown={() => { carouselInteractedRef.current = true; }}
-              onTouchStart={(event) => { touchStartXRef.current = event.touches[0]?.clientX ?? null; }}
-              onTouchEnd={(event) => { handleTouchEnd(event.changedTouches[0]?.clientX ?? 0); }}
-            >
+          <div
+            className="mx-auto mt-7 flex max-w-[920px] flex-wrap justify-center gap-x-4 gap-y-5 md:mt-10 md:gap-x-6 md:gap-y-6 lg:gap-x-6 lg:gap-y-8"
+            role="region"
+            aria-label="Research staff profiles"
+          >
+            {staff.map((member) => (
               <div
-                className={`${styles.researchTrack} flex flex-wrap justify-start gap-x-3 gap-y-3 sm:justify-center sm:gap-x-4 sm:gap-y-4`}
-                style={{ '--slide-offset': `-${visibleSlide * 100}%` } as React.CSSProperties}
+                key={member.id || member.name}
+                className="w-full max-w-[280px] sm:w-[calc(50%-0.5rem)] md:w-[calc((100%-3rem)/3)] md:max-w-none"
               >
-                {staff.map((member, index) => (
-                  <div
-                    className={styles.researchSlide}
-                    key={member.id || member.name}
-                    inert={isMobileCarousel && visibleSlide !== index}
-                  >
-                    <DepartmentStaffCard
-                      member={member}
-                      onOpen={(trigger) => openProfile(member, trigger)}
-                    />
-                  </div>
-                ))}
+                <DepartmentStaffCard
+                  member={member}
+                  onOpen={(trigger) => openProfile(member, trigger)}
+                />
               </div>
-              {staff.length > 1 ? (
-                <div className={`${styles.carouselDots} mt-4 flex flex-wrap items-center justify-center gap-1`} role="group" aria-label="Choose research staff profile">
-                  {staff.map((member, index) => (
-                    <button
-                      key={member.id || member.name}
-                      type="button"
-                      className={`${styles.carouselDot} ${visibleSlide === index ? styles.carouselDotActive : ''} flex h-9 w-9 cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F3F1D]`}
-                      aria-label={`Show ${member.name}`}
-                      aria-current={visibleSlide === index ? 'true' : undefined}
-                      onClick={() => {
-                        carouselInteractedRef.current = true;
-                        setActiveSlide(index);
-                      }}
-                    >
-                      <span aria-hidden="true" />
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </div>
+            ))}
           </div>
         ) : null}
 
