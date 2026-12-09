@@ -50,9 +50,11 @@ export default function NewsEventsSection({
       */}
       <header
         className={[
-          'mx-auto w-fit -mt-12 translate-x-6 text-left',
-          'min-[400px]:translate-x-12',
-          'md:-mt-24 md:translate-x-8',
+          'mx-auto w-fit -mt-12 translate-x-12 text-left',
+          'min-[400px]:translate-x-16',
+          // Large phones (iPhone 16 Pro Max ~440px, Pixel 9 Pro XL ~448px)
+          'min-[430px]:translate-x-24',
+          'md:-mt-24 md:translate-x-10',
           'lg:ml-auto lg:mt-0 lg:w-[575px] lg:max-w-none lg:-translate-y-10 lg:translate-x-0 lg:-mr-48 lg:pl-28',
           'xl:w-[1064px] xl:pl-44',
         ].join(' ')}

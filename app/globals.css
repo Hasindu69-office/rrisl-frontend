@@ -6,6 +6,12 @@
   --primary-green: #22c55e;
   --primary-green-dark: #16a34a;
   --primary-green-light: #4ade80;
+
+  /* Desktop title targets — change these to update large-screen titles sitewide */
+  --title-page-hero-desktop: 2.25rem; /* 36px */
+  --title-section-desktop: 2.5rem; /* 40px */
+  --title-department-desktop: 2.25rem; /* 36px */
+  --title-banner-desktop: 3rem; /* 48px */
 }
 
 @theme inline {
@@ -32,22 +38,78 @@
   --text-display--line-height: 1.15;
   --text-display-lg: 3rem; /* 48px */
   --text-display-lg--line-height: 1.15;
-
-  /* Semantic title tokens — change these to update titles sitewide */
-  --text-page-hero: 2.25rem; /* 36px */
-  --text-page-hero--line-height: 1.2;
-  --text-section-title: 2.5rem; /* 40px — non-department pages */
-  --text-section-title--line-height: 1.2;
-  --text-department-section-title: 2.25rem; /* 36px — department pages */
-  --text-department-section-title--line-height: 1.2;
-  --text-banner-title: 3rem; /* 48px — homepage banner */
-  --text-banner-title--line-height: 1.15;
 }
 
-/* Explicit utility so homepage banner size is reliable (48px) */
+/*
+  Semantic title utilities — responsive ladders restore previous mobile/tablet sizes.
+  Desktop (lg) sizes come from the :root variables above.
+*/
+
+/* Previous: text-xl / sm:text-2xl / md:text-2xl / lg:text-3xl → desktop now 36px */
+@utility text-page-hero {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.25;
+
+  @variant sm {
+    font-size: 1.5rem; /* 24px */
+  }
+
+  @variant md {
+    font-size: 1.5rem; /* 24px */
+  }
+
+  @variant lg {
+    font-size: var(--title-page-hero-desktop);
+    line-height: 1.2;
+  }
+}
+
+/* Previous: text-heading-lg / md:text-display / lg:text-display-lg → desktop now 40px */
+@utility text-section-title {
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.2;
+
+  @variant md {
+    font-size: 2.5rem; /* 40px */
+    line-height: 1.15;
+  }
+
+  @variant lg {
+    font-size: var(--title-section-desktop);
+    line-height: 1.2;
+  }
+}
+
+/* Previous department titles ~28px mobile via clamps → desktop now 36px */
+@utility text-department-section-title {
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.2;
+
+  @variant md {
+    font-size: 2rem; /* 32px */
+    line-height: 1.15;
+  }
+
+  @variant lg {
+    font-size: var(--title-department-desktop);
+    line-height: 1.2;
+  }
+}
+
+/* Previous: text-heading-lg / md:text-display / lg:text-display-lg → desktop 48px */
 @utility text-banner-title {
-  font-size: 3rem;
-  line-height: 1.15;
+  font-size: 1.75rem; /* 28px */
+  line-height: 1.2;
+
+  @variant md {
+    font-size: 2.5rem; /* 40px */
+    line-height: 1.15;
+  }
+
+  @variant lg {
+    font-size: var(--title-banner-desktop);
+    line-height: 1.15;
+  }
 }
 
 @media (prefers-color-scheme: dark) {
