@@ -143,9 +143,9 @@ export default function FaqIntroSection({ section, items }: FaqIntroSectionProps
             <GradientTitle
               part1={section.title.part1}
               part2={section.title.part2}
-              size="custom"
+              size="md"
               align={section.title.align}
-              className="w-full max-w-full font-semibold text-[32px] md:text-[40px] lg:text-[50px]"
+              className="w-full max-w-full font-semibold"
               style={{ lineHeight: '1.15' }}
             />
 

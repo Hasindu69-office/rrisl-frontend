@@ -385,8 +385,8 @@ export default function ServicesSection({ section, directory, cta }: ServicesSec
           <GradientTitle
             part1={section.title.part1}
             part2={section.title.part2}
-            size="custom"
-            className="max-w-[820px] text-heading-lg md:text-display lg:text-display-lg"
+            size="md"
+            className="max-w-[820px]"
             align={section.title.align}
           />
 

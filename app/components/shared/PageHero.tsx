@@ -11,6 +11,7 @@ interface PageHeroProps {
   backgroundImage?: string;
   backgroundImageAlt?: string;
   locale?: string;
+  titleClassName?: string;
 }
 
 export default async function PageHero({
@@ -19,10 +20,11 @@ export default async function PageHero({
   backgroundImage = '/images/aboutus_heroimg.jpg',
   backgroundImageAlt = 'Page background',
   locale = 'en',
+  titleClassName,
 }: PageHeroProps) {
   return (
     <section
-      className={`${styles.heroRoot} relative z-[150] min-h-[240px] sm:min-h-[270px] md:min-h-[300px] lg:min-h-[340px] flex flex-col overflow-visible`}
+      className={`${styles.heroRoot} relative z-[150] min-h-[280px] sm:min-h-[320px] md:min-h-[360px] lg:min-h-[400px] flex flex-col overflow-visible`}
     >
       <div className={`${styles.backgroundReveal} absolute inset-0 z-0 overflow-hidden`}>
         <PageHeroBackground
@@ -46,10 +48,13 @@ export default async function PageHero({
       </div>
 
       <div className="relative z-10 flex flex-1 items-center">
-        <div className="container mx-auto w-full max-w-[1440px] px-4 py-6 sm:px-6 sm:py-7 md:px-8 md:py-8 lg:px-10 lg:py-10">
+        <div className="container mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 sm:py-9 md:px-8 md:py-10 lg:px-10 lg:py-12">
           <div className="ml-[2%] flex max-w-[min(88%,36rem)] flex-col items-start text-left sm:ml-[3%] md:ml-[5%] md:max-w-[40rem] lg:ml-[6%] lg:max-w-[44rem] xl:ml-[7%]">
             <h1
-              className={`${styles.titleReveal} text-xl font-semibold leading-tight text-white sm:text-2xl md:text-2xl lg:text-3xl`}
+              className={`${styles.titleReveal} ${
+                titleClassName ??
+                'text-page-hero font-semibold leading-tight text-white'
+              }`}
             >
               {title}
             </h1>

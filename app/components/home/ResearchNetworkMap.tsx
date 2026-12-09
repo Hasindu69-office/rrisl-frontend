@@ -60,9 +60,9 @@ export default function ResearchNetworkMap({
           part1={titlePart1}
           part2={titlePart2}
           part1Color="white"
-          size="custom"
+          size="md"
           align="center"
-          className="font-bold text-heading-lg md:text-display xl:text-heading-lg 2xl:text-display xl:text-right break-words"
+          className="font-bold xl:text-right break-words"
         />
       </div>
 

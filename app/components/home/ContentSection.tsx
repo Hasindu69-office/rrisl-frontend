@@ -90,8 +90,8 @@ export default function ContentSection({
                 part1={titlePart1}
                 part2={titlePart2}
                 part1Color="dark-green"
-                size="custom"
-                className="font-bold text-heading-lg md:text-display lg:text-display-lg"
+                size="md"
+                className="font-bold"
               />
             </div>
 

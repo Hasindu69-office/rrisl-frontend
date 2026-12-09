@@ -122,7 +122,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                   <CalendarDays className="h-4 w-4" />
                   {pageData.labels.archiveEyebrow}
                 </span>
-                <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-tight text-[#0F3F1D] md:text-5xl">
+                <h1 className="mt-5 max-w-3xl text-section-title font-bold leading-tight text-[#0F3F1D]">
                   {pageData.labels.browseAll}
                 </h1>
               </div>
@@ -163,7 +163,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
                     </span>
                   </div>
 
-                  <h2 className="mt-5 text-3xl font-bold leading-tight text-white md:text-4xl">
+                  <h2 className="mt-5 text-section-title font-bold leading-tight text-white">
                     {featuredEvent.title}
                   </h2>
 

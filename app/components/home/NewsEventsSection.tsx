@@ -68,7 +68,7 @@ export default function NewsEventsSection({
             />
           </div>
         ) : null}
-        <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-heading font-bold text-transparent md:text-heading-lg lg:text-display xl:text-display-lg">
+        <h2 className="m-0 mt-1 w-fit bg-gradient-to-r from-[#0F3F1D] via-[#2E9E3E] to-[#A1DF0A] bg-clip-text text-section-title font-bold text-transparent">
           {[headingLead, headingAccent].filter(Boolean).join(' ')}
         </h2>
       </header>

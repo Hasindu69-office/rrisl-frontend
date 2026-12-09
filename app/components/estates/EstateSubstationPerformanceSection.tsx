@@ -683,8 +683,8 @@ export default function EstateSubstationPerformanceSection({
             part2={content.title}
             lineBreak={false}
             align="center"
-            size="custom"
-            className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
+            size="md"
+            className="mt-4 tracking-[-0.02em] md:mt-5"
           />
 
           <p className="mt-4 max-w-[720px] text-body-sm text-[#26362B] md:mt-5 md:text-body">

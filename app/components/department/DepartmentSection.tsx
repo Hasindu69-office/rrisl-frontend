@@ -271,7 +271,7 @@ export default function DepartmentSection({
           <span className="inline-flex rounded-full border border-[#71bf1c] px-6 py-1.5 text-sm font-semibold text-[#0e4e25] shadow-sm">
             {tagText}
           </span>
-          <h2 id="department-overview-title" className="mt-5 max-w-[1100px] text-heading-lg font-bold tracking-[-.025em] text-[#103d24] sm:text-display lg:text-display-lg">
+          <h2 id="department-overview-title" className="mt-5 max-w-[1100px] text-department-section-title font-bold tracking-[-.025em] text-[#103d24]">
             {titlePart1}{titlePart2}
           </h2>
           <div className="mt-3 h-1.5 w-28 rounded-full bg-gradient-to-r from-[#43a00d] to-[#a9d600]" aria-hidden="true" />

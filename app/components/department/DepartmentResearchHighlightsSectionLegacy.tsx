@@ -516,8 +516,7 @@ export default function DepartmentResearchHighlightsSectionLegacy({
                   part2={titlePart2}
                   lineBreak={false}
                   part1Color="white"
-                  size="custom"
-                  customSize="clamp(28px, 4vw, 44px)"
+                  size="department"
                   align="left"
                   className="font-bold leading-[1.05] text-white"
                 />

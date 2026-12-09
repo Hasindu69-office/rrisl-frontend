@@ -345,8 +345,8 @@ export default function VideoAlbumShowcase({
                 <GradientTitle
                   part1=""
                   part2={album.albumTitle}
-                  size="custom"
-                  className="text-[32px] font-semibold md:text-[46px] lg:text-[58px]"
+                  size="md"
+                  className="font-semibold"
                   style={{ lineHeight: '1.08' }}
                 />
               </div>

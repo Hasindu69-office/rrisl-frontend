@@ -128,8 +128,7 @@ export default function LibraryServicesSection({
             part2={services.header.part2}
             lineBreak={false}
             align={services.header.align}
-            size="custom"
-            customSize="clamp(1.85rem, 2.6vw, 2.85rem)"
+            size="md"
             className="mt-3 leading-[1.15] tracking-[-0.02em]"
           />
         </div>

@@ -15,6 +15,7 @@ export default function ResearchSection({ section }: ResearchSectionProps) {
       titlePart2={section.titlePart2}
       projects={section.projects}
       autoSlide
+      titleSize="md"
     />
   );
 }

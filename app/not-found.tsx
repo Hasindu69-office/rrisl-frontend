@@ -53,7 +53,7 @@ export default async function NotFound() {
               404
             </p>
 
-            <h1 className="mx-auto -mt-1 max-w-[14ch] text-[2rem] font-semibold leading-tight text-white sm:-mt-2 sm:max-w-[13ch] sm:text-4xl md:max-w-[12ch] md:text-5xl xl:text-6xl">
+            <h1 className="mx-auto -mt-1 max-w-[14ch] text-section-title font-semibold leading-tight text-white sm:-mt-2 sm:max-w-[13ch] md:max-w-[12ch]">
               {content.title}
             </h1>
 

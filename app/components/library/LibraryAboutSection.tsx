@@ -94,8 +94,7 @@ export default function LibraryAboutSection({
             part2={about.header.part2}
             lineBreak={false}
             align={about.header.align}
-            size="custom"
-            customSize="clamp(1.85rem, 2.6vw, 2.85rem)"
+            size="md"
             className="mt-3 leading-[1.15] tracking-[-0.02em]"
           />
           <div className="mt-5 space-y-4 text-body-sm text-[#26362B] md:mt-6 md:text-body">

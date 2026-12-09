@@ -36,8 +36,7 @@ export default function AttendanceSection({
             part2={title.part2}
             lineBreak={false}
             part1Color="dark-green"
-            size="custom"
-            customSize="clamp(32px, 4vw, 48px)"
+            size="md"
             align="center"
             className="font-semibold leading-[1.2]"
           />

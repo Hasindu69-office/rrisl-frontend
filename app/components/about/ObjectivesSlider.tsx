@@ -195,8 +195,7 @@ export default function ObjectivesSlider() {
               part2="Objectives"
               lineBreak={false}
               part1Color="dark-green"
-              size="custom"
-              customSize="40px"
+              size="md"
               className="font-bold"
               align="center"
             />

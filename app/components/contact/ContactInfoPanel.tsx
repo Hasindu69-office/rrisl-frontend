@@ -172,7 +172,7 @@ export default function ContactInfoPanel({
     >
       <div className="relative z-10 flex h-full flex-col">
         <div>
-          <h2 className="text-[28px] font-semibold leading-[1.2] text-white">
+          <h2 className="text-section-title font-semibold leading-[1.2] text-white">
             {title}
           </h2>
           <p className="mt-3 text-[18px] leading-6 text-white/88">

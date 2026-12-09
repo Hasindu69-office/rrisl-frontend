@@ -784,13 +784,6 @@ export default function DepartmentRecommendationsSection({
   const overflowCount = Math.max(0, totalItemCount - VISIBLE_CAPACITY);
   const isPinScroll = overflowCount > 0;
   const isDesktopTimeline = useMediaQuery(DESKTOP_TIMELINE_QUERY);
-  const isNarrowLayout = useMediaQuery(NARROW_POPOVER_QUERY);
-  const isCompactLayout = useMediaQuery('(max-width: 560px)');
-  const headingSize = isCompactLayout
-    ? 'clamp(24px, 7vw, 32px)'
-    : isNarrowLayout
-      ? 'clamp(26px, 6vw, 36px)'
-      : 'clamp(30px, 3vw, 52px)';
   const [cardStep, setCardStep] = useState(110);
   const [overflowDistance, setOverflowDistance] = useState(0);
   const [trackHeight, setTrackHeight] = useState<number | undefined>(undefined);
@@ -916,8 +909,7 @@ export default function DepartmentRecommendationsSection({
           part2={content.highlightedText}
           lineBreak
           part1Color="dark-green"
-          size="custom"
-          customSize={headingSize}
+          size="department"
           align="left"
           className={styles.heading}
           gradientFrom="#7CC51F"

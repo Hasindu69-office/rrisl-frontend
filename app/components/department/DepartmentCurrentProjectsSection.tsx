@@ -36,6 +36,8 @@ interface DepartmentCurrentProjectsSectionProps {
   layout?: 'slider' | 'list';
   autoSlide?: boolean;
   autoSlideIntervalMs?: number;
+  /** Department pages: 36px. Home / other pages: use `md` for 40px. */
+  titleSize?: 'department' | 'md';
 }
 
 const MOBILE_GAP = 20;
@@ -143,6 +145,7 @@ export default function DepartmentCurrentProjectsSection({
   layout = 'slider',
   autoSlide = false,
   autoSlideIntervalMs = DEFAULT_AUTO_SLIDE_INTERVAL_MS,
+  titleSize = 'department',
 }: DepartmentCurrentProjectsSectionProps) {
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -338,8 +341,7 @@ export default function DepartmentCurrentProjectsSection({
                 part2={titlePart2}
                 lineBreak={false}
                 part1Color="dark-green"
-                size="custom"
-                customSize="clamp(30px, 4vw, 58px)"
+                size={titleSize}
                 align="left"
                 className="mt-5 font-bold leading-[1.12]"
               />

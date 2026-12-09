@@ -136,7 +136,7 @@ export default async function NewsAndBlogsDetailPage({
                       ) : null}
                     </div>
 
-                    <h1 className="mt-6 [overflow-wrap:anywhere] text-3xl font-bold leading-tight text-[#0F3F1D] md:text-5xl">
+                    <h1 className="mt-6 [overflow-wrap:anywhere] text-section-title font-bold leading-tight text-[#0F3F1D]">
                       {article.title}
                     </h1>
                     <p className="mt-5 [overflow-wrap:anywhere] border-l-4 border-[#A1DF0A] pl-5 text-lg leading-8 text-[#36543F]">
@@ -153,7 +153,7 @@ export default async function NewsAndBlogsDetailPage({
 
                 {article.galleryImages.length > 0 ? (
                   <section className="mt-10" data-department-reveal>
-                    <h2 className="text-2xl font-bold text-[#0F3F1D]">
+                    <h2 className="text-section-title font-bold text-[#0F3F1D]">
                       {pageData.labels.articleGallery}
                     </h2>
                     <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -180,7 +180,7 @@ export default async function NewsAndBlogsDetailPage({
               <aside className="space-y-7 lg:sticky lg:top-8 lg:self-start" data-department-reveal>
                 {relatedArticles.length > 0 ? (
                   <div className="rounded-[26px] border border-[#DCECCB] bg-white p-6 shadow-[0_18px_50px_rgba(15,63,29,0.08)]">
-                    <h2 className="text-xl font-bold text-[#0F3F1D]">{pageData.labels.relatedArticles}</h2>
+                    <h2 className="text-section-title font-bold text-[#0F3F1D]">{pageData.labels.relatedArticles}</h2>
                     <div className="mt-5 space-y-4">
                       {relatedArticles.map((related) => (
                         <Link

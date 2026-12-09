@@ -246,8 +246,7 @@ export default function ObjectivesSection({
             part2={highlightedText}
             lineBreak={false}
             part1Color="dark-green"
-            size="custom"
-            customSize="clamp(2.25rem, 3vw, 3.25rem)"
+            size="md"
             className="mt-5 font-bold"
             align="center"
             gradientFrom="#20C997"

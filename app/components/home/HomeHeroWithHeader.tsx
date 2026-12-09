@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
@@ -373,7 +373,7 @@ export default function HomeHeroWithHeader({
               )}
 
               <h1
-                className="hero-content-item text-heading-lg md:text-display lg:text-display-lg font-semibold text-white"
+                className="hero-content-item text-banner-title font-semibold text-white"
                 style={{
                   ['--hero-translate-y' as string]: '20px',
                   ['--hero-duration' as string]: '600ms',
