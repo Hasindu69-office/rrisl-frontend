@@ -371,8 +371,7 @@ export default function ResearchManagersSection({
               part2={section.title.part2}
               lineBreak={false}
               part1Color="dark-green"
-              size="custom"
-              customSize="clamp(2.2rem,4vw,4rem)"
+              size="md"
               align={section.title.align}
               className="leading-[1.06]"
             />

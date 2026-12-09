@@ -134,8 +134,8 @@ export default function AdvisoryServicesOverviewSection({
               part1={overview.title}
               part2=""
               lineBreak={false}
-              size="custom"
-              className="mt-5 max-w-[680px] text-[34px] leading-[1.14] tracking-[-0.02em] md:text-[42px] lg:text-[54px]"
+              size="md"
+              className="mt-5 max-w-[680px] leading-[1.14] tracking-[-0.02em]"
               align="left"
             />
 

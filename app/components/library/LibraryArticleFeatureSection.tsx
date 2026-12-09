@@ -205,7 +205,7 @@ export default function LibraryArticleFeatureSection({
                 <span className="mt-1 hidden h-12 w-12 shrink-0 items-center justify-center rounded-[14px] border border-white/15 bg-white/10 text-[#A1DF0A] sm:inline-flex">
                   <BookOpenText className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
                 </span>
-                <h2 className="max-w-[34ch] font-semibold leading-[1.35] text-white [font-size:clamp(1.35rem,2.4vw,2.15rem)]">
+                <h2 className="max-w-[34ch] text-section-title font-semibold leading-[1.35] text-white">
                   {article.title}
                 </h2>
               </div>

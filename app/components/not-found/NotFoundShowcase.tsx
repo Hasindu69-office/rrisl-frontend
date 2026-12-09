@@ -31,9 +31,8 @@ export default function NotFoundShowcase() {
               part1Color="custom"
               customPart1Color="#F4FFF6"
               align="left"
-              size="custom"
+              size="md"
               className="mx-auto max-w-[14ch] text-center font-bold leading-[1.05] lg:mx-0 lg:text-left"
-              customSize="clamp(2.8rem, 6vw, 5.4rem)"
               gradientFrom="#20C997"
               gradientTo="#A1DF0A"
             />

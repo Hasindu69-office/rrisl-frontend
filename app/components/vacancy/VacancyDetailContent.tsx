@@ -86,7 +86,7 @@ export default function VacancyDetailContent({
             </div>
 
             <div className="min-w-0">
-              <h1 className="text-[28px] font-semibold leading-tight text-[#111827] md:text-[34px]">
+              <h1 className="text-section-title font-semibold leading-tight text-[#111827]">
                 {job.title}
               </h1>
               <p className="mt-1 text-sm text-[#4B5563]">{job.category}</p>

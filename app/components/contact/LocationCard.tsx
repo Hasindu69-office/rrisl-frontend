@@ -159,7 +159,7 @@ export default function LocationCard({
     <section ref={sectionRef} className="mt-16 md:mt-20">
       <h2
         ref={headingRef}
-        className="text-[34px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#0F3F1D] md:text-[48px]"
+        className="text-section-title font-semibold leading-[1.2] tracking-[-0.02em] text-[#0F3F1D]"
       >
         {titlePart1} <span className="bg-gradient-to-r from-[#20C997] to-[#A1DF0A] bg-clip-text text-transparent"> {titlePart2}</span>
       </h2>

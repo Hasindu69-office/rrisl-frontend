@@ -8,7 +8,7 @@ interface GradientTitleProps {
   lineBreak?: boolean;
   className?: string;
   style?: React.CSSProperties;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'custom';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'department' | 'custom';
   customSize?: string;
   align?: 'left' | 'center' | 'right';
   gradientFrom?: string;
@@ -16,11 +16,12 @@ interface GradientTitleProps {
 }
 
 const sizeClasses = {
-  sm: 'text-heading md:text-heading-lg',
-  md: 'text-heading-lg md:text-display lg:text-display-lg',
-  lg: 'text-display md:text-display-lg',
-  xl: 'text-display-lg md:text-[3.5rem] md:leading-[1.1]',
-  custom: '',
+  sm: 'text-section-title',
+  md: 'text-section-title',
+  lg: 'text-section-title',
+  xl: 'text-section-title',
+  department: 'text-department-section-title',
+  custom: 'text-section-title',
 };
 
 const colorClasses = {

@@ -249,8 +249,7 @@ function RubberPriceArchiveNav({
               part2={content.archiveTitlePart2}
               lineBreak={false}
               part1Color="dark-green"
-              size="custom"
-              customSize="clamp(1.7rem,3.4vw,3.4rem)"
+              size="md"
               className="leading-[1.08]"
             />
           </div>
@@ -1012,8 +1011,7 @@ export default function RubberPricesSection({
               part2={content.emptyStateTitlePart2}
               lineBreak={false}
               part1Color="dark-green"
-              size="custom"
-              customSize="clamp(2rem,3.6vw,3.5rem)"
+              size="md"
               className="leading-[1.08]"
             />
           </div>
@@ -1087,8 +1085,7 @@ export default function RubberPricesSection({
                 part2={content.sectionTitlePart2}
                 lineBreak={false}
                 part1Color="dark-green"
-                size="custom"
-                customSize="clamp(1.9rem,4vw,4rem)"
+                size="md"
                 className="leading-[1.06]"
               />
             </div>

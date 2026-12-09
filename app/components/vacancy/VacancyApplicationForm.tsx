@@ -263,7 +263,7 @@ export default function VacancyApplicationForm({
 
   return (
     <section id="apply-form" className="mt-14 scroll-mt-28">
-      <h2 className="text-[34px] font-semibold leading-tight text-[#1F3552]">
+      <h2 className="text-section-title font-semibold leading-tight text-[#1F3552]">
         {heading}
       </h2>
 

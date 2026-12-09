@@ -253,8 +253,7 @@ export default function DepartmentProjectsListLayout({
             part2={titlePart2}
             lineBreak={false}
             part1Color="dark-green"
-            size="custom"
-            customSize="var(--projects-heading-size)"
+            size="department"
             align="center"
             className={styles.heading}
           />

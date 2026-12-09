@@ -109,8 +109,7 @@ export default function LegacyDepartmentRecommendationsSection({
                                 part1={titlePart1}
                                 part2={titlePart2}
                                 part1Color="white"
-                                size="custom"
-                                customSize="clamp(30px, 4.6vw, 44px)"
+                                size="department"
                                 align="center"
                                 className="mt-5 font-bold leading-[1.15] md:mt-6 lg:mt-7 lg:text-right"
                                 gradientFrom="#FFFFFF"

@@ -267,8 +267,7 @@ export default function ProductionStatisticsSection({
             part2={sectionTitle}
             part1Color="dark-green"
             lineBreak={false}
-            size="custom"
-            customSize="clamp(2.25rem, 3vw, 3.25rem)"
+            size="md"
             className="mb-10"
             style={{ lineHeight: '1.1', fontWeight: 600 }}
           />
@@ -302,7 +301,7 @@ export default function ProductionStatisticsSection({
             <div className="text-[13px] font-medium uppercase tracking-[0.12em] text-[#1E6B2F]">
               {activeContent.insightLabel}
             </div>
-            <h2 className="mt-3 text-[24px] font-semibold leading-tight text-[#1D2939] sm:text-[28px] lg:text-[34px]">
+            <h2 className="mt-3 text-section-title font-semibold leading-tight text-[#1D2939]">
               {activeContent.heading}
             </h2>
             <p className="mt-3 text-[14px] leading-6 text-[#667085] sm:text-[15px] lg:text-[16px] lg:leading-7">

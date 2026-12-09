@@ -225,7 +225,7 @@ export default function DepartmentTopicAccordionPanel({
             className="relative z-[1] flex h-full items-end px-4 pb-5 md:px-6 md:pb-7 lg:px-5 lg:pb-7"
             data-department-reveal
           >
-            <h2 className="mb-0 max-w-[10ch] text-[30px] font-bold leading-[1.02] text-white md:text-[38px] lg:mb-[80px] lg:text-[42px]">
+            <h2 className="mb-0 max-w-[10ch] text-department-section-title font-bold leading-[1.02] text-white lg:mb-[80px]">
               {title}
             </h2>
           </div>

@@ -148,9 +148,9 @@ export default function IndustrySupportSection({
               part1={section.title}
               part2={section.highlightedText}
               part1Color="white"
-              size="custom"
+              size="md"
               align="center"
-              className="font-bold text-heading-lg md:text-display lg:text-display-lg"
+              className="font-bold"
             />
           </div>
 

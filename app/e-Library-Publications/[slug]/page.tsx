@@ -85,7 +85,7 @@ export default async function PublicationReaderPage({
           </Link>
 
           <div className="mb-6">
-            <h1 className="text-2xl font-bold leading-tight text-[#0F3F1D] md:text-4xl">{title}</h1>
+            <h1 className="text-section-title font-bold leading-tight text-[#0F3F1D]">{title}</h1>
             <p className="mt-2 text-sm text-[#557062] md:text-base">
               Flip through the pages like a book, or download the original PDF from the viewer toolbar.
             </p>

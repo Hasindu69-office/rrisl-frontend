@@ -650,8 +650,7 @@ export default function ELibrarySection({
                 part1=""
                 part2={activeFilterLabel}
                 lineBreak={false}
-                size="custom"
-                customSize="clamp(2rem,3vw,3.25rem)"
+                size="md"
                 className="leading-[1.05]"
               />
             </div>

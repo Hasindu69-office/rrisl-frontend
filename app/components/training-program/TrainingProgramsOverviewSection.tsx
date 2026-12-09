@@ -235,8 +235,8 @@ export default function TrainingProgramsOverviewSection({
                 part1={pageData.section.title.part1}
                 part2={pageData.section.title.part2}
                 lineBreak
-                size="custom"
-                className="mt-5 font-bold text-heading-lg md:text-display lg:text-display-lg"
+                size="md"
+                className="mt-5 font-bold"
                 align={pageData.section.title.align}
                 gradientFrom="#20C997"
                 gradientTo="#9BDE10"

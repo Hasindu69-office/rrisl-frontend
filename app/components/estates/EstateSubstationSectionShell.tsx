@@ -194,8 +194,8 @@ export default function EstateSubstationSectionShell({
                 part2={content.title}
                 lineBreak={false}
                 align="center"
-                size="custom"
-                className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
+                size="md"
+                className="mt-4 tracking-[-0.02em] md:mt-5"
               />
             </div>
 

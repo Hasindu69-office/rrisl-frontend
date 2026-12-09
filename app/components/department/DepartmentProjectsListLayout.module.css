@@ -33,7 +33,6 @@
 }
 
 .heading {
-  --projects-heading-size: clamp(2rem, 4.4vw, 3.7rem);
   margin-top: 1rem;
   line-height: 1.12;
   letter-spacing: -0.035em;
@@ -241,7 +240,6 @@
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 @media (max-width: 900px) {
-  .heading { --projects-heading-size: clamp(1.875rem, 4vw, 2.25rem); }
   .searchInput { font-size: .875rem; }
   .number { font-size: 1.75rem; }
   .projectTitle { font-size: 1rem; }
@@ -256,7 +254,6 @@
 }
 
 @media (max-width: 640px) {
-  .heading { --projects-heading-size: clamp(1.625rem, 7vw, 1.875rem); }
   .projectTitle { font-size: .9375rem; line-height: 1.35; }
   .description, .team p { font-size: .875rem; }
   .section { height: 800px; background-position: left bottom; padding: 3rem 1rem 3.5rem; }

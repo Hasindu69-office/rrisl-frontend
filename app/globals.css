@@ -32,6 +32,22 @@
   --text-display--line-height: 1.15;
   --text-display-lg: 3rem; /* 48px */
   --text-display-lg--line-height: 1.15;
+
+  /* Semantic title tokens — change these to update titles sitewide */
+  --text-page-hero: 2.25rem; /* 36px */
+  --text-page-hero--line-height: 1.2;
+  --text-section-title: 2.5rem; /* 40px — non-department pages */
+  --text-section-title--line-height: 1.2;
+  --text-department-section-title: 2.25rem; /* 36px — department pages */
+  --text-department-section-title--line-height: 1.2;
+  --text-banner-title: 3rem; /* 48px — homepage banner */
+  --text-banner-title--line-height: 1.15;
+}
+
+/* Explicit utility so homepage banner size is reliable (48px) */
+@utility text-banner-title {
+  font-size: 3rem;
+  line-height: 1.15;
 }
 
 @media (prefers-color-scheme: dark) {

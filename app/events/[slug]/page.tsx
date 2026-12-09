@@ -198,7 +198,7 @@ export default async function EventDetailPage({
                       </div>
                     </div>
 
-                    <h1 className="mt-8 [overflow-wrap:anywhere] text-3xl font-bold leading-tight text-[#0F3F1D] md:text-5xl">
+                    <h1 className="mt-8 [overflow-wrap:anywhere] text-section-title font-bold leading-tight text-[#0F3F1D]">
                       {event.title}
                     </h1>
                     <p className="mt-5 [overflow-wrap:anywhere] border-l-4 border-[#A1DF0A] pl-5 text-lg leading-8 text-[#36543F]">

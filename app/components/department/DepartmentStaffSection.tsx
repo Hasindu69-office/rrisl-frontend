@@ -387,8 +387,7 @@ export default function DepartmentStaffSection({
             part2={titlePart2}
             lineBreak={false}
             part1Color="dark-green"
-            size="custom"
-            customSize="clamp(28px, 4vw, 50px)"
+            size="department"
             align="center"
             className="mt-3 font-bold leading-[1.15]"
           />
@@ -448,7 +447,7 @@ export default function DepartmentStaffSection({
 
         {technicalStaffGroups.length > 0 ? (
           <div className="mt-12 md:mt-16" data-department-reveal>
-            <h3 className="text-[28px] font-bold text-[#102B18] md:text-[34px]">Technical Staff</h3>
+            <h3 className="text-department-section-title font-bold text-[#102B18]">Technical Staff</h3>
             <div className="mt-4 grid grid-cols-1 gap-x-12 gap-y-7 lg:grid-cols-2 lg:gap-y-9">
               {technicalStaffGroups.map((group) => (
                 <TechnicalStaffGroup key={group.id || group.title} group={group} />

@@ -71,8 +71,8 @@ export default async function MediaGalleryPage({
                 part1={pageData.section.titlePart1}
                 part2={pageData.section.titlePart2}
                 part1Color="dark-green"
-                size="custom"
-                className="text-[32px] font-semibold md:text-[46px] lg:text-[58px]"
+                size="md"
+                className="font-semibold"
                 style={{ lineHeight: '1.08' }}
               />
             </div>

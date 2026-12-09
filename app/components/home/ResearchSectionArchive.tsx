@@ -158,8 +158,8 @@ export default function ResearchSectionArchive() {
                   part1="Your Gateway to"
                   part2="Research & Innovation"
                   part1Color="dark-green"
-                  size="custom"
-                  className="font-bold text-heading-lg md:text-display lg:text-display-lg"
+                  size="md"
+                  className="font-bold"
                 />
               </div>
 

@@ -94,7 +94,7 @@ export default function SubStationSection({
     <section ref={sectionRef} className="mt-20">
       <h2
         ref={headingRef}
-        className="text-[34px] font-semibold leading-[1.2] tracking-[-0.02em] text-[#0F3F1D] md:text-[48px]"
+        className="text-section-title font-semibold leading-[1.2] tracking-[-0.02em] text-[#0F3F1D]"
       >
         {titlePart1}{' '}
         <span

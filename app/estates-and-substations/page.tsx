@@ -58,8 +58,8 @@ export default async function EstatesAndSubstationsPage({
                     part2={pageData.section.titlePart2}
                     lineBreak={false}
                     align="left"
-                    size="custom"
-                    className="max-w-full text-heading-lg tracking-[-0.02em] md:text-display lg:text-display-lg"
+                    size="md"
+                    className="max-w-full tracking-[-0.02em]"
                   />
                 </div>
               </div>

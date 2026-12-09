@@ -333,8 +333,7 @@ export default function DepartmentResearchHighlightsSection({
             part2={titlePart2}
             lineBreak={false}
             part1Color="dark-green"
-            size="custom"
-            customSize="clamp(28px, 4vw, 50px)"
+            size="department"
             align="center"
             className="mt-5 font-bold leading-[1.15]"
           />

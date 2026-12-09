@@ -113,8 +113,8 @@ export default function EstateSubstationIntroSection({
             part2={`${content.titlePart1}${content.titlePart2}`}
             lineBreak={false}
             align="left"
-            size="custom"
-            className="mt-4 text-heading-lg tracking-[-0.02em] md:mt-5 md:text-display lg:text-display-lg"
+            size="md"
+            className="mt-4 tracking-[-0.02em] md:mt-5"
           />
 
           <div className="mt-5 space-y-4 text-body-sm text-[#26362B] md:mt-6 md:space-y-5 md:text-body">
