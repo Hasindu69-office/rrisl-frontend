@@ -3,15 +3,18 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import PdfFlipbookViewer from '@/app/components/e-library/PdfFlipbookViewer';
 import PageHero from '@/app/components/shared/PageHero';
+import { isPublicationDownloadAllowed } from '@/app/lib/e-publications/downloadPolicy';
 import {
   E_LIBRARY_PUBLICATIONS_ROUTE,
   mapEPublicationsPageData,
 } from '@/app/lib/e-publications/pageData';
+import { hasDownloadableFlipbookSections } from '@/app/lib/e-publications/sectionDownload';
 import { addLocaleToUrl } from '@/app/lib/locale';
 import { getRequestLocale } from '@/app/lib/locale.server';
 import {
   getEPublicationsPage,
   getPublicationBySlug,
+  getPublicationCategories,
   getPublications,
   getStrapiMediaUrl,
 } from '@/app/lib/strapi';
@@ -35,17 +38,21 @@ export default async function PublicationReaderPage({
 }: PublicationReaderPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
 
-  const [page, fallbackPage, publication, fallbackPublication] = await Promise.all([
+  const [page, fallbackPage, publication, fallbackPublication, categories] = await Promise.all([
     getEPublicationsPage(locale),
     locale !== 'en' ? getEPublicationsPage('en') : Promise.resolve(null),
     getPublicationBySlug(slug, locale),
     locale !== 'en' ? getPublicationBySlug(slug, 'en') : Promise.resolve(null),
+    getPublicationCategories(locale),
   ]);
 
   const pageData = mapEPublicationsPageData(page, fallbackPage, [], [], locale);
   const resolvedPublication = publication || fallbackPublication;
   const pdfUrl = getStrapiMediaUrl(resolvedPublication?.PublicationDocument) || '';
   const title = resolvedPublication?.title?.trim() || 'Publication';
+  const allowDownload = isPublicationDownloadAllowed(resolvedPublication, categories);
+  const hasSectionDownloads =
+    allowDownload && hasDownloadableFlipbookSections(resolvedPublication?.FlipbookContents);
 
   if (!resolvedPublication || !pdfUrl) {
     notFound();
@@ -87,7 +94,11 @@ export default async function PublicationReaderPage({
           <div className="mb-6">
             <h1 className="text-section-title font-bold leading-tight text-[#0F3F1D]">{title}</h1>
             <p className="mt-2 text-sm text-[#557062] md:text-base">
-              Flip through the pages like a book, or download the original PDF from the viewer toolbar.
+              {!allowDownload
+                ? 'Flip through the pages like a book. Download is not available for this publication.'
+                : hasSectionDownloads
+                  ? 'Flip through the pages like a book. Use the toolbar to download the full PDF, or Download this section for the article you are viewing.'
+                  : 'Flip through the pages like a book, or download the original PDF from the viewer toolbar.'}
             </p>
           </div>
 
@@ -95,6 +106,7 @@ export default async function PublicationReaderPage({
             pdfUrl={pdfUrl}
             title={title}
             contents={resolvedPublication.FlipbookContents}
+            allowDownload={allowDownload}
           />
         </div>
       </section>
