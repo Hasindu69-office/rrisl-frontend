@@ -1,4 +1,12 @@
-import { STRAPI_API_URL } from './client';
+import { STRAPI_PUBLIC_URL } from './client';
+
+function toAbsoluteMediaUrl(url: string): string {
+  if (url.startsWith('http')) {
+    return url;
+  }
+
+  return `${STRAPI_PUBLIC_URL.replace(/\/$/, '')}${url.startsWith('/') ? url : `/${url}`}`;
+}
 
 export function getStrapiMediaUrl(media: any): string | null {
   if (!media) {
@@ -6,17 +14,15 @@ export function getStrapiMediaUrl(media: any): string | null {
   }
 
   if (media.data?.attributes?.url) {
-    const url = media.data.attributes.url;
-    return url.startsWith('http') ? url : `${STRAPI_API_URL}${url}`;
+    return toAbsoluteMediaUrl(media.data.attributes.url);
   }
 
   if (media.attributes?.url) {
-    const url = media.attributes.url;
-    return url.startsWith('http') ? url : `${STRAPI_API_URL}${url}`;
+    return toAbsoluteMediaUrl(media.attributes.url);
   }
 
   if (media.url) {
-    return media.url.startsWith('http') ? media.url : `${STRAPI_API_URL}${media.url}`;
+    return toAbsoluteMediaUrl(media.url);
   }
 
   return null;
@@ -53,8 +59,7 @@ export function getOptimizedImageUrl(
   }
 
   if (formats && formats[format]?.url) {
-    const formatUrl = formats[format].url;
-    return formatUrl.startsWith('http') ? formatUrl : `${STRAPI_API_URL}${formatUrl}`;
+    return toAbsoluteMediaUrl(formats[format].url);
   }
 
   return getStrapiImageUrl(image);

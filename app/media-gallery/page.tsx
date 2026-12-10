@@ -5,7 +5,8 @@ import PageHero from '../components/shared/PageHero';
 import DepartmentAnimatedSection from '../components/department/DepartmentAnimatedSection';
 import GradientTag from '../components/ui/GradientTag';
 import GradientTitle from '../components/ui/GradientTitle';
-import { normalizeLocale, addLocaleToUrl } from '../lib/locale';
+import { addLocaleToUrl } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import {
   getGalleryPage,
   getPhotoGalleryAlbums,
@@ -14,9 +15,7 @@ import {
 } from '../lib/strapi';
 import { mapMediaGalleryPageData } from '../lib/media-gallery/pageData';
 
-interface MediaGalleryPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
 const galleryCardMeta = [
   {
@@ -29,11 +28,8 @@ const galleryCardMeta = [
   },
 ] as const;
 
-export default async function MediaGalleryPage({
-  searchParams,
-}: MediaGalleryPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function MediaGalleryPage() {
+  const locale = await getRequestLocale();
   const [galleryPage, fallbackGalleryPage, photoAlbums, videoAlbums] = await Promise.all([
     getGalleryPage(locale),
     locale === 'en' ? Promise.resolve(null) : getGalleryPage('en'),

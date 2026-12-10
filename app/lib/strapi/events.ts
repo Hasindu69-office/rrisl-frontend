@@ -1,10 +1,50 @@
 import type { EventCategory, EventEntity, EventPage } from '../types';
-import { fetchStrapi, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
+import {
+  fetchStrapi,
+  parseStrapiListPagination,
+  unwrapCollection,
+  unwrapSingleEntity,
+  withLocaleFallback,
+  type StrapiListResult,
+} from './client';
+
+export const EVENTS_LIST_PAGE_SIZE_CAP = 100;
+
+export type EventsQueryOptions = {
+  locale?: string;
+  page?: number;
+  pageSize?: number;
+  categorySlug?: string;
+  /** ISO date-time; when set, only events on/after this moment are returned. */
+  upcomingFrom?: string;
+  includeParagraph?: boolean;
+  sort?: string;
+};
+
+export type EventsResult = StrapiListResult<EventEntity>;
 
 function setLocale(params: URLSearchParams, locale: string) {
   if (locale && locale !== 'en') {
     params.set('locale', locale);
   }
+}
+
+function normalizePage(page?: number): number {
+  const parsed = typeof page === 'number' && Number.isFinite(page) ? Math.floor(page) : 1;
+  return Math.max(1, parsed);
+}
+
+function normalizePageSize(pageSize?: number, fallback = EVENTS_LIST_PAGE_SIZE_CAP): number {
+  const parsed =
+    typeof pageSize === 'number' && Number.isFinite(pageSize) ? Math.floor(pageSize) : fallback;
+  return Math.min(EVENTS_LIST_PAGE_SIZE_CAP, Math.max(1, parsed));
+}
+
+function emptyEventsResult(page: number, pageSize: number): EventsResult {
+  return {
+    items: [],
+    pagination: { page, pageSize, pageCount: 1, total: 0 },
+  };
 }
 
 export function buildEventPageQuery(locale: string): string {
@@ -18,17 +58,43 @@ export function buildEventPageQuery(locale: string): string {
   return params.toString();
 }
 
-export function buildAllEventsQuery(locale: string): string {
+export function buildEventsQuery(options: EventsQueryOptions = {}): string {
+  const locale = options.locale || 'en';
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+  const includeParagraph = options.includeParagraph === true;
+  const sort = options.sort || 'dateandtime:asc';
   const params = new URLSearchParams();
 
   setLocale(params, locale);
   params.set('populate[featuredImage]', 'true');
-  params.set('populate[galleryimages]', 'true');
-  params.set('populate[paragraph]', 'true');
+  if (includeParagraph) {
+    params.set('populate[galleryimages]', 'true');
+    params.set('populate[paragraph]', 'true');
+  }
   params.set('populate[event_categories]', 'true');
-  params.set('sort[0]', 'dateandtime:asc');
+  params.set('sort[0]', sort);
+  params.set('pagination[page]', String(page));
+  params.set('pagination[pageSize]', String(pageSize));
+
+  if (options.categorySlug && options.categorySlug !== 'all') {
+    params.set('filters[event_categories][slug][$eq]', options.categorySlug);
+  }
+
+  if (options.upcomingFrom) {
+    params.set('filters[dateandtime][$gte]', options.upcomingFrom);
+  }
 
   return params.toString();
+}
+
+export function buildAllEventsQuery(locale: string): string {
+  return buildEventsQuery({
+    locale,
+    page: 1,
+    pageSize: EVENTS_LIST_PAGE_SIZE_CAP,
+    includeParagraph: false,
+  });
 }
 
 export function buildEventBySlugQuery(slug: string, locale: string): string {
@@ -60,10 +126,21 @@ async function fetchEventPage(locale: string): Promise<EventPage | null> {
   return unwrapSingleEntity<EventPage>(response);
 }
 
-async function fetchAllEvents(locale: string): Promise<EventEntity[]> {
-  const queryString = buildAllEventsQuery(locale);
+async function fetchEvents(options: EventsQueryOptions): Promise<EventsResult> {
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+  const queryString = buildEventsQuery({ ...options, page, pageSize });
   const response = await fetchStrapi<any>(`/api/events?${queryString}`);
-  return unwrapCollection<EventEntity>(response);
+  const items = unwrapCollection<EventEntity>(response);
+
+  return {
+    items,
+    pagination: parseStrapiListPagination(response, {
+      page,
+      pageSize,
+      itemCount: items.length,
+    }),
+  };
 }
 
 async function fetchEventBySlug(slug: string, locale: string): Promise<EventEntity | null> {
@@ -88,14 +165,28 @@ export async function getEventPage(locale: string = 'en'): Promise<EventPage | n
   });
 }
 
-export async function getAllEvents(locale: string = 'en'): Promise<EventEntity[]> {
+export async function getEvents(options: EventsQueryOptions = {}): Promise<EventsResult> {
+  const locale = options.locale || 'en';
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+
   return withLocaleFallback({
     locale,
     label: 'events',
-    fetcher: fetchAllEvents,
-    hasValue: (value) => value.length > 0,
-    emptyValue: [],
+    fetcher: (nextLocale) => fetchEvents({ ...options, locale: nextLocale, page, pageSize }),
+    hasValue: (value) => value.pagination.total > 0 || value.items.length > 0,
+    emptyValue: emptyEventsResult(page, pageSize),
   });
+}
+
+export async function getAllEvents(locale: string = 'en'): Promise<EventEntity[]> {
+  const result = await getEvents({
+    locale,
+    page: 1,
+    pageSize: EVENTS_LIST_PAGE_SIZE_CAP,
+    includeParagraph: false,
+  });
+  return result.items;
 }
 
 export async function getEventBySlug(slug: string, locale: string = 'en'): Promise<EventEntity | null> {

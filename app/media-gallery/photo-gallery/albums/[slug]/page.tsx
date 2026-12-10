@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PageHero from '../../../../components/shared/PageHero';
 import PhotoAlbumShowcase from '../../../../components/media-gallery/PhotoAlbumShowcase';
-import { normalizeLocale } from '../../../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapPhotoGalleryAlbumData } from '../../../../lib/photo-gallery/pageData';
 import {
   getPhotoGalleryAlbumBySlug,
@@ -12,8 +12,9 @@ import {
 
 interface PhotoAlbumPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
+
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   return getPhotoGalleryAlbumSlugs('en');
@@ -21,13 +22,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
-}): Promise<Metadata> {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+}: PhotoAlbumPageProps): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const album = await getPhotoGalleryAlbumBySlug(slug, locale);
 
   return {
@@ -38,10 +34,8 @@ export async function generateMetadata({
 
 export default async function PhotoAlbumPage({
   params,
-  searchParams,
 }: PhotoAlbumPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const [albumRecord, page] = await Promise.all([
     getPhotoGalleryAlbumBySlug(slug, locale),
     getPhotoGalleryPage(locale),

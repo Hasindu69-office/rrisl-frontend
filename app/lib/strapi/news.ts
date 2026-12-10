@@ -1,10 +1,49 @@
 import type { NewsAndBlogPage, NewsArticleEntity, NewsCategory } from '../types';
-import { fetchStrapi, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
+import {
+  fetchStrapi,
+  parseStrapiListPagination,
+  unwrapCollection,
+  unwrapSingleEntity,
+  withLocaleFallback,
+  type StrapiListResult,
+} from './client';
+
+export const NEWS_LIST_PAGE_SIZE_CAP = 100;
+
+export type NewsArticlesQueryOptions = {
+  locale?: string;
+  page?: number;
+  pageSize?: number;
+  categorySlug?: string;
+  featuredOnly?: boolean;
+  includeParagraph?: boolean;
+  sort?: string;
+};
+
+export type NewsArticlesResult = StrapiListResult<NewsArticleEntity>;
 
 function setLocale(params: URLSearchParams, locale: string) {
   if (locale && locale !== 'en') {
     params.set('locale', locale);
   }
+}
+
+function normalizePage(page?: number): number {
+  const parsed = typeof page === 'number' && Number.isFinite(page) ? Math.floor(page) : 1;
+  return Math.max(1, parsed);
+}
+
+function normalizePageSize(pageSize?: number, fallback = NEWS_LIST_PAGE_SIZE_CAP): number {
+  const parsed =
+    typeof pageSize === 'number' && Number.isFinite(pageSize) ? Math.floor(pageSize) : fallback;
+  return Math.min(NEWS_LIST_PAGE_SIZE_CAP, Math.max(1, parsed));
+}
+
+function emptyNewsResult(page: number, pageSize: number): NewsArticlesResult {
+  return {
+    items: [],
+    pagination: { page, pageSize, pageCount: 1, total: 0 },
+  };
 }
 
 export function buildNewsAndBlogPageQuery(locale: string): string {
@@ -18,17 +57,43 @@ export function buildNewsAndBlogPageQuery(locale: string): string {
   return params.toString();
 }
 
-export function buildAllNewsArticlesQuery(locale: string): string {
+export function buildNewsArticlesQuery(options: NewsArticlesQueryOptions = {}): string {
+  const locale = options.locale || 'en';
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+  const includeParagraph = options.includeParagraph === true;
+  const sort = options.sort || 'publishedAt:desc';
   const params = new URLSearchParams();
 
   setLocale(params, locale);
   params.set('populate[featuredImage]', 'true');
   params.set('populate[gallelryImages]', 'true');
-  params.set('populate[paragraph]', 'true');
+  if (includeParagraph) {
+    params.set('populate[paragraph]', 'true');
+  }
   params.set('populate[news_categories]', 'true');
-  params.set('sort[0]', 'publishedAt:desc');
+  params.set('sort[0]', sort);
+  params.set('pagination[page]', String(page));
+  params.set('pagination[pageSize]', String(pageSize));
+
+  if (options.categorySlug && options.categorySlug !== 'all') {
+    params.set('filters[news_categories][slug][$eq]', options.categorySlug);
+  }
+
+  if (options.featuredOnly) {
+    params.set('filters[isFeatured][$eq]', 'true');
+  }
 
   return params.toString();
+}
+
+export function buildAllNewsArticlesQuery(locale: string): string {
+  return buildNewsArticlesQuery({
+    locale,
+    page: 1,
+    pageSize: NEWS_LIST_PAGE_SIZE_CAP,
+    includeParagraph: false,
+  });
 }
 
 export function buildNewsArticleBySlugQuery(slug: string, locale: string): string {
@@ -60,10 +125,21 @@ async function fetchNewsAndBlogPage(locale: string): Promise<NewsAndBlogPage | n
   return unwrapSingleEntity<NewsAndBlogPage>(response);
 }
 
-async function fetchAllNewsArticles(locale: string): Promise<NewsArticleEntity[]> {
-  const queryString = buildAllNewsArticlesQuery(locale);
+async function fetchNewsArticles(options: NewsArticlesQueryOptions): Promise<NewsArticlesResult> {
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+  const queryString = buildNewsArticlesQuery({ ...options, page, pageSize });
   const response = await fetchStrapi<any>(`/api/news?${queryString}`);
-  return unwrapCollection<NewsArticleEntity>(response);
+  const items = unwrapCollection<NewsArticleEntity>(response);
+
+  return {
+    items,
+    pagination: parseStrapiListPagination(response, {
+      page,
+      pageSize,
+      itemCount: items.length,
+    }),
+  };
 }
 
 async function fetchNewsArticleBySlug(slug: string, locale: string): Promise<NewsArticleEntity | null> {
@@ -88,14 +164,30 @@ export async function getNewsAndBlogPage(locale: string = 'en'): Promise<NewsAnd
   });
 }
 
-export async function getAllNewsArticles(locale: string = 'en'): Promise<NewsArticleEntity[]> {
+export async function getNewsArticles(
+  options: NewsArticlesQueryOptions = {}
+): Promise<NewsArticlesResult> {
+  const locale = options.locale || 'en';
+  const page = normalizePage(options.page);
+  const pageSize = normalizePageSize(options.pageSize);
+
   return withLocaleFallback({
     locale,
     label: 'news articles',
-    fetcher: fetchAllNewsArticles,
-    hasValue: (value) => value.length > 0,
-    emptyValue: [],
+    fetcher: (nextLocale) => fetchNewsArticles({ ...options, locale: nextLocale, page, pageSize }),
+    hasValue: (value) => value.pagination.total > 0 || value.items.length > 0,
+    emptyValue: emptyNewsResult(page, pageSize),
   });
+}
+
+export async function getAllNewsArticles(locale: string = 'en'): Promise<NewsArticleEntity[]> {
+  const result = await getNewsArticles({
+    locale,
+    page: 1,
+    pageSize: NEWS_LIST_PAGE_SIZE_CAP,
+    includeParagraph: false,
+  });
+  return result.items;
 }
 
 export async function getNewsArticleBySlug(slug: string, locale: string = 'en'): Promise<NewsArticleEntity | null> {

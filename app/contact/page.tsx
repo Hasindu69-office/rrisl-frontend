@@ -5,16 +5,13 @@ import ContactFormPanel from '../components/contact/ContactFormPanel';
 import LocationSection from '../components/contact/LocationSection';
 import SubStationSection from '../components/contact/SubStationSection';
 import { mapContactPageData } from '../lib/contact/pageData';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getContactPage, getContactSubjects } from '../lib/strapi';
 
-interface ContactPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function ContactPage({ searchParams }: ContactPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function ContactPage() {
+  const locale = await getRequestLocale();
   const [contactPage, contactSubjects, fallbackContactPage, fallbackContactSubjects] =
     await Promise.all([
       getContactPage(locale),

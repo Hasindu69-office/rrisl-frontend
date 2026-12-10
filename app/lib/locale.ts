@@ -1,6 +1,9 @@
 /**
- * Utility functions for handling locale in URLs
+ * Utility functions for handling locale in URLs / cookies
  */
+
+export const LOCALE_COOKIE_NAME = 'rrisl-locale';
+export const LOCALE_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 
 /**
  * Normalize locale values to the format expected by Strapi.
@@ -15,13 +18,49 @@ export function normalizeLocale(locale: string | null | undefined): string {
 }
 
 /**
- * Get current locale from URL search params (client-side)
+ * Read locale from the document cookie (client-side).
+ */
+export function getLocaleFromDocumentCookie(): string {
+  if (typeof document === 'undefined') return 'en';
+
+  const match = document.cookie.match(
+    new RegExp(`(?:^|; )${LOCALE_COOKIE_NAME}=([^;]*)`)
+  );
+  return normalizeLocale(match?.[1] ? decodeURIComponent(match[1]) : null);
+}
+
+/**
+ * Persist locale preference for subsequent navigations without `?locale=`.
+ */
+export function setLocaleCookie(locale: string): void {
+  if (typeof document === 'undefined') return;
+
+  const normalized = normalizeLocale(locale);
+  document.cookie = `${LOCALE_COOKIE_NAME}=${encodeURIComponent(normalized)};path=/;max-age=${LOCALE_COOKIE_MAX_AGE};samesite=lax`;
+}
+
+/**
+ * Client locale: explicit `?locale=` wins, otherwise the cookie.
+ */
+export function getClientLocale(
+  searchParams?: { get(name: string): string | null } | null
+): string {
+  const fromQuery = searchParams?.get('locale');
+  if (fromQuery) {
+    return normalizeLocale(fromQuery);
+  }
+
+  return getLocaleFromDocumentCookie();
+}
+
+/**
+ * Get current locale from URL search params (client-side), with cookie fallback.
  */
 export function getCurrentLocaleFromUrl(): string {
   if (typeof window === 'undefined') return 'en';
-  
+
   const params = new URLSearchParams(window.location.search);
-  return normalizeLocale(params.get('locale'));
+  return getClientLocale(params);
 }
 
 /**

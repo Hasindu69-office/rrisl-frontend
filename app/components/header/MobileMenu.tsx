@@ -6,7 +6,7 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { createPortal } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 import { HeaderCtaItem, MenuItem as MenuItemType } from '@/app/lib/types';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import HeaderCta from './HeaderCta';
 
 interface MobileMenuProps {
@@ -243,7 +243,7 @@ export default function MobileMenu({ menuItems, headerCta = null }: MobileMenuPr
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
 
   const activePath = useMemo(
     () => findActivePath(menuItems, pathname ?? '/', searchParams),

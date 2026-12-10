@@ -10,6 +10,7 @@ export interface EventCategory {
   id: number;
   documentId?: string;
   name?: string | null;
+  slug?: string | null;
   sortOrder?: number | null;
   isActive?: boolean | null;
   createdAt?: string;

@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeroAnnouncementItem } from '@/app/lib/types';
 import { getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { useSearchParams } from 'next/navigation';
 
 interface AnnouncementCardProps {
@@ -15,7 +15,7 @@ interface AnnouncementCardProps {
 
 export default function AnnouncementCard({ title, announcement }: AnnouncementCardProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [windowWidth, setWindowWidth] = useState(0);
 

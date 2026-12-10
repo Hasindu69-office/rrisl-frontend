@@ -4,15 +4,15 @@ import { CalendarDays, ChevronRight, Newspaper, PenLine } from 'lucide-react';
 import DepartmentAnimatedSection from '../components/department/DepartmentAnimatedSection';
 import NewsArticleGrid from '../components/news/NewsArticleGrid';
 import PageHero from '../components/shared/PageHero';
-import { addLocaleToUrl, normalizeLocale } from '../lib/locale';
+import { addLocaleToUrl } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import {
-  getAllNewsArticles,
   getNewsAndBlogPage,
+  getNewsArticles,
   getNewsCategories,
 } from '../lib/strapi';
 import { isLocalhostAssetUrl } from '../lib/strapi';
 import {
-  filterArticlesByCategory,
   formatArticleDate,
   getFeaturedArticle,
   getNewsEmptyState,
@@ -23,8 +23,10 @@ import {
 } from '../lib/news/pageData';
 
 interface NewsAndBlogsPageProps {
-  searchParams: Promise<{ locale?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ category?: string; page?: string }>;
 }
+
+export const revalidate = 60;
 
 const NEWS_PAGE_SIZE = 6;
 const NEWS_SECTION_ID = 'all-news';
@@ -89,38 +91,126 @@ function ArticleMeta({
 }
 
 export default async function NewsAndBlogsPage({ searchParams }: NewsAndBlogsPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+  const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const selectedCategory = params.category || 'all';
   const rawPage = Number.parseInt(params.page || '1', 10);
+
+  const requestedPage = Number.isNaN(rawPage) ? 1 : Math.max(rawPage, 1);
+  const categorySlug = selectedCategory !== 'all' ? selectedCategory : undefined;
 
   const [
     page,
     fallbackPage,
     localizedCategories,
     fallbackCategories,
-    localizedArticles,
-    fallbackArticles,
+    localizedList,
+    fallbackList,
+    localizedFeatured,
+    fallbackFeatured,
   ] = await Promise.all([
     getNewsAndBlogPage(locale),
     locale !== 'en' ? getNewsAndBlogPage('en') : Promise.resolve(null),
     getNewsCategories(locale),
     locale !== 'en' ? getNewsCategories('en') : Promise.resolve([]),
-    getAllNewsArticles(locale),
-    locale !== 'en' ? getAllNewsArticles('en') : Promise.resolve([]),
+    getNewsArticles({
+      locale,
+      page: requestedPage,
+      pageSize: NEWS_PAGE_SIZE,
+      categorySlug,
+      includeParagraph: false,
+    }),
+    locale !== 'en'
+      ? getNewsArticles({
+          locale: 'en',
+          page: requestedPage,
+          pageSize: NEWS_PAGE_SIZE,
+          categorySlug,
+          includeParagraph: false,
+        })
+      : Promise.resolve(null),
+    getNewsArticles({
+      locale,
+      page: 1,
+      pageSize: 1,
+      featuredOnly: true,
+      includeParagraph: false,
+    }),
+    locale !== 'en'
+      ? getNewsArticles({
+          locale: 'en',
+          page: 1,
+          pageSize: 1,
+          featuredOnly: true,
+          includeParagraph: false,
+        })
+      : Promise.resolve(null),
   ]);
 
   const pageData = mapNewsPageData(page, fallbackPage, localizedCategories, fallbackCategories);
   const emptyState = getNewsEmptyState(page || fallbackPage);
-  const articles = mapNewsArticles(localizedArticles.length > 0 ? localizedArticles : fallbackArticles);
-  const featuredArticle = getFeaturedArticle(articles);
-  const filteredArticles = filterArticlesByCategory(articles, selectedCategory);
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / NEWS_PAGE_SIZE));
-  const currentPage = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(rawPage, 1), totalPages);
-  const paginatedArticles = filteredArticles.slice(
-    (currentPage - 1) * NEWS_PAGE_SIZE,
-    currentPage * NEWS_PAGE_SIZE
-  );
+  let listResult =
+    localizedList.items.length > 0 || localizedList.pagination.total > 0
+      ? localizedList
+      : fallbackList || localizedList;
+  let featuredResult =
+    localizedFeatured.items.length > 0 || localizedFeatured.pagination.total > 0
+      ? localizedFeatured
+      : fallbackFeatured || localizedFeatured;
+
+  // If CMS has no isFeatured flag set, fall back to the latest article.
+  if (featuredResult.items.length === 0) {
+    const [latestLocalized, latestFallback] = await Promise.all([
+      getNewsArticles({
+        locale,
+        page: 1,
+        pageSize: 1,
+        includeParagraph: false,
+      }),
+      locale !== 'en'
+        ? getNewsArticles({
+            locale: 'en',
+            page: 1,
+            pageSize: 1,
+            includeParagraph: false,
+          })
+        : Promise.resolve(null),
+    ]);
+    featuredResult =
+      latestLocalized.items.length > 0 || latestLocalized.pagination.total > 0
+        ? latestLocalized
+        : latestFallback || latestLocalized;
+  }
+  const totalPages = Math.max(1, listResult.pagination.pageCount);
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  if (requestedPage > totalPages && totalPages >= 1) {
+    const [clampedLocalized, clampedFallback] = await Promise.all([
+      getNewsArticles({
+        locale,
+        page: totalPages,
+        pageSize: NEWS_PAGE_SIZE,
+        categorySlug,
+        includeParagraph: false,
+      }),
+      locale !== 'en'
+        ? getNewsArticles({
+            locale: 'en',
+            page: totalPages,
+            pageSize: NEWS_PAGE_SIZE,
+            categorySlug,
+            includeParagraph: false,
+          })
+        : Promise.resolve(null),
+    ]);
+    listResult =
+      clampedLocalized.items.length > 0 || clampedLocalized.pagination.total > 0
+        ? clampedLocalized
+        : clampedFallback || clampedLocalized;
+  }
+
+  const paginatedArticles = mapNewsArticles(listResult.items);
+  const featuredArticle = getFeaturedArticle(mapNewsArticles(featuredResult.items));
+  const filteredArticlesCount = listResult.pagination.total;
 
   return (
     <div className="min-h-screen bg-white text-[#0F3F1D]">
@@ -226,7 +316,7 @@ export default async function NewsAndBlogsPage({ searchParams }: NewsAndBlogsPag
               emptyDescription={emptyState.description}
             />
 
-            {filteredArticles.length > NEWS_PAGE_SIZE ? (
+            {filteredArticlesCount > NEWS_PAGE_SIZE ? (
               <div
                 className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm text-[#667085]"
                 data-department-reveal

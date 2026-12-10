@@ -2,18 +2,13 @@ import PageHero from '../components/shared/PageHero';
 import AttendanceSection from '../components/board-of-management/AttendanceSection';
 import BoardMembersSection from '../components/board-of-management/BoardMembersSection';
 import { mapBoardOfManagementPageData } from '../lib/board-of-management/pageData';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getBoardMembers, getManagementBoardPage } from '../lib/strapi';
 
-interface BoardOfManagementPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function BoardOfManagementPage({
-  searchParams,
-}: BoardOfManagementPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function BoardOfManagementPage() {
+  const locale = await getRequestLocale();
   const [page, fallbackPage, boardMembers, attendanceMembers] = await Promise.all([
     getManagementBoardPage(locale),
     locale === 'en' ? Promise.resolve(null) : getManagementBoardPage('en'),

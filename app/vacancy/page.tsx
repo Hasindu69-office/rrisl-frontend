@@ -7,16 +7,18 @@ import {
   mapVacancyPageData,
   mapVacancyToListItem,
 } from '../lib/vacancy/pageData';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
 interface VacancyPageProps {
-  searchParams: Promise<{ locale?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ category?: string; page?: string }>;
 }
+
+export const revalidate = 60;
 
 const VACANCIES_PER_PAGE = 4;
 
 export default async function VacancyPage({ searchParams }: VacancyPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+  const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const parsedPage = Number.parseInt(params.page || '1', 10);
   const currentPage = Number.isNaN(parsedPage) ? 1 : parsedPage;
   const [vacancyPage, fallbackPage, departments, vacancyResponse] = await Promise.all([

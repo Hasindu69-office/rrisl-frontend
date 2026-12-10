@@ -5,16 +5,12 @@ import EstateSubstationFacilitiesSection from '../../components/estates/EstateSu
 import EstateSubstationIntroSection from '../../components/estates/EstateSubstationIntroSection';
 import { getContactPage, getEstateSubstationBySlug } from '../../lib/strapi';
 import { mapEstateDetailPageData } from '../../lib/estates/pageData';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface KuruwitaSubstationPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function KuruwitaSubstationPage({
-  searchParams,
-}: KuruwitaSubstationPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function KuruwitaSubstationPage() {
+  const locale = await getRequestLocale();
   const [estate, contactPage] = await Promise.all([
     getEstateSubstationBySlug('kuruwita-substation', locale),
     getContactPage(locale),

@@ -1,5 +1,9 @@
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import type { Footer } from '../types';
 import { fetchStrapi, unwrapSingleEntity, withLocaleFallback } from './client';
+
+const FOOTER_REVALIDATE_SECONDS = 300;
 
 function buildFooterQuery(locale: string): string {
   const params = new URLSearchParams();
@@ -20,12 +24,17 @@ function buildFooterQuery(locale: string): string {
 async function fetchFooter(locale: string): Promise<Footer | null> {
   const queryString = buildFooterQuery(locale);
   const url = queryString ? `/api/footer?${queryString}` : '/api/footer';
-  const response = await fetchStrapi<unknown>(url);
+  const response = await fetchStrapi<unknown>(url, {
+    next: {
+      revalidate: FOOTER_REVALIDATE_SECONDS,
+      tags: ['footer', `footer:${locale}`],
+    },
+  });
 
   return unwrapSingleEntity<Footer>(response);
 }
 
-export async function getFooter(locale: string = 'en'): Promise<Footer | null> {
+async function loadFooter(locale: string): Promise<Footer | null> {
   return withLocaleFallback({
     locale,
     label: 'footer',
@@ -34,5 +43,16 @@ export async function getFooter(locale: string = 'en'): Promise<Footer | null> {
     emptyValue: null,
   });
 }
+
+export const getFooter = cache(async (locale: string = 'en'): Promise<Footer | null> => {
+  return unstable_cache(
+    () => loadFooter(locale),
+    ['footer', locale],
+    {
+      revalidate: FOOTER_REVALIDATE_SECONDS,
+      tags: ['footer', `footer:${locale}`],
+    }
+  )();
+});
 
 export { buildFooterQuery };

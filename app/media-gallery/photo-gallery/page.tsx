@@ -1,18 +1,13 @@
 import PageHero from '../../components/shared/PageHero';
 import MediaAlbumSlider from '../../components/media-gallery/MediaAlbumSlider';
-import { normalizeLocale } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getPhotoGalleryAlbums, getPhotoGalleryPage } from '../../lib/strapi';
 import { mapPhotoGalleryPageData } from '../../lib/photo-gallery/pageData';
 
-interface PhotoGalleryPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function PhotoGalleryPage({
-  searchParams,
-}: PhotoGalleryPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function PhotoGalleryPage() {
+  const locale = await getRequestLocale();
   const [page, albums] = await Promise.all([
     getPhotoGalleryPage(locale),
     getPhotoGalleryAlbums(locale),

@@ -1,16 +1,13 @@
 import PageHero from '../../components/shared/PageHero';
 import FaqIntroSection from '../../components/faq/FaqIntroSection';
 import { mapFaqPageData } from '../../lib/faq/pageData';
-import { normalizeLocale } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { fetchFaqPageByLocale, fetchFaqsByLocale } from '../../lib/strapi';
 
-interface FaqPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function FaqPage({ searchParams }: FaqPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function FaqPage() {
+  const locale = await getRequestLocale();
   const fallbackLocale = 'en';
   const shouldFetchFallback = locale !== fallbackLocale;
 

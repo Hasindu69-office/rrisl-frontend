@@ -7,7 +7,7 @@ import GradientTag from '@/app/components/ui/GradientTag';
 import GradientTitle from '@/app/components/ui/GradientTitle';
 import Button from '@/app/components/ui/Button';
 import CustomPieChart from './CustomPieChart';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import type { DataInsightsSectionViewModel } from '@/app/lib/home/dataInsightsSection';
 
 interface DataInsightsSectionProps {
@@ -22,7 +22,7 @@ export default function DataInsightsSection({
   section,
 }: DataInsightsSectionProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const href = section.cta?.linkType === 'internal' && section.cta.url
     ? addLocaleToUrl(section.cta.url, currentLocale)
     : section.cta?.url || '#';

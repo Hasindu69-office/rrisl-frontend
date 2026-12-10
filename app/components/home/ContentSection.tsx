@@ -7,7 +7,7 @@ import { useSearchParams } from 'next/navigation';
 import GradientTag from '@/app/components/ui/GradientTag';
 import Button from '@/app/components/ui/Button';
 import GradientTitle from '@/app/components/ui/GradientTitle';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import type { HeroCta } from '@/app/lib/types';
 
 interface ContentSectionProps {
@@ -34,7 +34,7 @@ export default function ContentSection({
   cta,
 }: ContentSectionProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
 
   const href = cta?.linkType === 'internal' && cta.url
     ? addLocaleToUrl(cta.url, currentLocale)

@@ -5,16 +5,12 @@ import GradientTitle from '../components/ui/GradientTitle';
 import PageHero from '../components/shared/PageHero';
 import { getEstateAndSubstationsPage, getEstateSubstations } from '../lib/strapi';
 import { mapEstateLandingPageData } from '../lib/estates/pageData';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface EstatesAndSubstationsPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function EstatesAndSubstationsPage({
-  searchParams,
-}: EstatesAndSubstationsPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function EstatesAndSubstationsPage() {
+  const locale = await getRequestLocale();
   const [page, estates] = await Promise.all([
     getEstateAndSubstationsPage(locale),
     getEstateSubstations(locale),

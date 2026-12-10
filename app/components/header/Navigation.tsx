@@ -11,7 +11,7 @@ import type {
   ResearchMegaMenuImages,
   ResearchManagersMenuCopy,
 } from '@/app/lib/types';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { isLocalhostAssetUrl } from '@/app/lib/strapi';
 import Button from '@/app/components/ui/Button';
 
@@ -706,7 +706,7 @@ export default function Navigation({
 }: NavigationProps) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const navRef = useRef<HTMLElement | null>(null);
   const [openPath, setOpenPath] = useState<string[]>([]);
 

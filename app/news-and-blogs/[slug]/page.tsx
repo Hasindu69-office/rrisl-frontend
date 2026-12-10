@@ -4,8 +4,9 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, CalendarDays, ChevronRight, Newspaper } from 'lucide-react';
 import DepartmentAnimatedSection from '../../components/department/DepartmentAnimatedSection';
 import PageHero from '../../components/shared/PageHero';
-import { addLocaleToUrl, normalizeLocale } from '../../lib/locale';
-import { getAllNewsArticles, getNewsAndBlogPage, getNewsArticleBySlug } from '../../lib/strapi';
+import { addLocaleToUrl } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
+import { getNewsAndBlogPage, getNewsArticleBySlug, getNewsArticles } from '../../lib/strapi';
 import { isLocalhostAssetUrl } from '../../lib/strapi';
 import {
   formatArticleDate,
@@ -19,12 +20,21 @@ import {
 
 interface NewsAndBlogsDetailPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
 
+export const revalidate = 60;
+
+const RELATED_NEWS_PAGE_SIZE = 24;
+const STATIC_PARAMS_PAGE_SIZE = 100;
+
 export async function generateStaticParams() {
-  const articles = await getAllNewsArticles('en');
-  return articles
+  const { items } = await getNewsArticles({
+    locale: 'en',
+    page: 1,
+    pageSize: STATIC_PARAMS_PAGE_SIZE,
+    includeParagraph: false,
+  });
+  return items
     .map((article) => article?.slug?.trim())
     .filter((slug): slug is string => Boolean(slug))
     .map((slug) => ({ slug }));
@@ -32,10 +42,8 @@ export async function generateStaticParams() {
 
 export default async function NewsAndBlogsDetailPage({
   params,
-  searchParams,
 }: NewsAndBlogsDetailPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
 
   const [
     page,
@@ -49,8 +57,23 @@ export default async function NewsAndBlogsDetailPage({
     locale !== 'en' ? getNewsAndBlogPage('en') : Promise.resolve(null),
     getNewsArticleBySlug(slug, locale),
     locale !== 'en' ? getNewsArticleBySlug(slug, 'en') : Promise.resolve(null),
-    getAllNewsArticles(locale),
-    locale !== 'en' ? getAllNewsArticles('en') : Promise.resolve([]),
+    getNewsArticles({
+      locale,
+      page: 1,
+      pageSize: RELATED_NEWS_PAGE_SIZE,
+      includeParagraph: false,
+    }),
+    locale !== 'en'
+      ? getNewsArticles({
+          locale: 'en',
+          page: 1,
+          pageSize: RELATED_NEWS_PAGE_SIZE,
+          includeParagraph: false,
+        })
+      : Promise.resolve({
+          items: [],
+          pagination: { page: 1, pageSize: RELATED_NEWS_PAGE_SIZE, pageCount: 1, total: 0 },
+        }),
   ]);
 
   const pageData = mapNewsPageData(page, fallbackPage, [], []);
@@ -67,7 +90,9 @@ export default async function NewsAndBlogsDetailPage({
 
   const relatedArticles = getRelatedArticles(
     article,
-    mapNewsArticles(localizedArticles.length > 0 ? localizedArticles : fallbackArticles)
+    mapNewsArticles(
+      localizedArticles.items.length > 0 ? localizedArticles.items : fallbackArticles.items
+    )
   );
   const backHref = addLocaleToUrl(NEWS_AND_BLOGS_ROUTE, locale);
 

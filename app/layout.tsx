@@ -21,6 +21,9 @@ export const metadata: Metadata = {
   },
 };
 
+/** ISR-style Data Cache window for shared layout fetches and page data. */
+export const revalidate = 60;
+
 export default function RootLayout({
   children,
 }: Readonly<{

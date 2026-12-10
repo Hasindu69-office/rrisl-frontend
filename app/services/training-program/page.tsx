@@ -1,18 +1,13 @@
 import PageHero from '../../components/shared/PageHero';
 import TrainingProgramsOverviewSection from '../../components/training-program/TrainingProgramsOverviewSection';
 import { mapTrainingProgramPageData } from '../../lib/training-program/pageData';
-import { normalizeLocale } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { fetchTrainingProgramPageByLocale } from '../../lib/strapi';
 
-interface TrainingProgramPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function TrainingProgramPage({
-  searchParams,
-}: TrainingProgramPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function TrainingProgramPage() {
+  const locale = await getRequestLocale();
   const fallbackLocale = 'en';
   const shouldFetchFallback = locale !== fallbackLocale;
 

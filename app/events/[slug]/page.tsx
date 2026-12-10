@@ -12,8 +12,9 @@ import {
 import DepartmentAnimatedSection from '../../components/department/DepartmentAnimatedSection';
 import EventMediaFallback from '../../components/events/EventMediaFallback';
 import PageHero from '../../components/shared/PageHero';
-import { addLocaleToUrl, normalizeLocale } from '../../lib/locale';
-import { getAllEvents, getEventBySlug, getEventCategories, getEventPage } from '../../lib/strapi';
+import { addLocaleToUrl } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
+import { getEventBySlug, getEventCategories, getEventPage, getEvents } from '../../lib/strapi';
 import { isLocalhostAssetUrl } from '../../lib/strapi';
 import {
   EVENTS_ROUTE,
@@ -28,12 +29,21 @@ import {
 
 interface EventDetailPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
 
+export const revalidate = 60;
+
+const RELATED_EVENTS_PAGE_SIZE = 24;
+const STATIC_PARAMS_PAGE_SIZE = 100;
+
 export async function generateStaticParams() {
-  const events = await getAllEvents('en');
-  return events
+  const { items } = await getEvents({
+    locale: 'en',
+    page: 1,
+    pageSize: STATIC_PARAMS_PAGE_SIZE,
+    includeParagraph: false,
+  });
+  return items
     .map((event) => event?.slug?.trim())
     .filter((slug): slug is string => Boolean(slug))
     .map((slug) => ({ slug }));
@@ -41,10 +51,8 @@ export async function generateStaticParams() {
 
 export default async function EventDetailPage({
   params,
-  searchParams,
 }: EventDetailPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const [
     localizedPage,
     fallbackPage,
@@ -61,8 +69,23 @@ export default async function EventDetailPage({
     locale !== 'en' ? getEventCategories('en') : Promise.resolve([]),
     getEventBySlug(slug, locale),
     locale !== 'en' ? getEventBySlug(slug, 'en') : Promise.resolve(null),
-    getAllEvents(locale),
-    locale !== 'en' ? getAllEvents('en') : Promise.resolve([]),
+    getEvents({
+      locale,
+      page: 1,
+      pageSize: RELATED_EVENTS_PAGE_SIZE,
+      includeParagraph: false,
+    }),
+    locale !== 'en'
+      ? getEvents({
+          locale: 'en',
+          page: 1,
+          pageSize: RELATED_EVENTS_PAGE_SIZE,
+          includeParagraph: false,
+        })
+      : Promise.resolve({
+          items: [],
+          pagination: { page: 1, pageSize: RELATED_EVENTS_PAGE_SIZE, pageCount: 1, total: 0 },
+        }),
   ]);
   const pageData = mapEventsPageData(
     localizedPage,
@@ -83,8 +106,8 @@ export default async function EventDetailPage({
   const relatedEvents = getRelatedEvents(
     event,
     mapEventsWithFallback(
-      localizedEvents.length > 0 ? localizedEvents : fallbackEvents,
-      fallbackEvents,
+      localizedEvents.items.length > 0 ? localizedEvents.items : fallbackEvents.items,
+      fallbackEvents.items,
       localizedCategories,
       fallbackCategories
     )

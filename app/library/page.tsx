@@ -4,16 +4,13 @@ import LibraryArticleFeatureSection from '../components/library/LibraryArticleFe
 import LibraryLibrarianSection from '../components/library/LibraryLibrarianSection';
 import LibraryServicesSection from '../components/library/LibraryServicesSection';
 import { mapLibraryPageData } from '../lib/library/pageData';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { fetchLibraryPageByLocale } from '../lib/strapi';
 
-interface LibraryPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function LibraryPage({ searchParams }: LibraryPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function LibraryPage() {
+  const locale = await getRequestLocale();
   const fallbackLocale = 'en';
   const shouldFetchFallback = locale !== fallbackLocale;
 

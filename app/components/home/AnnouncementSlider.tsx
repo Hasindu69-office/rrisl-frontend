@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { isLocalhostAssetUrl } from '@/app/lib/strapi';
 import type { HomeUpdateSliderImage, HomeUpdateSliderItem } from '@/app/lib/types';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { useSearchParams } from 'next/navigation';
 import { NEWS_AND_BLOGS_ROUTE } from '@/app/lib/news/pageData';
 
@@ -29,7 +29,7 @@ function formatTitle(title: string): string {
 
 export default function AnnouncementSlider({ items }: AnnouncementSliderProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const [currentIndex, setCurrentIndex] = useState(() => items.length);
   const [windowWidth, setWindowWidth] = useState(() =>
     typeof window === 'undefined' ? 0 : window.innerWidth

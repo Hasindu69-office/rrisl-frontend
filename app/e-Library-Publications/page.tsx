@@ -1,6 +1,6 @@
 import PageHero from '../components/shared/PageHero';
 import ELibrarySection from '../components/e-library/ELibrarySection';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import {
   getEPublicationsPage,
   getPublicationCategories,
@@ -9,14 +9,15 @@ import {
 import { mapEPublicationsPageData } from '../lib/e-publications/pageData';
 
 interface ELibraryPublicationsPageProps {
-  searchParams: Promise<{ locale?: string; category?: string }>;
+  searchParams: Promise<{ category?: string }>;
 }
+
+export const revalidate = 60;
 
 export default async function ELibraryPublicationsPage({
   searchParams,
 }: ELibraryPublicationsPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+  const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const category = params.category?.trim() || undefined;
   const [page, fallbackPage, categories, publications] = await Promise.all([
     getEPublicationsPage(locale),

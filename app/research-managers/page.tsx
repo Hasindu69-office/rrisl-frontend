@@ -1,18 +1,13 @@
 import PageHero from '../components/shared/PageHero';
 import ResearchManagersSection from '../components/research-managers/ResearchManagersSection';
 import { mapResearchManagersPageData } from '../lib/research-managers/pageData';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getResearchManagers, getResearchManagersPage } from '../lib/strapi';
 
-interface ResearchManagersPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function ResearchManagersPage({
-  searchParams,
-}: ResearchManagersPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function ResearchManagersPage() {
+  const locale = await getRequestLocale();
   const [page, fallbackPage, researchManagers, fallbackResearchManagers] =
     await Promise.all([
       getResearchManagersPage(locale),

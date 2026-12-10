@@ -3,19 +3,16 @@ import WhoWeAreSection from '../components/about/WhoWeAreSection';
 import MissionVisionSection from '../components/about/MissionVisionSection';
 import ObjectivesSection from '../components/about/ObjectivesSection';
 import { getAboutPage } from '../lib/strapi';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapAboutHero } from '../lib/about/hero';
 import { mapAboutFirstContent } from '../lib/about/firstContent';
 import { mapAboutMissionVision } from '../lib/about/missionVision';
 import { mapAboutObjectives } from '../lib/about/objectives';
 
-interface AboutProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function About({ searchParams }: AboutProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function About() {
+  const locale = await getRequestLocale();
   const [aboutPage, fallbackAboutPage] = await Promise.all([
     getAboutPage(locale),
     locale !== 'en' ? getAboutPage('en') : Promise.resolve(null),

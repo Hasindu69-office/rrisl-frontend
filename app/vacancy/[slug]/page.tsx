@@ -10,18 +10,18 @@ import {
   mapVacancyPageData,
   mapVacancyToDetailViewModel,
 } from '../../lib/vacancy/pageData';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
 interface VacancyDetailPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
+
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: VacancyDetailPageProps): Promise<Metadata> {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = query.locale || 'en';
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const [vacancy, page, fallbackPage] = await Promise.all([
     getVacancyBySlug(slug, locale),
     getVacancyPage(locale),
@@ -36,10 +36,8 @@ export async function generateMetadata({
 
 export default async function VacancyDetailPage({
   params,
-  searchParams,
 }: VacancyDetailPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = query.locale || 'en';
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const [vacancy, vacancyPage, fallbackPage, vacancyDetailsPage, fallbackDetailsPage] = await Promise.all([
     getVacancyBySlug(slug, locale),
     getVacancyPage(locale),

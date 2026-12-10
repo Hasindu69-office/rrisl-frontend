@@ -1,16 +1,12 @@
 import PageHero from '../components/shared/PageHero';
 import ProductionStatisticsSection from '../components/production-statistics/ProductionStatisticsSection';
 import { getStatisticsPageData } from '../lib/strapi';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface ProductionStatisticsPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function ProductionStatisticsPage({
-  searchParams,
-}: ProductionStatisticsPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function ProductionStatisticsPage() {
+  const locale = await getRequestLocale();
   const statisticsPage = await getStatisticsPageData(locale);
 
   return (
