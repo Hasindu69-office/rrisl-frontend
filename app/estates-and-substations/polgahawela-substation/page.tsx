@@ -15,16 +15,12 @@ import {
   getPolgahawelaProductionCards,
   getPolgahawelaRainfallMonthValues,
 } from '../../lib/strapi';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface PolgahawelaSubstationPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function PolgahawelaSubstationPage({
-  searchParams,
-}: PolgahawelaSubstationPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function PolgahawelaSubstationPage() {
+  const locale = await getRequestLocale();
   const [
     estate,
     contactPage,

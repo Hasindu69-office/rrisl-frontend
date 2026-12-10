@@ -3,14 +3,12 @@ import BidNoticeGrid from '../components/bid-notice/BidNoticeGrid';
 import { getBidNoticePage, getTenders } from '../lib/strapi';
 import { mapBidNoticeHero } from '../lib/bid-notice/hero';
 import { mapBidNoticeList } from '../lib/bid-notice/notices';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface BidNoticeProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function BidNotice({ searchParams }: BidNoticeProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function BidNotice() {
+  const locale = await getRequestLocale();
   const [bidNoticePage, fallbackPage, tenders] = await Promise.all([
     getBidNoticePage(locale),
     locale === 'en' ? Promise.resolve(null) : getBidNoticePage('en'),

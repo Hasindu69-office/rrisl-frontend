@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import type { HeaderCtaItem } from '@/app/lib/types';
 import Button from '../ui/Button';
 
@@ -25,7 +25,7 @@ export default function HeaderCta({
   onClick,
 }: HeaderCtaProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
 
   if (!item?.title || !item?.url) {
     return null;

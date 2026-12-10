@@ -1,18 +1,13 @@
 import PageHero from '../components/shared/PageHero';
 import SeniorManagementShowcaseSection from '../components/senior-management/SeniorManagementShowcaseSection';
 import { mapSeniorManagementPageData } from '../lib/senior-management/pageData';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getSeniorManagementMembers, getSeniorManagementPage } from '../lib/strapi';
 
-interface SeniorManagementPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function SeniorManagementPage({
-  searchParams,
-}: SeniorManagementPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function SeniorManagementPage() {
+  const locale = await getRequestLocale();
   const [page, fallbackPage, members, fallbackMembers] = await Promise.all([
     getSeniorManagementPage(locale),
     locale !== 'en' ? getSeniorManagementPage('en') : Promise.resolve(null),

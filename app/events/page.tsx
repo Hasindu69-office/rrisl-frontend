@@ -5,12 +5,12 @@ import DepartmentAnimatedSection from '../components/department/DepartmentAnimat
 import EventArchiveGrid from '../components/events/EventArchiveGrid';
 import EventMediaFallback from '../components/events/EventMediaFallback';
 import PageHero from '../components/shared/PageHero';
-import { addLocaleToUrl, normalizeLocale } from '../lib/locale';
-import { getAllEvents, getEventCategories, getEventPage } from '../lib/strapi';
+import { addLocaleToUrl } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
+import { getEventCategories, getEventPage, getEvents } from '../lib/strapi';
 import { isLocalhostAssetUrl } from '../lib/strapi';
 import {
   EVENTS_ROUTE,
-  filterEventsByKind,
   formatEventDate,
   getArchiveEvents,
   getFeaturedEvent,
@@ -19,10 +19,13 @@ import {
 } from '../lib/events/pageData';
 
 interface EventsPageProps {
-  searchParams: Promise<{ locale?: string; type?: string; page?: string }>;
+  searchParams: Promise<{ type?: string; page?: string }>;
 }
 
+export const revalidate = 60;
+
 const EVENTS_PAGE_SIZE = 6;
+const FEATURED_EVENTS_FETCH_SIZE = 48;
 const EVENTS_SECTION_ID = 'all-events';
 
 function eventHref(slug: string, locale: string) {
@@ -55,23 +58,61 @@ function paginationHref(
 }
 
 export default async function EventsPage({ searchParams }: EventsPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+  const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const rawPage = Number.parseInt(params.page || '1', 10);
+  const requestedPage = Number.isNaN(rawPage) ? 1 : Math.max(rawPage, 1);
+  const requestedType = params.type && params.type !== 'all' ? params.type : undefined;
+
   const [
     localizedPage,
     fallbackPage,
     localizedCategories,
     fallbackCategories,
-    localizedEvents,
-    fallbackEvents,
+    localizedGrid,
+    fallbackGrid,
+    localizedFeatured,
+    fallbackFeatured,
   ] = await Promise.all([
     getEventPage(locale),
     locale !== 'en' ? getEventPage('en') : Promise.resolve(null),
     getEventCategories(locale),
     locale !== 'en' ? getEventCategories('en') : Promise.resolve([]),
-    getAllEvents(locale),
-    locale !== 'en' ? getAllEvents('en') : Promise.resolve([]),
+    getEvents({
+      locale,
+      page: requestedPage,
+      pageSize: EVENTS_PAGE_SIZE,
+      categorySlug: requestedType,
+      includeParagraph: false,
+      sort: 'dateandtime:desc',
+    }),
+    locale !== 'en'
+      ? getEvents({
+          locale: 'en',
+          page: requestedPage,
+          pageSize: EVENTS_PAGE_SIZE,
+          categorySlug: requestedType,
+          includeParagraph: false,
+          sort: 'dateandtime:desc',
+        })
+      : Promise.resolve(null),
+    getEvents({
+      locale,
+      page: 1,
+      pageSize: FEATURED_EVENTS_FETCH_SIZE,
+      includeParagraph: false,
+      sort: 'dateandtime:asc',
+      upcomingFrom: new Date().toISOString(),
+    }),
+    locale !== 'en'
+      ? getEvents({
+          locale: 'en',
+          page: 1,
+          pageSize: FEATURED_EVENTS_FETCH_SIZE,
+          includeParagraph: false,
+          sort: 'dateandtime:asc',
+          upcomingFrom: new Date().toISOString(),
+        })
+      : Promise.resolve(null),
   ]);
   const pageData = mapEventsPageData(
     localizedPage,
@@ -82,22 +123,117 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
   const selectedType = pageData.categories.some((category) => category.slug === params.type)
     ? (params.type as string)
     : 'all';
-  const archiveEvents = getArchiveEvents(
+
+  let gridResult =
+    localizedGrid.items.length > 0 || localizedGrid.pagination.total > 0
+      ? localizedGrid
+      : fallbackGrid || localizedGrid;
+
+  if (requestedType && selectedType === 'all') {
+    const [unfilteredLocalized, unfilteredFallback] = await Promise.all([
+      getEvents({
+        locale,
+        page: requestedPage,
+        pageSize: EVENTS_PAGE_SIZE,
+        includeParagraph: false,
+        sort: 'dateandtime:desc',
+      }),
+      locale !== 'en'
+        ? getEvents({
+            locale: 'en',
+            page: requestedPage,
+            pageSize: EVENTS_PAGE_SIZE,
+            includeParagraph: false,
+            sort: 'dateandtime:desc',
+          })
+        : Promise.resolve(null),
+    ]);
+    gridResult =
+      unfilteredLocalized.items.length > 0 || unfilteredLocalized.pagination.total > 0
+        ? unfilteredLocalized
+        : unfilteredFallback || unfilteredLocalized;
+  }
+
+  let featuredSource =
+    localizedFeatured.items.length > 0 || localizedFeatured.pagination.total > 0
+      ? localizedFeatured
+      : fallbackFeatured || localizedFeatured;
+
+  // If nothing upcoming exists, fall back to the most recent events for the hero card.
+  if (featuredSource.items.length === 0) {
+    const [latestLocalized, latestFallback] = await Promise.all([
+      getEvents({
+        locale,
+        page: 1,
+        pageSize: FEATURED_EVENTS_FETCH_SIZE,
+        includeParagraph: false,
+        sort: 'dateandtime:desc',
+      }),
+      locale !== 'en'
+        ? getEvents({
+            locale: 'en',
+            page: 1,
+            pageSize: FEATURED_EVENTS_FETCH_SIZE,
+            includeParagraph: false,
+            sort: 'dateandtime:desc',
+          })
+        : Promise.resolve(null),
+    ]);
+    featuredSource =
+      latestLocalized.items.length > 0 || latestLocalized.pagination.total > 0
+        ? latestLocalized
+        : latestFallback || latestLocalized;
+  }
+
+  const totalPages = Math.max(1, gridResult.pagination.pageCount);
+  const currentPage = Math.min(requestedPage, totalPages);
+
+  if (requestedPage > totalPages && totalPages >= 1) {
+    const [clampedLocalized, clampedFallback] = await Promise.all([
+      getEvents({
+        locale,
+        page: totalPages,
+        pageSize: EVENTS_PAGE_SIZE,
+        categorySlug: selectedType !== 'all' ? selectedType : undefined,
+        includeParagraph: false,
+        sort: 'dateandtime:desc',
+      }),
+      locale !== 'en'
+        ? getEvents({
+            locale: 'en',
+            page: totalPages,
+            pageSize: EVENTS_PAGE_SIZE,
+            categorySlug: selectedType !== 'all' ? selectedType : undefined,
+            includeParagraph: false,
+            sort: 'dateandtime:desc',
+          })
+        : Promise.resolve(null),
+    ]);
+    gridResult =
+      clampedLocalized.items.length > 0 || clampedLocalized.pagination.total > 0
+        ? clampedLocalized
+        : clampedFallback || clampedLocalized;
+  }
+
+  const paginatedEvents = getArchiveEvents(
     mapEventsWithFallback(
-      localizedEvents.length > 0 ? localizedEvents : fallbackEvents,
-      fallbackEvents,
+      gridResult.items,
+      fallbackGrid?.items || [],
       localizedCategories,
       fallbackCategories
     )
   );
-  const filteredEvents = filterEventsByKind(archiveEvents, selectedType);
-  const totalPages = Math.max(1, Math.ceil(filteredEvents.length / EVENTS_PAGE_SIZE));
-  const currentPage = Number.isNaN(rawPage) ? 1 : Math.min(Math.max(rawPage, 1), totalPages);
-  const paginatedEvents = filteredEvents.slice(
-    (currentPage - 1) * EVENTS_PAGE_SIZE,
-    currentPage * EVENTS_PAGE_SIZE
+  const featuredEvent = getFeaturedEvent(
+    getArchiveEvents(
+      mapEventsWithFallback(
+        featuredSource.items,
+        fallbackFeatured?.items || [],
+        localizedCategories,
+        fallbackCategories
+      )
+    )
   );
-  const featuredEvent = getFeaturedEvent(archiveEvents);
+  const filteredEventsCount = gridResult.pagination.total;
 
   return (
     <div className="min-h-screen bg-white text-[#0F3F1D]">
@@ -224,7 +360,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps) {
               emptyDescription={pageData.labels.emptyDescription}
             />
 
-            {filteredEvents.length > EVENTS_PAGE_SIZE ? (
+            {filteredEventsCount > EVENTS_PAGE_SIZE ? (
               <div
                 className="mt-10 flex flex-wrap items-center justify-center gap-3 text-sm text-[#667085]"
                 data-department-reveal

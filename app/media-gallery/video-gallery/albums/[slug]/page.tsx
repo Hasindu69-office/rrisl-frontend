@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import PageHero from '../../../../components/shared/PageHero';
 import VideoAlbumShowcase from '../../../../components/media-gallery/VideoAlbumShowcase';
-import { normalizeLocale } from '../../../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapVideoGalleryAlbumData } from '../../../../lib/video-gallery/pageData';
 import {
   getVideoGalleryAlbumBySlug,
@@ -12,8 +12,9 @@ import {
 
 interface VideoAlbumPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
+
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   return getVideoGalleryAlbumSlugs('en');
@@ -21,13 +22,8 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
-}): Promise<Metadata> {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+}: VideoAlbumPageProps): Promise<Metadata> {
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const album = await getVideoGalleryAlbumBySlug(slug, locale);
 
   return {
@@ -38,10 +34,8 @@ export async function generateMetadata({
 
 export default async function VideoAlbumPage({
   params,
-  searchParams,
 }: VideoAlbumPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
   const [albumRecord, page] = await Promise.all([
     getVideoGalleryAlbumBySlug(slug, locale),
     getVideoGalleryPage(locale),

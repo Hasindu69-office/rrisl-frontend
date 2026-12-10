@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, CalendarDays } from 'lucide-react';
-import { addLocaleToUrl, normalizeLocale } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import {
   EVENTS_ROUTE,
   getEventDateParts,
@@ -55,7 +55,7 @@ export default function HeroEventsCalendar({
   className = '',
 }: HeroEventsCalendarProps) {
   const searchParams = useSearchParams();
-  const locale = normalizeLocale(searchParams.get('locale'));
+  const locale = getClientLocale(searchParams);
   const [today] = useState(() => new Date());
   const [displayMonth, setDisplayMonth] = useState(today.getMonth());
   const [displayYear, setDisplayYear] = useState(today.getFullYear());

@@ -7,16 +7,12 @@ import {
   getDownloadsReadMoreLabel,
   mapDownloadsItems,
 } from '../components/downloads/downloadsData';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface DownloadsPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function DownloadsPage({
-  searchParams,
-}: DownloadsPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function DownloadsPage() {
+  const locale = await getRequestLocale();
   const [downloadPage, fallbackPage, downloads] = await Promise.all([
     getDownloadPage(locale),
     locale === 'en' ? Promise.resolve(null) : getDownloadPage('en'),

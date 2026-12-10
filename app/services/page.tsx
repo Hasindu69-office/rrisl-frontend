@@ -1,7 +1,7 @@
 import PageHero from '../components/shared/PageHero';
 import ServicesSection from '../components/services/ServicesSection';
 import { extractDepartmentSlugsFromMenuItems } from '../lib/home/currentResearchSection';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapDepartmentServicesDirectory } from '../lib/services/departmentServicesDirectory';
 import { mapServicesPageData } from '../lib/services/pageData';
 import {
@@ -11,13 +11,10 @@ import {
   getMenuBySlug,
 } from '../lib/strapi';
 
-interface ServicesPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function ServicesPage({ searchParams }: ServicesPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function ServicesPage() {
+  const locale = await getRequestLocale();
   const fallbackLocale = 'en';
   const shouldFetchFallback = locale !== fallbackLocale;
 

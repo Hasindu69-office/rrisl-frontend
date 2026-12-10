@@ -9,7 +9,7 @@ import DepartmentCurrentProjectsSection from '../../components/department/Depart
 import DepartmentPublicationsSection from '../../components/department/DepartmentPublicationsSection';
 import DepartmentTopicAccordionPanel from '../../components/department/DepartmentTopicAccordionPanel';
 import DepartmentRecommendationsSection from '../../components/department/DepartmentRecommendationsSection';
-import { normalizeLocale } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { getDepartmentPage } from '../../lib/strapi';
 import {
   mapDepartmentAchievements,
@@ -25,15 +25,20 @@ import { mapDepartmentRecommendations } from '../../lib/departments/recommendati
 
 interface DepartmentPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string; service?: string }>;
+  searchParams: Promise<{ service?: string }>;
 }
+
+export const revalidate = 60;
 
 export default async function DepartmentPage({
   params,
   searchParams,
 }: DepartmentPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale, query] = await Promise.all([
+    params,
+    getRequestLocale(),
+    searchParams,
+  ]);
   const initialServiceKey = query.service?.trim() || null;
   const [departmentPage, fallbackDepartmentPage] = await Promise.all([
     getDepartmentPage(slug, locale),

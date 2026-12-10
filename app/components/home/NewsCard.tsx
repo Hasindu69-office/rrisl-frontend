@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { HeroNewsItem } from '@/app/lib/types';
 import { getOptimizedImageUrl, getStrapiImageUrl, isLocalhostAssetUrl } from '@/app/lib/strapi';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { useSearchParams } from 'next/navigation';
 import { NEWS_AND_BLOGS_ROUTE } from '@/app/lib/news/pageData';
 
@@ -33,7 +33,7 @@ function formatDate(dateString: string): string {
 
 export default function NewsCard({ title, newsItems }: NewsCardProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
 
   // Helper to preserve locale in links
   const getLocalizedUrl = (slug: string) => {

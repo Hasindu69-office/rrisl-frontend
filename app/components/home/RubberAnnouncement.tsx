@@ -10,7 +10,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import GradientTag from '@/app/components/ui/GradientTag';
 import Button from '@/app/components/ui/Button';
 import GradientTitle from '@/app/components/ui/GradientTitle';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import type { HeroCta } from '@/app/lib/types';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -37,7 +37,7 @@ export default function RubberAnnouncement({
   const mobileVisualRef = useRef<HTMLDivElement | null>(null);
   const mobileCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const href = cta?.linkType === 'internal' && cta.url
     ? addLocaleToUrl(cta.url, currentLocale)
     : cta?.url || '#';

@@ -1,5 +1,9 @@
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import type { ResearchManager, ResearchManagersPage } from '../types';
 import { fetchStrapi, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
+
+const RESEARCH_MANAGERS_PAGE_REVALIDATE_SECONDS = 300;
 
 export function buildResearchManagersPageQuery(locale: string): string {
   const params = new URLSearchParams();
@@ -36,7 +40,12 @@ async function fetchResearchManagersPage(locale: string): Promise<ResearchManage
   const url = queryString
     ? `/api/research-managers-page?${queryString}`
     : '/api/research-managers-page';
-  const response = await fetchStrapi<unknown>(url);
+  const response = await fetchStrapi<unknown>(url, {
+    next: {
+      revalidate: RESEARCH_MANAGERS_PAGE_REVALIDATE_SECONDS,
+      tags: ['research-managers-page', `research-managers-page:${locale}`],
+    },
+  });
 
   return unwrapSingleEntity<ResearchManagersPage>(response);
 }
@@ -51,8 +60,8 @@ async function fetchResearchManagers(locale: string): Promise<ResearchManager[]>
   return unwrapCollection<ResearchManager>(response);
 }
 
-export async function getResearchManagersPage(
-  locale: string = 'en'
+async function loadResearchManagersPage(
+  locale: string
 ): Promise<ResearchManagersPage | null> {
   return withLocaleFallback({
     locale,
@@ -62,6 +71,19 @@ export async function getResearchManagersPage(
     emptyValue: null,
   });
 }
+
+export const getResearchManagersPage = cache(
+  async (locale: string = 'en'): Promise<ResearchManagersPage | null> => {
+    return unstable_cache(
+      () => loadResearchManagersPage(locale),
+      ['research-managers-page', locale],
+      {
+        revalidate: RESEARCH_MANAGERS_PAGE_REVALIDATE_SECONDS,
+        tags: ['research-managers-page', `research-managers-page:${locale}`],
+      }
+    )();
+  }
+);
 
 export async function getResearchManagers(
   locale: string = 'en'

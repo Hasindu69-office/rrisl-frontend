@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import Image from 'next/image';
 import Header from '../header/Header';
 import Breadcrumb, { BreadcrumbItem } from './Breadcrumb';
 import styles from './PageHero.module.css';
 import PageHeroBackground from './PageHeroBackground';
+
+function HeaderSlotFallback() {
+  // Preserve approximate header height so the hero title does not jump.
+  return <div className="h-[72px] xl:h-[128px]" aria-hidden="true" />;
+}
 
 interface PageHeroProps {
   title: string;
@@ -44,7 +49,9 @@ export default async function PageHero({
       </div>
 
       <div className="relative z-[160]">
-        <Header locale={locale} />
+        <Suspense fallback={<HeaderSlotFallback />}>
+          <Header locale={locale} />
+        </Suspense>
       </div>
 
       <div className="relative z-10 flex flex-1 items-center">

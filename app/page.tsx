@@ -1,121 +1,48 @@
 import { Suspense } from 'react';
 import {
-  getAllEvents,
-  getEventCategories,
-  getEventPage,
-  getAllNewsArticles,
-  getDepartmentHomepageCurrentProjects,
-  getEstateSubstations,
   getGlobalLayout,
   getHomePage,
-  getHomepageResearchNetworkLocations,
-  getLatestRubberAuctionPrices,
   getMenuBySlug,
   getResearchManagersPage,
-  getRubberPricePage,
 } from '@/app/lib/strapi';
 import { mapAboutSection } from '@/app/lib/home/aboutSection';
-import {
-  extractDepartmentSlugsFromMenuItems,
-  mapHomeResearchSection,
-} from '@/app/lib/home/currentResearchSection';
-import { mapHomeEventsProgramsSection } from '@/app/lib/home/eventsProgramsSection';
+import { extractDepartmentSlugsFromMenuItems } from '@/app/lib/home/currentResearchSection';
 import { resolveHeroSlides } from '@/app/lib/home/hero';
 import { mapIndustrySupportSection } from '@/app/lib/home/industrySupportSection';
 import { mapHomeQuickLinksSection } from '@/app/lib/home/quickLinksSection';
-import { mapHomeResearchNetworkSection } from '@/app/lib/home/researchNetworkSection';
-import { mapHomeRubberPricesWidget } from '@/app/lib/home/rubberPricesWidget';
 import { resolveHomePageStats } from '@/app/lib/home/stats';
-import { normalizeLocale } from '@/app/lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapResearchMegaMenuImages } from '@/app/lib/navigation/megaMenuImages';
 import { mapResearchManagersMenuCopy } from '@/app/lib/navigation/researchManagersMenuCopy';
-import { mapNewsArticle } from '@/app/lib/news/pageData';
-import { mapEventsPageData } from '@/app/lib/events/pageData';
 import HomeHeroWithHeader from './components/home/HomeHeroWithHeader';
-import NewsEventsSection from './components/home/NewsEventsSection';
+import HomeNewsEventsBlock from './components/home/HomeNewsEventsBlock';
+import HomeResearchBlock from './components/home/HomeResearchBlock';
+import HomeResearchNetworkBlock from './components/home/HomeResearchNetworkBlock';
+import HomeRubberPricesBlock from './components/home/HomeRubberPricesBlock';
 import IndustrySupportSection from './components/home/IndustrySupportSection';
-import ResearchSection from './components/home/ResearchSection';
-import ResearchNetworkSection from './components/home/ResearchNetworkSection';
 import HomeQuickLinksSection from './components/home/HomeQuickLinksSection';
 import RubberAnnouncement from './components/home/RubberAnnouncement';
-import RubberPricesWidget from './components/home/RubberPricesWidget';
-import type {
-  HeaderCtaItem,
-  HomeUpdateSliderItem,
-  NewsArticleEntity,
-} from '@/app/lib/types';
+import type { HeaderCtaItem } from '@/app/lib/types';
 
-const ANNOUNCEMENT_CATEGORY = 'annoucement';
+export const revalidate = 60;
 
-function normalizeCategoryName(value: string | null | undefined): string {
-  return (value || '')
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-');
-}
-
-function isAnnouncementArticle(article: NewsArticleEntity): boolean {
-  return (article.news_categories || []).some((category) => {
-    const slug = category.slug?.trim().toLowerCase();
-    return (
-      slug === ANNOUNCEMENT_CATEGORY ||
-      normalizeCategoryName(category.name) === ANNOUNCEMENT_CATEGORY
-    );
-  });
-}
-
-interface HomeProps {
-  searchParams: Promise<{ locale?: string }>;
-}
-
-export default async function Home({ searchParams }: HomeProps) {
-  // Await searchParams in Next.js 15+
-  const params = await searchParams;
-  // Get locale from URL search params, default to 'en'
-  const locale = normalizeLocale(params.locale);
+export default async function Home() {
+  const locale = await getRequestLocale();
 
   const [
     homePage,
     fallbackHomePage,
     globalLayout,
     fallbackGlobalLayout,
-    localizedNewsArticles,
-    fallbackNewsArticles,
-    researchNetworkLocations,
-    localizedEstateSubstations,
-    fallbackEstateSubstations,
-    localizedEvents,
-    fallbackEvents,
-    localizedEventCategories,
-    fallbackEventCategories,
-    localizedEventPage,
-    fallbackEventPage,
     researchManagersPage,
     fallbackResearchManagersPage,
-    rubberPricePage,
-    fallbackRubberPricePage,
-    latestRubberAuctionPrices,
   ] = await Promise.all([
     getHomePage(locale),
     locale !== 'en' ? getHomePage('en') : Promise.resolve(null),
     getGlobalLayout(locale),
     locale !== 'en' ? getGlobalLayout('en') : Promise.resolve(null),
-    getAllNewsArticles(locale),
-    locale !== 'en' ? getAllNewsArticles('en') : Promise.resolve([]),
-    getHomepageResearchNetworkLocations(locale),
-    getEstateSubstations(locale),
-    locale !== 'en' ? getEstateSubstations('en') : Promise.resolve([]),
-    getAllEvents(locale),
-    locale !== 'en' ? getAllEvents('en') : Promise.resolve([]),
-    getEventCategories(locale),
-    locale !== 'en' ? getEventCategories('en') : Promise.resolve([]),
-    getEventPage(locale),
-    locale !== 'en' ? getEventPage('en') : Promise.resolve(null),
     getResearchManagersPage(locale),
     locale !== 'en' ? getResearchManagersPage('en') : Promise.resolve(null),
-    getRubberPricePage(locale),
-    locale !== 'en' ? getRubberPricePage('en') : Promise.resolve(null),
-    getLatestRubberAuctionPrices(6),
   ]);
 
   const effectiveHomePage = homePage?.hero
@@ -141,7 +68,6 @@ export default async function Home({ searchParams }: HomeProps) {
 
   const effectiveGlobalLayout = globalLayout || fallbackGlobalLayout;
 
-  // Fetch menus in parallel using slugs from global layout
   const [leftMenu, fallbackLeftMenu, rightMenu, fallbackRightMenu] = await Promise.all([
     effectiveGlobalLayout?.headerLeftMenuSlug
       ? getMenuBySlug(effectiveGlobalLayout.headerLeftMenuSlug, locale)
@@ -157,7 +83,6 @@ export default async function Home({ searchParams }: HomeProps) {
       : Promise.resolve(null),
   ]);
 
-  // Extract menu items
   const leftMenuItems =
     leftMenu?.items && leftMenu.items.length > 0
       ? leftMenu.items
@@ -180,99 +105,17 @@ export default async function Home({ searchParams }: HomeProps) {
         }
       : null;
   const departmentSlugs = extractDepartmentSlugsFromMenuItems(leftMenuItems);
-  const [departmentCurrentProjectPages, fallbackDepartmentCurrentProjectPages] = await Promise.all([
-    Promise.all(
-      departmentSlugs.map((slug) => getDepartmentHomepageCurrentProjects(slug, locale))
-    ),
-    locale !== 'en'
-      ? Promise.all(
-          departmentSlugs.map((slug) => getDepartmentHomepageCurrentProjects(slug, 'en'))
-        )
-      : Promise.resolve(Array(departmentSlugs.length).fill(null)),
-  ]);
 
-  // Always fetch English version as fallback for non-English locales
   const aboutSection = mapAboutSection(
     homePage?.aboutSection || fallbackHomePage?.aboutSection
   );
   const industrySupportSection = mapIndustrySupportSection(
     homePage?.industrysupportsection || fallbackHomePage?.industrysupportsection
   );
-  const researchNetworkSection = mapHomeResearchNetworkSection(
-    homePage?.researchnetworksection || fallbackHomePage?.researchnetworksection,
-    researchNetworkLocations,
-    localizedEstateSubstations,
-    fallbackEstateSubstations
-  );
-  const researchSection = mapHomeResearchSection(
-    homePage?.currentresearchsection || fallbackHomePage?.currentresearchsection,
-    departmentSlugs.map((slug, index) => ({
-      slug,
-      page: departmentCurrentProjectPages[index],
-      fallbackPage: fallbackDepartmentCurrentProjectPages[index],
-    }))
-  );
-  const showAnnouncementCard = true;
-  const announcementLabel = aboutSection.announcementLabel;
-  const eventPageData = mapEventsPageData(
-    localizedEventPage,
-    fallbackEventPage,
-    [],
-    []
-  );
-  const homeEventsProgramsSection = mapHomeEventsProgramsSection(
-    homePage?.eventsandprogramssection || fallbackHomePage?.eventsandprogramssection,
-    {
-      upcoming: eventPageData.labels.upcoming,
-      past: eventPageData.labels.past,
-      previous: eventPageData.labels.previous,
-      next: eventPageData.labels.next,
-    },
-    localizedEvents,
-    fallbackEvents,
-    localizedEventCategories,
-    fallbackEventCategories
-  );
   const quickLinksSection = mapHomeQuickLinksSection(
     homePage?.quicklinkssection || fallbackHomePage?.quicklinkssection,
     locale
   );
-  const rubberPricesWidget = mapHomeRubberPricesWidget(
-    rubberPricePage,
-    fallbackRubberPricePage,
-    latestRubberAuctionPrices,
-    locale
-  );
-  const effectiveNewsArticles =
-    localizedNewsArticles.length > 0 ? localizedNewsArticles : fallbackNewsArticles;
-  const validSliderArticles = effectiveNewsArticles.filter(
-    (article) => Boolean(article.slug?.trim() && article.title?.trim())
-  );
-  const announcementArticles = validSliderArticles.filter(isAnnouncementArticle);
-  const regularArticles = validSliderArticles
-    .filter((article) => !isAnnouncementArticle(article))
-    .slice(0, 6);
-  const updateSliderItems: HomeUpdateSliderItem[] = [
-    ...announcementArticles,
-    ...regularArticles,
-  ].map((article) => {
-    const mapped = mapNewsArticle(article);
-
-    return {
-      id: `article-${article.documentId || article.id}`,
-      kind: isAnnouncementArticle(article) ? 'announcement' : 'article',
-      title: article.title!.trim(),
-      imageSrc: mapped?.featuredImage || '',
-      imageAlt: mapped?.featuredImageAlt || article.title!.trim(),
-      galleryImages: (mapped?.galleryImages || []).filter(
-        (image, index, all) =>
-          image.src !== mapped?.featuredImage &&
-          all.findIndex((other) => other.src === image.src) === index
-      ),
-      publishedAt: article.publishedAt,
-      slug: article.slug!.trim(),
-    };
-  });
 
   return (
     <div className="min-h-screen">
@@ -298,17 +141,12 @@ export default async function Home({ searchParams }: HomeProps) {
 
       {/* News & Events: events calendar + latest news slider */}
       <Suspense fallback={null}>
-        <NewsEventsSection
-          items={showAnnouncementCard ? updateSliderItems : []}
-          label={announcementLabel}
-          eventsCalendar={{
-            events: homeEventsProgramsSection.events,
-            upcomingLabel: homeEventsProgramsSection.upcomingLabel,
-            pastLabel: homeEventsProgramsSection.pastLabel,
-            title:
-              `${homeEventsProgramsSection.titlePart1}${homeEventsProgramsSection.titlePart2}`.trim(),
-            emptyMessage: homeEventsProgramsSection.upcomingEmptyTitle,
-          }}
+        <HomeNewsEventsBlock
+          locale={locale}
+          announcementLabel={aboutSection.announcementLabel}
+          eventsSection={
+            homePage?.eventsandprogramssection || fallbackHomePage?.eventsandprogramssection
+          }
         />
       </Suspense>
 
@@ -327,11 +165,26 @@ export default async function Home({ searchParams }: HomeProps) {
       <IndustrySupportSection section={industrySupportSection} />
 
       {/* Research Section */}
-      {researchSection ? <ResearchSection section={researchSection} /> : null}
+      <Suspense fallback={null}>
+        <HomeResearchBlock
+          locale={locale}
+          departmentSlugs={departmentSlugs}
+          currentResearchSection={
+            homePage?.currentresearchsection || fallbackHomePage?.currentresearchsection
+          }
+        />
+      </Suspense>
 
       {/* Research Network Section */}
       <div className="mt-8 md:mt-16 lg:mt-[150px]">
-        <ResearchNetworkSection section={researchNetworkSection} />
+        <Suspense fallback={null}>
+          <HomeResearchNetworkBlock
+            locale={locale}
+            researchNetworkSection={
+              homePage?.researchnetworksection || fallbackHomePage?.researchnetworksection
+            }
+          />
+        </Suspense>
       </div>
 
       {/* Home Quick Links Section */}
@@ -340,7 +193,9 @@ export default async function Home({ searchParams }: HomeProps) {
       </div>
 
       {/* Floating Rubber Auction Prices Widget (fixed bottom-right) */}
-      <RubberPricesWidget widget={rubberPricesWidget} />
+      <Suspense fallback={null}>
+        <HomeRubberPricesBlock locale={locale} />
+      </Suspense>
 
     </div>
   );

@@ -2,22 +2,17 @@ import PageHero from '../../components/shared/PageHero';
 import AdvisoryServicesOverviewSection from '../../components/services/AdvisoryServicesOverviewSection';
 import AdvisoryServicesProgramsSliderSection from '../../components/services/AdvisoryServicesProgramsSliderSection';
 import { mapAdvisoryServicesPageData } from '../../lib/advisory-services/pageData';
-import { normalizeLocale } from '../../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import {
   fetchAdvisoryServicePageByLocale,
   fetchTrainingProgramCategoriesByLocale,
   fetchTrainingProgramsByLocale,
 } from '../../lib/strapi';
 
-interface AdvisoryServicesPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function AdvisoryServicesPage({
-  searchParams,
-}: AdvisoryServicesPageProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function AdvisoryServicesPage() {
+  const locale = await getRequestLocale();
   const fallbackLocale = 'en';
   const shouldFetchFallback = locale !== fallbackLocale;
 

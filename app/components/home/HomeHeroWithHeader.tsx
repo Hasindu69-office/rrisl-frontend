@@ -13,7 +13,7 @@ import type {
   ResearchManagersMenuCopy,
   StrapiImage,
 } from '@/app/lib/types';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
 import {
   extractTextFromBlocks,
@@ -49,7 +49,7 @@ export default function HomeHeroWithHeader({
   statistics,
 }: HomeHeroWithHeaderProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
   const [desktopSlideReady, setDesktopSlideReady] = useState<Record<number, boolean>>({});

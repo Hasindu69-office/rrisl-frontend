@@ -1,5 +1,26 @@
-const STRAPI_API_URL = process.env.NEXT_PUBLIC_STRAPI_API_URL || 'http://localhost:1337';
 const DEFAULT_LOCALE = 'en';
+
+/** Server-side Strapi origin (Docker internal URL, etc.). Falls back to public URL. */
+const STRAPI_API_URL =
+  process.env.STRAPI_API_URL ||
+  process.env.NEXT_PUBLIC_STRAPI_API_URL ||
+  'http://localhost:1337';
+
+/**
+ * Browser-facing Strapi origin for media absolute URLs.
+ * Prefer NEXT_PUBLIC so client bundles get a reachable host.
+ */
+const STRAPI_PUBLIC_URL =
+  process.env.NEXT_PUBLIC_STRAPI_API_URL ||
+  process.env.STRAPI_API_URL ||
+  'http://localhost:1337';
+
+type NextFetchOptions = RequestInit & {
+  next?: {
+    revalidate?: number | false;
+    tags?: string[];
+  };
+};
 
 export function getStrapiUrl(path: string): string {
   const baseUrl = STRAPI_API_URL.replace(/\/$/, '');
@@ -7,20 +28,33 @@ export function getStrapiUrl(path: string): string {
   return `${baseUrl}${apiPath}`;
 }
 
-export async function fetchStrapi<T>(path: string, options: RequestInit = {}): Promise<T | null> {
+export function getStrapiPublicUrl(path: string = ''): string {
+  const baseUrl = STRAPI_PUBLIC_URL.replace(/\/$/, '');
+  if (!path) {
+    return baseUrl;
+  }
+  const apiPath = path.startsWith('/') ? path : `/${path}`;
+  return `${baseUrl}${apiPath}`;
+}
+
+export async function fetchStrapi<T>(path: string, options: NextFetchOptions = {}): Promise<T | null> {
   const url = getStrapiUrl(path);
+  const { next: nextOptions, headers: optionHeaders, ...restOptions } = options;
 
   if (process.env.NODE_ENV === 'development') {
     console.log(`[Strapi API] Fetching: ${url}`);
   }
 
   const response = await fetch(url, {
-    ...options,
+    ...restOptions,
     headers: {
       'Content-Type': 'application/json',
-      ...options.headers,
+      ...optionHeaders,
     },
-    next: { revalidate: 60 },
+    next: {
+      revalidate: 60,
+      ...nextOptions,
+    },
   });
 
   if (response.status === 404) {
@@ -92,6 +126,34 @@ export function unwrapCollection<T>(response: any): T[] {
   return [];
 }
 
+export interface StrapiListPagination {
+  page: number;
+  pageSize: number;
+  pageCount: number;
+  total: number;
+}
+
+export interface StrapiListResult<T> {
+  items: T[];
+  pagination: StrapiListPagination;
+}
+
+export function parseStrapiListPagination(
+  response: unknown,
+  fallback: { page: number; pageSize: number; itemCount: number }
+): StrapiListPagination {
+  const pagination = (response as { meta?: { pagination?: Partial<StrapiListPagination> } } | null | undefined)
+    ?.meta?.pagination;
+  const page = pagination?.page || fallback.page;
+  const pageSize = pagination?.pageSize || fallback.pageSize;
+  const total = pagination?.total ?? fallback.itemCount;
+  const pageCount =
+    pagination?.pageCount ??
+    Math.max(1, Math.ceil(fallback.itemCount / Math.max(pageSize, 1)));
+
+  return { page, pageSize, pageCount, total };
+}
+
 type LocaleFallbackOptions<T> = {
   locale?: string;
   label: string;
@@ -150,4 +212,4 @@ export async function withLocaleFallback<T>({
   }
 }
 
-export { DEFAULT_LOCALE, STRAPI_API_URL };
+export { DEFAULT_LOCALE, STRAPI_API_URL, STRAPI_PUBLIC_URL };

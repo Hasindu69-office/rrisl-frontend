@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect, startTransition } from 'react';
 import { useSearchParams, usePathname, useRouter } from 'next/navigation';
-import { normalizeLocale } from '@/app/lib/locale';
+import { getClientLocale, normalizeLocale, setLocaleCookie } from '@/app/lib/locale';
 
 interface Language {
   code: string;
@@ -20,14 +20,6 @@ const defaultLanguages: Language[] = [
   { code: 'ta', name: 'தமிழ்', locale: 'ta' },
 ];
 
-function localeToCode(locale: string | null): string {
-  return normalizeLocale(locale);
-}
-
-function getCurrentLocale(searchParams: URLSearchParams): string {
-  return normalizeLocale(searchParams.get('locale'));
-}
-
 export default function LanguageSwitcher({
   languages = defaultLanguages,
 }: LanguageSwitcherProps) {
@@ -37,10 +29,9 @@ export default function LanguageSwitcher({
   const pathname = usePathname();
   const router = useRouter();
 
-  const currentLocale = getCurrentLocale(searchParams);
-  const currentLanguageCode = localeToCode(currentLocale);
+  const currentLocale = getClientLocale(searchParams);
   const currentLang =
-    languages.find((lang) => lang.code === currentLanguageCode) || languages[0];
+    languages.find((lang) => lang.code === currentLocale) || languages[0];
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -59,6 +50,8 @@ export default function LanguageSwitcher({
     const params = new URLSearchParams(searchParams.toString());
     const locale = normalizeLocale(language.locale);
 
+    setLocaleCookie(locale);
+
     if (locale === 'en') {
       params.delete('locale');
     } else {
@@ -68,9 +61,9 @@ export default function LanguageSwitcher({
     startTransition(() => {
       const queryString = params.toString();
       router.replace(queryString ? `${pathname}?${queryString}` : pathname);
+      router.refresh();
     });
 
-    router.refresh();
     setIsOpen(false);
   };
 
@@ -119,7 +112,7 @@ export default function LanguageSwitcher({
                 <button
                   onClick={() => handleLanguageChange(language)}
                   className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors ${
-                    currentLanguageCode === language.code
+                    currentLocale === language.code
                       ? 'bg-green-50 dark:bg-green-900/20 text-green-600 dark:text-green-400'
                       : 'text-gray-700 dark:text-gray-300'
                   }`}

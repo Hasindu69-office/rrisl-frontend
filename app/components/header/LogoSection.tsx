@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { GlobalLayout } from '@/app/lib/types';
-import { addLocaleToUrl } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import { getStrapiImageUrl, getOptimizedImageUrl } from '@/app/lib/strapi';
 
 interface LogoSectionProps {
@@ -14,7 +14,7 @@ interface LogoSectionProps {
 
 export default function LogoSection({ globalLayout }: LogoSectionProps) {
   const searchParams = useSearchParams();
-  const currentLocale = searchParams.get('locale') || 'en';
+  const currentLocale = getClientLocale(searchParams);
   const homeHref = addLocaleToUrl('/', currentLocale);
   const logoAlt = globalLayout?.logoAlt || 'RRISL Logo';
   

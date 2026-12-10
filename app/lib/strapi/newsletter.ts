@@ -1,5 +1,9 @@
+import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import type { NewsletterSection } from '../types';
 import { fetchStrapi, getStrapiUrl, unwrapSingleEntity, withLocaleFallback } from './client';
+
+const NEWSLETTER_REVALIDATE_SECONDS = 300;
 
 export type CreateNewsletterSubscriberInput = {
   Email: string;
@@ -33,13 +37,16 @@ async function fetchNewsletterSection(locale: string): Promise<NewsletterSection
   const url = queryString
     ? `/api/newsletter-section?${queryString}`
     : '/api/newsletter-section';
-  const response = await fetchStrapi<unknown>(url);
+  const response = await fetchStrapi<unknown>(url, {
+    next: {
+      revalidate: NEWSLETTER_REVALIDATE_SECONDS,
+      tags: ['newsletter-section', `newsletter-section:${locale}`],
+    },
+  });
   return unwrapSingleEntity<NewsletterSection>(response);
 }
 
-export async function getNewsletterSection(
-  locale: string = 'en'
-): Promise<NewsletterSection | null> {
+async function loadNewsletterSection(locale: string): Promise<NewsletterSection | null> {
   return withLocaleFallback({
     locale,
     label: 'newsletter section',
@@ -48,6 +55,19 @@ export async function getNewsletterSection(
     emptyValue: null,
   });
 }
+
+export const getNewsletterSection = cache(
+  async (locale: string = 'en'): Promise<NewsletterSection | null> => {
+    return unstable_cache(
+      () => loadNewsletterSection(locale),
+      ['newsletter-section', locale],
+      {
+        revalidate: NEWSLETTER_REVALIDATE_SECONDS,
+        tags: ['newsletter-section', `newsletter-section:${locale}`],
+      }
+    )();
+  }
+);
 
 export async function createNewsletterSubscriber(
   payload: CreateNewsletterSubscriberInput

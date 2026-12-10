@@ -7,7 +7,8 @@ import {
   E_LIBRARY_PUBLICATIONS_ROUTE,
   mapEPublicationsPageData,
 } from '@/app/lib/e-publications/pageData';
-import { addLocaleToUrl, normalizeLocale } from '@/app/lib/locale';
+import { addLocaleToUrl } from '@/app/lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import {
   getEPublicationsPage,
   getPublicationBySlug,
@@ -17,8 +18,9 @@ import {
 
 interface PublicationReaderPageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ locale?: string }>;
 }
+
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const publications = await getPublications('en');
@@ -30,10 +32,8 @@ export async function generateStaticParams() {
 
 export default async function PublicationReaderPage({
   params,
-  searchParams,
 }: PublicationReaderPageProps) {
-  const [{ slug }, query] = await Promise.all([params, searchParams]);
-  const locale = normalizeLocale(query.locale);
+  const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
 
   const [page, fallbackPage, publication, fallbackPublication] = await Promise.all([
     getEPublicationsPage(locale),

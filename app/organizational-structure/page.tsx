@@ -1,18 +1,13 @@
 import PageHero from '../components/shared/PageHero';
-import { normalizeLocale } from '../lib/locale';
+import { getRequestLocale } from '@/app/lib/locale.server';
 import { mapOrganizationalStructurePageData } from '../lib/organizational-structure/pageData';
 import { getOrganizationStructurePage } from '../lib/strapi';
 import InteractiveOrgChart from './InteractiveOrgChart';
 
-interface OrganizationalStructureProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function OrganizationalStructure({
-  searchParams,
-}: OrganizationalStructureProps) {
-  const params = await searchParams;
-  const locale = normalizeLocale(params.locale);
+export default async function OrganizationalStructure() {
+  const locale = await getRequestLocale();
   const [organizationStructurePage, fallbackOrganizationStructurePage] = await Promise.all([
     getOrganizationStructurePage(locale),
     locale === 'en' ? Promise.resolve(null) : getOrganizationStructurePage('en'),

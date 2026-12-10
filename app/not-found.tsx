@@ -1,7 +1,6 @@
-import { cookies, headers } from 'next/headers';
 import Header from './components/header/Header';
 import NotFoundActions from './components/not-found/NotFoundActions';
-import { normalizeLocale } from './lib/locale';
+import { getRequestLocale } from './lib/locale.server';
 
 const contentByLocale = {
   en: {
@@ -28,11 +27,7 @@ const contentByLocale = {
 } as const;
 
 export default async function NotFound() {
-  const requestHeaders = await headers();
-  const cookieStore = await cookies();
-  const locale = normalizeLocale(
-    requestHeaders.get('x-rrisl-locale') ?? cookieStore.get('rrisl-locale')?.value
-  );
+  const locale = await getRequestLocale();
   const content = contentByLocale[locale as keyof typeof contentByLocale] ?? contentByLocale.en;
 
   return (

@@ -1,12 +1,9 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React from 'react';
 
 import { useNewsletterForm } from '@/app/hooks/useNewsletterForm';
 import Button from '@/app/components/ui/Button';
-import { normalizeLocale } from '@/app/lib/locale';
-import { getNewsletterSection } from '@/app/lib/strapi';
 import type { NewsletterSection } from '@/app/lib/types';
 
 const fallbackContent: NewsletterSection = {
@@ -19,10 +16,18 @@ const fallbackContent: NewsletterSection = {
   Alreadysubscribedmessage: 'This email is already subscribed.',
 };
 
-export default function FooterNewsletter() {
-  const searchParams = useSearchParams();
-  const locale = normalizeLocale(searchParams.get('locale'));
-  const [content, setContent] = useState<NewsletterSection>(fallbackContent);
+interface FooterNewsletterProps {
+  content: NewsletterSection;
+  locale?: string;
+}
+
+export default function FooterNewsletter({
+  content: contentProp,
+}: FooterNewsletterProps) {
+  const content = {
+    ...fallbackContent,
+    ...contentProp,
+  };
   const { email, status, errorMessage, setEmail, handleSubmit, resetSubmissionState } =
     useNewsletterForm({
       alreadySubscribedMessage:
@@ -33,37 +38,6 @@ export default function FooterNewsletter() {
   const isSubmitting = status === 'submitting';
   const isSuccess = status === 'success';
   const submitLabel = isSubmitting ? 'Submitting...' : isSuccess ? 'Subscribed' : content.ButtonText;
-
-  useEffect(() => {
-    let isActive = true;
-
-    async function loadNewsletterSection() {
-      try {
-        const nextContent = await getNewsletterSection(locale);
-
-        if (!isActive || !nextContent) {
-          return;
-        }
-
-        setContent({
-          ...fallbackContent,
-          ...nextContent,
-        });
-      } catch (error) {
-        console.error('Failed to load newsletter section content:', error);
-
-        if (isActive) {
-          setContent(fallbackContent);
-        }
-      }
-    }
-
-    void loadNewsletterSection();
-
-    return () => {
-      isActive = false;
-    };
-  }, [locale]);
 
   return (
     <section

@@ -13,19 +13,21 @@ interface HeaderProps {
 }
 
 export default async function Header({ locale = 'en', compactOnMobile = false }: HeaderProps) {
-  // Fetch global layout first
-  const globalLayout = await getGlobalLayout(locale);
+  // Layout + research-managers copy do not depend on each other — fetch together.
+  const [globalLayout, researchManagersPage, fallbackResearchManagersPage] = await Promise.all([
+    getGlobalLayout(locale),
+    getResearchManagersPage(locale),
+    locale !== 'en' ? getResearchManagersPage('en') : Promise.resolve(null),
+  ]);
 
-  // Fetch menus in parallel using slugs from global layout
-  const [leftMenu, rightMenu, researchManagersPage, fallbackResearchManagersPage] = await Promise.all([
+  // Menus need slugs from global layout
+  const [leftMenu, rightMenu] = await Promise.all([
     globalLayout?.headerLeftMenuSlug
       ? getMenuBySlug(globalLayout.headerLeftMenuSlug, locale)
       : Promise.resolve(null),
     globalLayout?.headerRightMenuSlug
       ? getMenuBySlug(globalLayout.headerRightMenuSlug, locale)
       : Promise.resolve(null),
-    getResearchManagersPage(locale),
-    locale !== 'en' ? getResearchManagersPage('en') : Promise.resolve(null),
   ]);
 
   // Extract menu items

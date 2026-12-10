@@ -2,16 +2,12 @@ import PageHero from '../components/shared/PageHero';
 import RubberPricesSection from '../components/rubber-prices/RubberPricesSection';
 import { mapRubberPricePageData } from '../lib/rubber-prices/pageData';
 import { getRubberAuctionPrices, getRubberPricePage } from '../lib/strapi';
+import { getRequestLocale } from '@/app/lib/locale.server';
 
-interface RubberPricesPageProps {
-  searchParams: Promise<{ locale?: string }>;
-}
+export const revalidate = 60;
 
-export default async function RubberPricesPage({
-  searchParams,
-}: RubberPricesPageProps) {
-  const params = await searchParams;
-  const locale = params.locale || 'en';
+export default async function RubberPricesPage() {
+  const locale = await getRequestLocale();
   const [localizedPage, fallbackPage, auctionPrices] = await Promise.all([
     getRubberPricePage(locale),
     locale !== 'en' ? getRubberPricePage('en') : Promise.resolve(null),

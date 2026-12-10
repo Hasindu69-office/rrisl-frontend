@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from 'lucide-react';
 import GradientTag from '@/app/components/ui/GradientTag';
 import GradientTitle from '@/app/components/ui/GradientTitle';
-import { addLocaleToUrl, normalizeLocale } from '@/app/lib/locale';
+import { addLocaleToUrl, getClientLocale } from '@/app/lib/locale';
 import {
   EVENTS_ROUTE,
   getEventDateParts,
@@ -48,7 +48,7 @@ export default function EventsProgramsSection({
   const [isPaused, setIsPaused] = useState(false);
   const [selectedEventDate, setSelectedEventDate] = useState<string | null>(null);
   const [isDesktopCalendar, setIsDesktopCalendar] = useState(false);
-  const locale = normalizeLocale(searchParams.get('locale'));
+  const locale = getClientLocale(searchParams);
   const calendarEvents = section.events;
 
   useEffect(() => {
