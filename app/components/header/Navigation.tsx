@@ -188,6 +188,36 @@ function matchesMenuUrl(
   return true;
 }
 
+function hasMoreSpecificMenuMatch(
+  items: MenuItem[],
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+  currentUrl: string,
+): boolean {
+  for (const item of items) {
+    const itemUrl = normalizeNavigableUrl(item.url);
+
+    if (
+      itemUrl &&
+      itemUrl !== currentUrl &&
+      itemUrl.length > currentUrl.length &&
+      itemUrl.startsWith(`${currentUrl}/`) &&
+      matchesMenuUrl(item.url, pathname, currentSearchParams)
+    ) {
+      return true;
+    }
+
+    if (
+      item.children?.length &&
+      hasMoreSpecificMenuMatch(item.children, pathname, currentSearchParams, currentUrl)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function isExternalUrl(url: string) {
   return url.startsWith('http') || url.startsWith('//');
 }
@@ -745,7 +775,14 @@ export default function Navigation({
       return false;
     }
 
-    const selfActive = matchesMenuUrl(item.url, pathname, searchParams);
+    const itemUrl = normalizeNavigableUrl(item.url);
+    const selfActive =
+      matchesMenuUrl(item.url, pathname, searchParams) &&
+      !(
+        itemUrl &&
+        pathname !== itemUrl &&
+        hasMoreSpecificMenuMatch(menuItems, pathname, searchParams, itemUrl)
+      );
 
     if (selfActive) {
       return true;

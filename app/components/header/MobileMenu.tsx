@@ -111,18 +111,43 @@ function matchesMenuUrl(
   return true;
 }
 
+function hasMoreSpecificMenuMatch(
+  items: MenuItemType[],
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+  currentUrl: string,
+): boolean {
+  for (const item of items) {
+    const itemUrl = normalizeNavigableUrl(item.url);
+
+    if (
+      itemUrl &&
+      itemUrl !== currentUrl &&
+      itemUrl.length > currentUrl.length &&
+      itemUrl.startsWith(`${currentUrl}/`) &&
+      matchesMenuUrl(item.url, pathname, currentSearchParams)
+    ) {
+      return true;
+    }
+
+    if (
+      item.children?.length &&
+      hasMoreSpecificMenuMatch(item.children, pathname, currentSearchParams, currentUrl)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
 function findActivePath(
   items: MenuItemType[],
   pathname: string,
   currentSearchParams: URLSearchParams,
 ): string[] {
+  // Prefer nested matches first so prefix parents (e.g. /services) lose to deeper routes.
   for (const item of items) {
-    const isDirectMatch = matchesMenuUrl(item.url, pathname, currentSearchParams);
-
-    if (isDirectMatch) {
-      return [item.id];
-    }
-
     if (item.children?.length) {
       const childPath = findActivePath(item.children, pathname, currentSearchParams);
       if (childPath.length > 0) {
@@ -131,7 +156,20 @@ function findActivePath(
     }
   }
 
-  return [];
+  let bestMatch: { id: string; url: string } | null = null;
+
+  for (const item of items) {
+    if (!matchesMenuUrl(item.url, pathname, currentSearchParams)) {
+      continue;
+    }
+
+    const itemUrl = normalizeNavigableUrl(item.url) || '';
+    if (!bestMatch || itemUrl.length > bestMatch.url.length) {
+      bestMatch = { id: item.id, url: itemUrl };
+    }
+  }
+
+  return bestMatch ? [bestMatch.id] : [];
 }
 
 function isExternalUrl(url: string) {
@@ -298,7 +336,14 @@ export default function MobileMenu({ menuItems, headerCta = null }: MobileMenuPr
       return false;
     }
 
-    const selfActive = matchesMenuUrl(item.url, pathname, searchParams);
+    const itemUrl = normalizeNavigableUrl(item.url);
+    const selfActive =
+      matchesMenuUrl(item.url, pathname, searchParams) &&
+      !(
+        itemUrl &&
+        pathname !== itemUrl &&
+        hasMoreSpecificMenuMatch(menuItems, pathname, searchParams, itemUrl)
+      );
 
     if (selfActive) {
       return true;
