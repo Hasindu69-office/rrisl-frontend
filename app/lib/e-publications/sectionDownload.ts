@@ -141,15 +141,43 @@ export function resolveActiveFlipbookSectionFromPages(
   return null;
 }
 
-export function slugifySectionFilename(title: string): string {
-  const slug = title
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 80);
+function truncateFilenameSlug(value: string, maxLength: number): string {
+  // Prefer grapheme-safe truncation so Sinhala clusters are not split mid-character.
+  const Segmenter = (Intl as typeof Intl & {
+    Segmenter?: new (
+      locales?: string | string[],
+      options?: { granularity?: 'grapheme' | 'word' | 'sentence' }
+    ) => { segment: (input: string) => Iterable<{ segment: string }> };
+  }).Segmenter;
 
-  return slug || 'section';
+  if (typeof Segmenter === 'function') {
+    let result = '';
+    for (const { segment } of new Segmenter(undefined, { granularity: 'grapheme' }).segment(
+      value
+    )) {
+      if (result.length + segment.length > maxLength) {
+        break;
+      }
+      result += segment;
+    }
+    return result;
+  }
+
+  return value.slice(0, maxLength);
+}
+
+export function slugifySectionFilename(title: string): string {
+  // Keep Unicode letters, numbers, and marks (Sinhala/Tamil vowel signs, etc.).
+  const slug = title
+    .normalize('NFC')
+    .trim()
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/[^\p{L}\p{N}\p{M}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+
+  const truncated = truncateFilenameSlug(slug, 80).replace(/-+$/g, '');
+
+  return truncated || 'section';
 }
 
 export async function extractPdfPageRange(
