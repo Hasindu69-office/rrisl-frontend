@@ -15,25 +15,13 @@ import type {
   StatisticsSidePanelData,
   StatisticsSummaryData,
 } from './productionStatisticsData';
-import { formatDisplayValue } from './productionStatisticsData';
+import { formatCompactValue, formatDisplayValue } from './productionStatisticsData';
 
 interface StatisticsChartCardProps {
   card: StatisticsChartCardData;
 }
 
 const allPeriodsId = 'all-years';
-
-function formatCompactValue(value: number) {
-  if (value >= 1000000) {
-    return `${(value / 1000000).toFixed(1)}M`;
-  }
-
-  if (value >= 1000) {
-    return `${(value / 1000).toFixed(1)}K`;
-  }
-
-  return `${value}`;
-}
 
 function createDynamicTrendKpis(
   points: StatisticsPoint[],
