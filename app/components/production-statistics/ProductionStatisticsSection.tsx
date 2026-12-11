@@ -24,6 +24,7 @@ interface ProductionStatisticsSectionProps {
   exportCard?: StatisticsChartCardData | null;
   priceCard?: StatisticsChartCardData | null;
   consumptionCard?: StatisticsChartCardData | null;
+  plantationCard?: StatisticsChartCardData | null;
 }
 
 export default function ProductionStatisticsSection({
@@ -33,6 +34,7 @@ export default function ProductionStatisticsSection({
   exportCard,
   priceCard,
   consumptionCard,
+  plantationCard,
 }: ProductionStatisticsSectionProps) {
   const [activeTab, setActiveTab] = useState<StatisticsTabId>('production');
   const sectionRef = useRef<HTMLElement | null>(null);
@@ -67,7 +69,10 @@ export default function ProductionStatisticsSection({
     plantation: {
       ...statisticsTabContent.plantation,
       ...tabs?.plantation,
-      primaryCard: tabs?.plantation?.primaryCard ?? statisticsTabContent.plantation.primaryCard,
+      primaryCard:
+        plantationCard ??
+        tabs?.plantation?.primaryCard ??
+        statisticsTabContent.plantation.primaryCard,
     },
   };
 

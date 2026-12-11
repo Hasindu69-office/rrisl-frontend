@@ -14,6 +14,7 @@ import type {
   StatisticsBarSeries,
   StatisticsChartCardData,
   StatisticsCardUiLabels,
+  StatisticsLine,
   StatisticsPoint,
 } from '@/app/components/production-statistics/productionStatisticsData';
 import {
@@ -56,11 +57,20 @@ type ParsedPriceRow = {
   colomboRss: number;
 };
 
+type ParsedPlantationRow = {
+  year: number;
+  immature: number | null;
+  mature: number | null;
+  replanting: number | null;
+  newPlanting: number | null;
+};
+
 export interface StatisticsPageCards {
   productionCard: StatisticsChartCardData | null;
   exportCard: StatisticsChartCardData | null;
   priceCard: StatisticsChartCardData | null;
   consumptionCard: StatisticsChartCardData | null;
+  plantationCard: StatisticsChartCardData | null;
 }
 
 function buildStatisticsDatasetQuery(): string {
@@ -448,8 +458,15 @@ function parsePriceRows(csvContent: string): ParsedPriceRow[] {
     throw new Error('Price CSV does not contain year columns');
   }
 
-  const exportRow = rows.find((row) => normalizeHeaderCell(row[0] ?? '') === '7.1 exports f.o.b');
-  const rssRow = rows.find((row) => normalizeHeaderCell(row[0] ?? '') === '7.2 colombo rss');
+  const exportRow = rows.find((row) => {
+    const label = normalizeHeaderCell(row[0] ?? '');
+    return label === '7.1 exports f.o.b' || label.startsWith('7.1 exports f.o.b');
+  });
+  // New CSVs may label this row "7.2 Colombo RSS1" while older files use "7.2 Colombo RSS".
+  const rssRow = rows.find((row) => {
+    const label = normalizeHeaderCell(row[0] ?? '');
+    return label === '7.2 colombo rss' || label.startsWith('7.2 colombo rss');
+  });
 
   if (!exportRow || !rssRow) {
     throw new Error('Price CSV is missing required price rows');
@@ -477,6 +494,106 @@ function parsePriceRows(csvContent: string): ParsedPriceRow[] {
   }
 
   return parsedRows.sort((first, second) => first.year - second.year);
+}
+
+function findCsvRowByLabelPrefix(rows: string[][], prefix: string): string[] | undefined {
+  const normalizedPrefix = prefix.trim().toLowerCase();
+
+  return rows.find((row) => {
+    const label = normalizeHeaderCell(row[0] ?? '');
+    return label === normalizedPrefix || label.startsWith(normalizedPrefix);
+  });
+}
+
+function parsePlantationRows(csvContent: string): ParsedPlantationRow[] {
+  const rows = parseCsvRows(csvContent);
+
+  if (rows.length < 2) {
+    throw new Error('Plantation statistics CSV does not contain enough rows');
+  }
+
+  const header = rows[0];
+  const yearColumns = header
+    .map((cell, index) => ({
+      index,
+      year: parseNumericValue(cell),
+    }))
+    .filter((entry) => entry.year !== null) as Array<{ index: number; year: number }>;
+
+  if (yearColumns.length === 0) {
+    throw new Error('Plantation statistics CSV does not contain year columns');
+  }
+
+  const immatureRow = findCsvRowByLabelPrefix(rows, '2.1 immature');
+  const matureRow = findCsvRowByLabelPrefix(rows, '2.2 mature');
+  const replantingRow = findCsvRowByLabelPrefix(rows, '5. replanting');
+  const newPlantingRow = findCsvRowByLabelPrefix(rows, '6. new planting');
+
+  if (!immatureRow && !matureRow && !replantingRow && !newPlantingRow) {
+    throw new Error('Plantation statistics CSV is missing required area and planting rows');
+  }
+
+  const parsedRows = yearColumns.reduce<ParsedPlantationRow[]>((accumulator, column) => {
+    const immature = parseNumericValue(immatureRow?.[column.index] ?? '');
+    const mature = parseNumericValue(matureRow?.[column.index] ?? '');
+    const replanting = parseNumericValue(replantingRow?.[column.index] ?? '');
+    const newPlanting = parseNumericValue(newPlantingRow?.[column.index] ?? '');
+
+    if (
+      immature === null &&
+      mature === null &&
+      replanting === null &&
+      newPlanting === null
+    ) {
+      return accumulator;
+    }
+
+    accumulator.push({
+      year: column.year,
+      immature,
+      mature,
+      replanting,
+      newPlanting,
+    });
+
+    return accumulator;
+  }, []);
+
+  if (parsedRows.length === 0) {
+    throw new Error('Plantation statistics CSV did not produce any complete rows');
+  }
+
+  return parsedRows.sort((first, second) => first.year - second.year);
+}
+
+function buildSeriesPointsFromPlantationRows(
+  rows: ParsedPlantationRow[],
+  key: keyof Omit<ParsedPlantationRow, 'year'>,
+): StatisticsPoint[] {
+  return rows
+    .filter((row) => row[key] !== null)
+    .map((row) => ({
+      year: row.year,
+      value: row[key] as number,
+    }));
+}
+
+function getLatestPlantationMetric(
+  rows: ParsedPlantationRow[],
+  key: keyof Omit<ParsedPlantationRow, 'year'>,
+): { year: number; value: number } | null {
+  for (let index = rows.length - 1; index >= 0; index -= 1) {
+    const value = rows[index][key];
+
+    if (value !== null) {
+      return {
+        year: rows[index].year,
+        value,
+      };
+    }
+  }
+
+  return null;
 }
 
 function buildProductionSeries(
@@ -650,6 +767,107 @@ function buildPriceCard(
   );
 }
 
+function buildPlantationCard(
+  rows: ParsedPlantationRow[],
+  statisticsPage?: StatisticsPage | null,
+): StatisticsChartCardData {
+  const immaturePoints = buildSeriesPointsFromPlantationRows(rows, 'immature');
+  const maturePoints = buildSeriesPointsFromPlantationRows(rows, 'mature');
+  const latestImmature = getLatestPlantationMetric(rows, 'immature');
+  const latestMature = getLatestPlantationMetric(rows, 'mature');
+  const latestReplanting = getLatestPlantationMetric(rows, 'replanting');
+  const latestNewPlanting = getLatestPlantationMetric(rows, 'newPlanting');
+
+  const lines: StatisticsLine[] = [];
+
+  if (immaturePoints.length > 0) {
+    lines.push({
+      label: 'Immature area',
+      color: '#2AC669',
+      points: immaturePoints,
+    });
+  }
+
+  if (maturePoints.length > 0) {
+    lines.push({
+      label: 'Mature area',
+      color: '#0F9D58',
+      points: maturePoints,
+    });
+  }
+
+  if (lines.length === 0) {
+    throw new Error('Plantation statistics CSV did not include area series data');
+  }
+
+  const sidePanelItems: Array<{ label: string; value: string; detail?: string }> = [];
+
+  if (latestImmature) {
+    sidePanelItems.push({
+      label: 'Latest immature area',
+      value: `${latestImmature.value.toLocaleString()} '000 ha`,
+      detail: `${latestImmature.year}`,
+    });
+  }
+
+  if (latestMature) {
+    sidePanelItems.push({
+      label: 'Latest mature area',
+      value: `${latestMature.value.toLocaleString()} '000 ha`,
+      detail: `${latestMature.year}`,
+    });
+  }
+
+  if (
+    latestImmature &&
+    latestMature &&
+    latestImmature.year === latestMature.year
+  ) {
+    sidePanelItems.push({
+      label: 'Latest total area',
+      value: `${(latestImmature.value + latestMature.value).toLocaleString()} '000 ha`,
+      detail: `${latestImmature.year}`,
+    });
+  }
+
+  if (latestReplanting) {
+    sidePanelItems.push({
+      label: 'Latest replanting',
+      value: `${latestReplanting.value.toLocaleString()} ha`,
+      detail: `${latestReplanting.year}`,
+    });
+  }
+
+  if (latestNewPlanting) {
+    sidePanelItems.push({
+      label: 'Latest new planting',
+      value: `${latestNewPlanting.value.toLocaleString()} ha`,
+      detail: `${latestNewPlanting.year}`,
+    });
+  }
+
+  return createMultiLineTrendStatisticsCard(
+    'Plantation trend',
+    undefined,
+    "Area ('000 ha)",
+    lines,
+    {
+      valueDecimals: 0,
+      sidePanel: {
+        title: 'Plantation summary',
+        description: 'Latest recorded planted area and planting activity.',
+        items: sidePanelItems,
+      },
+      uiLabels: {
+        allYearsLabel: statisticsPage?.allyearslabel,
+        atAGlanceLabel: statisticsPage?.ataglancelabel,
+        dataPointsLabel: statisticsPage?.datapointslabel,
+        changeLabel: statisticsPage?.changelabel,
+      },
+    },
+  );
+}
+
 function buildProductionSeriesLabelOverrides(
   productionTab?: StatProductionTab | null,
 ): Partial<Record<ProductionSeriesLabel, string>> | undefined {
@@ -790,6 +1008,7 @@ export async function getStatisticsPageCards(
     exportCard: null,
     priceCard: null,
     consumptionCard: null,
+    plantationCard: null,
   };
 
   try {
@@ -803,7 +1022,7 @@ export async function getStatisticsPageCards(
     const exportConsumptionUrl = getStrapiMediaUrl(latestEntry.exportandconsumptionstats);
     const priceTrendUrl = getStrapiMediaUrl(latestEntry.pricetrendstat);
 
-    const [productionCard, exportCard, priceCard, consumptionCard] = await Promise.all([
+    const [productionCard, exportCard, priceTrendCards, consumptionCard] = await Promise.all([
       buildProductionCard(latestEntry).catch((error) => {
         console.error('Failed to load production statistics from CSV', error);
         return null;
@@ -823,16 +1042,37 @@ export async function getStatisticsPageCards(
       }),
       (async () => {
         if (!priceTrendUrl) {
-          return null;
+          return {
+            priceCard: null,
+            plantationCard: null,
+          };
         }
 
         const csvContent = await fetchStatisticsCsv(priceTrendUrl);
-        const parsedRows = parsePriceRows(csvContent);
 
-        return buildPriceCard(parsedRows);
+        const [priceCard, plantationCard] = await Promise.all([
+          Promise.resolve().then(() => buildPriceCard(parsePriceRows(csvContent))).catch((error) => {
+            console.error('Failed to load price statistics from CSV', error);
+            return null;
+          }),
+          Promise.resolve()
+            .then(() => buildPlantationCard(parsePlantationRows(csvContent)))
+            .catch((error) => {
+              console.error('Failed to load plantation statistics from CSV', error);
+              return null;
+            }),
+        ]);
+
+        return {
+          priceCard,
+          plantationCard,
+        };
       })().catch((error) => {
-        console.error('Failed to load price statistics from CSV', error);
-        return null;
+        console.error('Failed to load price-trend statistics from CSV', error);
+        return {
+          priceCard: null,
+          plantationCard: null,
+        };
       }),
       (async () => {
         if (!exportConsumptionUrl) {
@@ -852,8 +1092,9 @@ export async function getStatisticsPageCards(
     return {
       productionCard,
       exportCard,
-      priceCard,
+      priceCard: priceTrendCards.priceCard,
       consumptionCard,
+      plantationCard: priceTrendCards.plantationCard,
     };
   } catch (error) {
     console.error('Failed to load statistics page cards', error);
@@ -937,67 +1178,113 @@ export async function getStatisticsPageData(
   let exportCard: StatisticsChartCardData | null = null;
   let priceCard: StatisticsChartCardData | null = null;
   let consumptionCard: StatisticsChartCardData | null = null;
+  let plantationCard: StatisticsChartCardData | null = null;
 
   try {
     const entries = await fetchStatisticsEntries();
     const latestEntry = entries[0];
 
     if (latestEntry) {
-      [productionCard, exportCard, priceCard, consumptionCard] = await Promise.all([
-        buildProductionCard(
-          latestEntry,
-          localizedProductionTab || fallbackProductionTab,
-          localizedPage || fallbackPage,
-        ),
-        (async () => {
-          const exportConsumptionUrl = getStrapiMediaUrl(latestEntry.exportandconsumptionstats);
-
-          if (!exportConsumptionUrl) {
-            return null;
-          }
-
-          const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
-          const parsedRows = parseExportConsumptionRows(csvContent);
-
-          return buildExportCard(
-            parsedRows,
-            localizedExportTab || fallbackExportTab,
+      const [nextProductionCard, nextExportCard, priceTrendCards, nextConsumptionCard] =
+        await Promise.all([
+          buildProductionCard(
+            latestEntry,
+            localizedProductionTab || fallbackProductionTab,
             localizedPage || fallbackPage,
-          );
-        })(),
-        (async () => {
-          const priceTrendUrl = getStrapiMediaUrl(latestEntry.pricetrendstat);
-
-          if (!priceTrendUrl) {
+          ).catch((error) => {
+            console.error('Failed to load production statistics from CSV', error);
             return null;
-          }
+          }),
+          (async () => {
+            const exportConsumptionUrl = getStrapiMediaUrl(latestEntry.exportandconsumptionstats);
 
-          const csvContent = await fetchStatisticsCsv(priceTrendUrl);
-          const parsedRows = parsePriceRows(csvContent);
+            if (!exportConsumptionUrl) {
+              return null;
+            }
 
-          return buildPriceCard(
-            parsedRows,
-            localizedPriceTab || fallbackPriceTab,
-            localizedPage || fallbackPage,
-          );
-        })(),
-        (async () => {
-          const exportConsumptionUrl = getStrapiMediaUrl(latestEntry.exportandconsumptionstats);
+            const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
+            const parsedRows = parseExportConsumptionRows(csvContent);
 
-          if (!exportConsumptionUrl) {
+            return buildExportCard(
+              parsedRows,
+              localizedExportTab || fallbackExportTab,
+              localizedPage || fallbackPage,
+            );
+          })().catch((error) => {
+            console.error('Failed to load export statistics from CSV', error);
             return null;
-          }
+          }),
+          (async () => {
+            const priceTrendUrl = getStrapiMediaUrl(latestEntry.pricetrendstat);
 
-          const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
-          const parsedRows = parseExportConsumptionRows(csvContent);
+            if (!priceTrendUrl) {
+              return {
+                priceCard: null,
+                plantationCard: null,
+              };
+            }
 
-          return buildConsumptionCard(
-            parsedRows,
-            localizedConsumptionTab || fallbackConsumptionTab,
-            localizedPage || fallbackPage,
-          );
-        })(),
-      ]);
+            const csvContent = await fetchStatisticsCsv(priceTrendUrl);
+            const page = localizedPage || fallbackPage;
+
+            const [nextPriceCard, nextPlantationCard] = await Promise.all([
+              Promise.resolve()
+                .then(() =>
+                  buildPriceCard(
+                    parsePriceRows(csvContent),
+                    localizedPriceTab || fallbackPriceTab,
+                    page,
+                  ),
+                )
+                .catch((error) => {
+                  console.error('Failed to load price statistics from CSV', error);
+                  return null;
+                }),
+              Promise.resolve()
+                .then(() => buildPlantationCard(parsePlantationRows(csvContent), page))
+                .catch((error) => {
+                  console.error('Failed to load plantation statistics from CSV', error);
+                  return null;
+                }),
+            ]);
+
+            return {
+              priceCard: nextPriceCard,
+              plantationCard: nextPlantationCard,
+            };
+          })().catch((error) => {
+            console.error('Failed to load price-trend statistics from CSV', error);
+            return {
+              priceCard: null,
+              plantationCard: null,
+            };
+          }),
+          (async () => {
+            const exportConsumptionUrl = getStrapiMediaUrl(latestEntry.exportandconsumptionstats);
+
+            if (!exportConsumptionUrl) {
+              return null;
+            }
+
+            const csvContent = await fetchStatisticsCsv(exportConsumptionUrl);
+            const parsedRows = parseExportConsumptionRows(csvContent);
+
+            return buildConsumptionCard(
+              parsedRows,
+              localizedConsumptionTab || fallbackConsumptionTab,
+              localizedPage || fallbackPage,
+            );
+          })().catch((error) => {
+            console.error('Failed to load consumption statistics from CSV', error);
+            return null;
+          }),
+        ]);
+
+      productionCard = nextProductionCard;
+      exportCard = nextExportCard;
+      priceCard = priceTrendCards.priceCard;
+      plantationCard = priceTrendCards.plantationCard;
+      consumptionCard = nextConsumptionCard;
     }
   } catch (error) {
     console.error('Failed to build statistics page cards', error);
@@ -1018,5 +1305,6 @@ export async function getStatisticsPageData(
     exportCard,
     priceCard,
     consumptionCard,
+    plantationCard,
   });
 }

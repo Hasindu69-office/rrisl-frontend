@@ -555,13 +555,13 @@ export const statisticsTabContent: Record<StatisticsTabId, StatisticsTabData> = 
     id: 'plantation',
     label: 'Plantation',
     insightLabel: 'Plantation insight',
-    heading: 'Plantation activity trend',
+    heading: 'Plantation area by maturity',
     description:
-      'This tab keeps the chart focused on the selected years and surfaces the latest value and change in a compact summary card.',
+      'Compare immature and mature planted area over time, with the latest replanting and new planting figures in the summary panel.',
     primaryCard: createTrendStatisticsCard(
       'Plantation trend',
       undefined,
-      'Plantation area',
+      "Area ('000 ha)",
       plantationPoints,
     ),
   },

@@ -1,7 +1,6 @@
 import type {
   StatisticsChartCardData,
   StatisticsTabData,
-  StatisticsTabId,
 } from '@/app/components/production-statistics/productionStatisticsData';
 import { statisticsTabContent } from '@/app/components/production-statistics/productionStatisticsData';
 import type {
@@ -83,15 +82,16 @@ function buildProductionTab(
   };
 }
 
-function buildFallbackTab(
-  tabId: Exclude<StatisticsTabId, 'production' | 'export' | 'price' | 'consumption'>,
+function buildPlantationTab(
+  plantationCard: StatisticsChartCardData | null,
   pageLabels: StatisticsPageLabelSet,
 ): StatisticsTabData {
-  const tab = statisticsTabContent[tabId];
-
   return {
-    ...tab,
-    primaryCard: applyPageLabelsToCard(tab.primaryCard, pageLabels),
+    ...statisticsTabContent.plantation,
+    primaryCard: applyPageLabelsToCard(
+      plantationCard ?? statisticsTabContent.plantation.primaryCard,
+      pageLabels,
+    ),
   };
 }
 
@@ -176,6 +176,7 @@ export function buildStatisticsPageContent({
   exportCard,
   priceCard,
   consumptionCard,
+  plantationCard,
 }: {
   localizedPage: StatisticsPage | null;
   fallbackPage?: StatisticsPage | null;
@@ -191,6 +192,7 @@ export function buildStatisticsPageContent({
   exportCard: StatisticsChartCardData | null;
   priceCard: StatisticsChartCardData | null;
   consumptionCard: StatisticsChartCardData | null;
+  plantationCard: StatisticsChartCardData | null;
 }): StatisticsPageContent {
   const pageLabels = mapPageLabels(localizedPage, fallbackPage);
 
@@ -223,7 +225,7 @@ export function buildStatisticsPageContent({
         localizedConsumptionTab,
         fallbackConsumptionTab,
       ),
-      plantation: buildFallbackTab('plantation', pageLabels),
+      plantation: buildPlantationTab(plantationCard, pageLabels),
     },
   };
 }
