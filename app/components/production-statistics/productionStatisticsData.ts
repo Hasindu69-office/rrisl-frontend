@@ -137,7 +137,7 @@ function buildPoints(values: number[]): StatisticsPoint[] {
   }));
 }
 
-export function formatCompactValue(value: number) {
+export function formatCompactValue(value: number, decimals: number = 1) {
   if (value >= 1000000) {
     return `${(value / 1000000).toFixed(1)}M`;
   }
@@ -146,7 +146,7 @@ export function formatCompactValue(value: number) {
     return `${(value / 1000).toFixed(1)}K`;
   }
 
-  return `${value}`;
+  return value.toFixed(decimals).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
 }
 
 export function formatDisplayValue(value: number, decimals: number = 1) {

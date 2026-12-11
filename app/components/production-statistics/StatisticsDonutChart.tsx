@@ -18,7 +18,7 @@ function formatSummaryValue(value: number) {
     return `${(value / 1000).toFixed(1)}K`;
   }
 
-  return `${value}`;
+  return value.toFixed(1).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1');
 }
 
 function polarToCartesian(cx: number, cy: number, radius: number, angleInDegrees: number) {
