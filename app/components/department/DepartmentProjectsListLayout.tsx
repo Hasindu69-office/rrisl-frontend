@@ -33,7 +33,7 @@ function ProjectImage({ src, alt, className }: { src?: string; alt: string; clas
           alt={alt}
           fill
           className={styles.imageContent}
-          sizes="(max-width: 639px) 88px, (max-width: 1023px) 140px, 240px"
+          sizes="(max-width: 639px) 72px, (max-width: 900px) 140px, 196px"
           unoptimized={isLocalhostAssetUrl(src)}
         />
       ) : (
@@ -161,10 +161,47 @@ export default function DepartmentProjectsListLayout({
   const [openProjectId, setOpenProjectId] = useState<string | null>(projects[0]?.id ?? null);
   const [activeImage, setActiveImage] = useState<ActiveGalleryImage | null>(null);
   const [isLightboxVisible, setIsLightboxVisible] = useState(false);
+  const [fadeEdges, setFadeEdges] = useState({ top: false, bottom: false });
   const projectsRef = useRef<HTMLDivElement | null>(null);
   const imageTriggerRef = useRef<HTMLButtonElement | null>(null);
   const closeImageRef = useRef<HTMLButtonElement | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+
+  const updateFadeEdges = useCallback(() => {
+    const scroller = projectsRef.current;
+    if (!scroller) {
+      setFadeEdges({ top: false, bottom: false });
+      return;
+    }
+
+    const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+    if (maxScroll <= 2) {
+      setFadeEdges({ top: false, bottom: false });
+      return;
+    }
+
+    setFadeEdges({
+      top: scroller.scrollTop > 4,
+      bottom: scroller.scrollTop < maxScroll - 4,
+    });
+  }, []);
+
+  useEffect(() => {
+    const scroller = projectsRef.current;
+    if (!scroller) return;
+
+    updateFadeEdges();
+    scroller.addEventListener('scroll', updateFadeEdges, { passive: true });
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => updateFadeEdges())
+      : null;
+    resizeObserver?.observe(scroller);
+
+    return () => {
+      scroller.removeEventListener('scroll', updateFadeEdges);
+      resizeObserver?.disconnect();
+    };
+  }, [updateFadeEdges, query, openProjectId, projects]);
 
   const closeImage = useCallback(() => {
     if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
@@ -218,15 +255,18 @@ export default function DepartmentProjectsListLayout({
     const isOpening = openProjectId !== projectId;
     setOpenProjectId(isOpening ? projectId : null);
 
-    if (isOpening) {
-      window.requestAnimationFrame(() => {
-        const scroller = projectsRef.current;
-        if (!scroller) return;
+    window.requestAnimationFrame(() => {
+      const scroller = projectsRef.current;
+      if (!scroller) return;
 
+      if (isOpening) {
         const top = scroller.scrollTop + card.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
         scroller.scrollTo({ top, behavior: 'auto' });
-      });
-    }
+      }
+
+      updateFadeEdges();
+      window.setTimeout(updateFadeEdges, 450);
+    });
   };
 
   const visibleProjects = projects.filter((project) =>
@@ -235,16 +275,6 @@ export default function DepartmentProjectsListLayout({
 
   return (
     <section id={sectionId} className={styles.section}>
-      <svg className={styles.clipDefinition} aria-hidden="true" focusable="false">
-        <defs>
-          <clipPath id="department-project-featured-shape-compact" clipPathUnits="objectBoundingBox">
-            <path d="M .32 0 H .985 C .997 0 1 .015 .995 .04 L .9 .78 C .875 .94 .82 1 .73 1 H .2 C .075 1 0 .87 0 .67 V .55 C 0 .22 .12 0 .32 0 Z" />
-          </clipPath>
-          <clipPath id="department-project-featured-shape" clipPathUnits="objectBoundingBox">
-            <path d="M .27 0 H 1 L .81 .85 C .79 .94 .74 1 .65 1 H .13 C .05 1 0 .96 0 .87 V .26 C 0 .11 .11 0 .27 0 Z" />
-          </clipPath>
-        </defs>
-      </svg>
       <div className={`${styles.container} ${containerClassName}`}>
         <header className={styles.header} data-department-reveal>
           <GradientTag text={tagText} backgroundColor="transparent" padding="px-5 py-1.5" />
@@ -274,17 +304,30 @@ export default function DepartmentProjectsListLayout({
         </div>
 
         {visibleProjects.length > 0 ? (
-          <div ref={projectsRef} className={`${styles.projects} location-details-scroll`} data-department-reveal tabIndex={0} role="region" aria-label="Research projects">
-            {visibleProjects.map((project, index) => (
-              <ProjectItem
-                key={project.id}
-                project={project}
-                number={index + 1}
-                isOpen={openProjectId === project.id}
-                onToggle={(card) => handleToggle(project.id, card)}
-                onOpenImage={openImage}
-              />
-            ))}
+          <div
+            className={styles.projectsShell}
+            data-department-reveal
+            data-fade-top={fadeEdges.top ? 'true' : 'false'}
+            data-fade-bottom={fadeEdges.bottom ? 'true' : 'false'}
+          >
+            <div
+              ref={projectsRef}
+              className={`${styles.projects} location-details-scroll`}
+              tabIndex={0}
+              role="region"
+              aria-label="Research projects"
+            >
+              {visibleProjects.map((project, index) => (
+                <ProjectItem
+                  key={project.id}
+                  project={project}
+                  number={index + 1}
+                  isOpen={openProjectId === project.id}
+                  onToggle={(card) => handleToggle(project.id, card)}
+                  onOpenImage={openImage}
+                />
+              ))}
+            </div>
           </div>
         ) : (
           <p className={styles.noResults} role="status">No research projects match “{query.trim()}”.</p>
