@@ -280,7 +280,7 @@ export default function DepartmentSection({
           </p>
         </div>
 
-        <div className="relative mx-auto mt-6 w-full max-w-[700px] px-5 pb-3 sm:px-8 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:mt-0 xl:min-h-[760px] xl:max-w-none xl:px-0 xl:pb-0" data-department-reveal>
+        <div className="relative mx-auto mt-6 w-full max-w-[700px] px-5 pb-3 sm:px-8 xl:col-start-1 xl:row-start-1 xl:row-span-2 xl:mt-0 xl:h-[940px] xl:max-w-none xl:self-start xl:px-0 xl:pb-0" data-department-reveal>
           <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-[0_20px_60px_rgba(19,78,29,.12)] sm:rounded-[36px] xl:absolute xl:inset-x-0 xl:top-0 xl:h-[71%] xl:aspect-auto xl:rounded-tl-none xl:rounded-bl-[35%] xl:rounded-br-[48%] xl:rounded-tr-[48%] xl:[clip-path:url(#department-overview-photo-clip)]">
             <Image
               src={featureImageSrc}
