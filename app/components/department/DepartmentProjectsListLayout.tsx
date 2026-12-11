@@ -197,8 +197,31 @@ export default function DepartmentProjectsListLayout({
       : null;
     resizeObserver?.observe(scroller);
 
+    // Chrome latches wheel gestures to nested scrollers; when the list is already
+    // at top/bottom, forward remaining delta to the page so users can keep scrolling.
+    const handleWheel = (event: WheelEvent) => {
+      const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+      if (maxScroll <= 1) return;
+
+      const { deltaY } = event;
+      if (deltaY === 0) return;
+
+      const atTop = scroller.scrollTop <= 0;
+      const atBottom = scroller.scrollTop >= maxScroll - 1;
+      const scrollingUp = deltaY < 0;
+      const scrollingDown = deltaY > 0;
+
+      if ((scrollingUp && atTop) || (scrollingDown && atBottom)) {
+        event.preventDefault();
+        window.scrollBy({ top: deltaY, left: 0, behavior: 'auto' });
+      }
+    };
+
+    scroller.addEventListener('wheel', handleWheel, { passive: false });
+
     return () => {
       scroller.removeEventListener('scroll', updateFadeEdges);
+      scroller.removeEventListener('wheel', handleWheel);
       resizeObserver?.disconnect();
     };
   }, [updateFadeEdges, query, openProjectId, projects]);
