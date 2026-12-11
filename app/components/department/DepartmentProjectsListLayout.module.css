@@ -125,7 +125,8 @@
   gap: .55rem;
   overflow-y: auto;
   overflow-x: hidden;
-  overscroll-behavior: contain;
+  /* Allow page scroll to continue once this list hits top/bottom */
+  overscroll-behavior-y: auto;
   padding: .2rem .75rem .5rem .2rem;
 }
 .projects:focus-visible { outline: 3px solid #52a90a; outline-offset: -3px; }
