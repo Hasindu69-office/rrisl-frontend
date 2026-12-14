@@ -3,6 +3,10 @@
 import { useState } from 'react';
 
 import {
+  getRecaptchaToken,
+  RECAPTCHA_VERIFICATION_ERROR_MESSAGE,
+} from '@/app/lib/recaptcha/client';
+import {
   createContactMessage,
   type CreateContactMessageInput,
 } from '@/app/lib/strapi';
@@ -13,22 +17,33 @@ export function useContactFormSubmission() {
   const [status, setStatus] = useState<SubmissionStatus>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  async function submitContactMessage(payload: CreateContactMessageInput) {
+  async function submitContactMessage(
+    payload: Omit<CreateContactMessageInput, 'recaptchaToken'>
+  ) {
     setStatus('submitting');
     setErrorMessage(null);
 
     try {
-      await createContactMessage(payload);
+      const recaptchaToken = await getRecaptchaToken('contact');
+      await createContactMessage({
+        ...payload,
+        recaptchaToken,
+      });
       setStatus('success');
     } catch (error: unknown) {
-      console.error('Contact message submission error:', error);
-
-      setStatus('error');
-
-      setErrorMessage(
+      const message =
         error instanceof Error
           ? error.message
-          : 'Something went wrong. Please try again later.'
+          : 'Something went wrong. Please try again later.';
+      const isRecaptchaError = /verification failed|recaptcha|captcha/i.test(message);
+
+      if (!isRecaptchaError) {
+        console.error('Contact message submission error:', error);
+      }
+
+      setStatus('error');
+      setErrorMessage(
+        isRecaptchaError ? RECAPTCHA_VERIFICATION_ERROR_MESSAGE : message
       );
 
       throw error;
