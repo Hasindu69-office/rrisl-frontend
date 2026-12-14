@@ -1,6 +1,10 @@
 'use client';
 
 import { useState, FormEvent } from 'react';
+import {
+  getRecaptchaToken,
+  RECAPTCHA_VERIFICATION_ERROR_MESSAGE,
+} from '@/app/lib/recaptcha/client';
 import { createNewsletterSubscriber, NewsletterSubscriptionError } from '@/app/lib/strapi';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error';
@@ -61,19 +65,21 @@ export function useNewsletterForm(options: UseNewsletterFormOptions = {}) {
           ? `${window.location.pathname}${window.location.search}` || '/'
           : '/';
       const sourcePage = currentPage === '/' ? '/home' : currentPage;
+      const recaptchaToken = await getRecaptchaToken('newsletter');
 
       await createNewsletterSubscriber({
         Email: normalizedEmail,
         SourcePage: sourcePage,
         SubscribedAt: new Date().toISOString(),
         State: 'Active',
+        recaptchaToken,
       });
       setEmail('');
       setStatus('success');
     } catch (error: unknown) {
       if (
         !(error instanceof NewsletterSubscriptionError) ||
-        error.code !== 'already_subscribed'
+        (error.code !== 'already_subscribed' && error.code !== 'recaptcha_error')
       ) {
         console.error('Newsletter subscription error:', error);
       }
@@ -81,10 +87,14 @@ export function useNewsletterForm(options: UseNewsletterFormOptions = {}) {
       setStatus('error');
       const isAlreadySubscribed =
         error instanceof NewsletterSubscriptionError && error.code === 'already_subscribed';
+      const isRecaptchaError =
+        error instanceof NewsletterSubscriptionError && error.code === 'recaptcha_error';
 
       setErrorMessage(
         isAlreadySubscribed
           ? options.alreadySubscribedMessage || error.message
+          : isRecaptchaError
+          ? RECAPTCHA_VERIFICATION_ERROR_MESSAGE
           : error instanceof Error
           ? error.message || options.genericErrorMessage || 'Something went wrong. Please try again later.'
           : options.genericErrorMessage || 'Something went wrong. Please try again later.'

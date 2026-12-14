@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import "./globals.css";
 import LocaleUpdater from "./components/ui/LocaleUpdater";
 import Footer from "./components/footer/Footer";
+import RecaptchaProvider from "./components/recaptcha/RecaptchaProvider";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -35,17 +36,19 @@ export default function RootLayout({
         className={`${plusJakartaSans.variable} font-sans antialiased`}
         suppressHydrationWarning
       >
-        <Suspense fallback={null}>
-          <LocaleUpdater />
-        </Suspense>
-        <div className="flex min-h-screen flex-col">
-          <main className="flex-1">{children}</main>
-          <div className="rrisl-site-footer">
-            <Suspense fallback={null}>
-              <Footer />
-            </Suspense>
+        <RecaptchaProvider>
+          <Suspense fallback={null}>
+            <LocaleUpdater />
+          </Suspense>
+          <div className="flex min-h-screen flex-col">
+            <main className="flex-1">{children}</main>
+            <div className="rrisl-site-footer">
+              <Suspense fallback={null}>
+                <Footer />
+              </Suspense>
+            </div>
           </div>
-        </div>
+        </RecaptchaProvider>
       </body>
     </html>
   );

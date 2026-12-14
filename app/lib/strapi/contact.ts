@@ -8,6 +8,7 @@ export type CreateContactMessageInput = {
   phonenumber: string;
   subject: string;
   message: string;
+  recaptchaToken: string;
 };
 
 function buildContactPageQuery(locale: string): string {
@@ -80,6 +81,7 @@ export async function createContactMessage(
   payload: CreateContactMessageInput
 ): Promise<void> {
   const url = getStrapiUrl('/api/contact-messages');
+  const { recaptchaToken, ...messageFields } = payload;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -87,7 +89,8 @@ export async function createContactMessage(
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      data: payload,
+      data: messageFields,
+      recaptchaToken,
     }),
   });
 
@@ -103,7 +106,10 @@ export async function createContactMessage(
         };
       };
 
-      errorMessage = parsedError.message || parsedError.error?.message || errorMessage;
+      const apiMessage = parsedError.message || parsedError.error?.message || errorMessage;
+      errorMessage = /verification failed|recaptcha|captcha/i.test(apiMessage)
+        ? 'Verification failed. Please try again.'
+        : apiMessage;
     } catch {
       // Keep the default message when the response body is not JSON.
     }

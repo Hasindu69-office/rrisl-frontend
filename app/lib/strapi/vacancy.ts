@@ -59,6 +59,7 @@ export type CreateVacancyApplicationInput = {
   email: string;
   contactnumber: string;
   cv: File;
+  recaptchaToken: string;
 };
 
 interface VacancyResponseMeta {
@@ -496,6 +497,7 @@ export async function createVacancyApplication(
   formData.set('email', payload.email);
   formData.set('contactnumber', payload.contactnumber);
   formData.set('cv', payload.cv);
+  formData.set('recaptchaToken', payload.recaptchaToken);
 
   const response = await fetch(url, {
     method: 'POST',
@@ -529,11 +531,14 @@ export async function createVacancyApplication(
 
   if (!response.ok) {
     const fieldError = parsedBody?.error?.details?.errors?.[0]?.message;
-    const errorMessage =
+    const apiMessage =
       fieldError ||
       parsedBody?.error?.message ||
       parsedBody?.message ||
       'Failed to submit vacancy application.';
+    const errorMessage = /verification failed|recaptcha|captcha/i.test(apiMessage)
+      ? 'Verification failed. Please try again.'
+      : apiMessage;
 
     console.error(
       `[Strapi API] Error ${response.status} ${response.statusText} for ${url}`,

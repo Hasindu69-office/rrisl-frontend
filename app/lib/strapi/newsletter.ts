@@ -10,12 +10,17 @@ export type CreateNewsletterSubscriberInput = {
   SourcePage: string;
   SubscribedAt: string;
   State?: 'Active' | 'Inactive';
+  recaptchaToken: string;
 };
 
 export class NewsletterSubscriptionError extends Error {
   constructor(
     message: string,
-    public readonly code: 'already_subscribed' | 'validation_error' | 'unknown_error'
+    public readonly code:
+      | 'already_subscribed'
+      | 'validation_error'
+      | 'recaptcha_error'
+      | 'unknown_error'
   ) {
     super(message);
     this.name = 'NewsletterSubscriptionError';
@@ -73,6 +78,7 @@ export async function createNewsletterSubscriber(
   payload: CreateNewsletterSubscriberInput
 ): Promise<void> {
   const url = getStrapiUrl('/api/newsletter-subscribers');
+  const { recaptchaToken, ...subscriberFields } = payload;
 
   const response = await fetch(url, {
     method: 'POST',
@@ -81,9 +87,10 @@ export async function createNewsletterSubscriber(
     },
     body: JSON.stringify({
       data: {
-        ...payload,
-        State: payload.State ?? 'Active',
+        ...subscriberFields,
+        State: subscriberFields.State ?? 'Active',
       },
+      recaptchaToken,
     }),
   });
 
@@ -113,21 +120,19 @@ export async function createNewsletterSubscriber(
         return fieldPath === 'Email' && fieldError.message === 'This attribute must be unique';
       });
       const fieldError = fieldErrors[0]?.message;
+      const apiMessage =
+        fieldError || parsedError.message || parsedError.error?.message || errorMessage;
 
       if (emailUniqueError) {
         errorMessage = 'This email is already subscribed.';
         errorCode = 'already_subscribed';
+      } else if (/verification failed|recaptcha|captcha/i.test(apiMessage)) {
+        errorMessage = 'Verification failed. Please try again.';
+        errorCode = 'recaptcha_error';
       } else {
         errorCode = parsedError.error?.name === 'ValidationError' ? 'validation_error' : errorCode;
+        errorMessage = apiMessage;
       }
-
-      errorMessage =
-        emailUniqueError
-          ? errorMessage
-          : fieldError ||
-            parsedError.message ||
-            parsedError.error?.message ||
-            errorMessage;
     } catch {
       // Keep the default message when the response body is not JSON.
     }

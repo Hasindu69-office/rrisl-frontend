@@ -4,6 +4,10 @@ import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import Button from '@/app/components/ui/Button';
+import {
+  getRecaptchaToken,
+  RECAPTCHA_VERIFICATION_ERROR_MESSAGE,
+} from '@/app/lib/recaptcha/client';
 import { createVacancyApplication } from '@/app/lib/strapi';
 import type { VacancyDetailLabelsViewModel } from '@/app/lib/vacancy/pageData';
 
@@ -230,12 +234,14 @@ export default function VacancyApplicationForm({
     setSubmitMessage(null);
 
     try {
+      const recaptchaToken = await getRecaptchaToken('vacancy');
       const response = await createVacancyApplication({
         slug,
         fullname: values.fullName.trim(),
         email: values.email.trim(),
         contactnumber: values.contactNumber.trim(),
         cv: cvFile,
+        recaptchaToken,
       });
 
       setValues({
@@ -252,11 +258,15 @@ export default function VacancyApplicationForm({
       );
       formElement.reset();
     } catch (error: unknown) {
-      setStatus('error');
-      setSubmitMessage(
+      const message =
         error instanceof Error
           ? error.message || validationLabels.applicationErrorMessage
-          : validationLabels.applicationErrorMessage
+          : validationLabels.applicationErrorMessage;
+      const isRecaptchaError = /verification failed|recaptcha|captcha/i.test(message);
+
+      setStatus('error');
+      setSubmitMessage(
+        isRecaptchaError ? RECAPTCHA_VERIFICATION_ERROR_MESSAGE : message
       );
     }
   }
