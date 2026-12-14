@@ -209,23 +209,23 @@ export default function HeroEventsCalendar({
           const cellClassName = [
             'relative flex h-7 w-7 items-center justify-center rounded-full text-xs font-medium transition-all duration-300 ease-out sm:h-8 sm:w-8',
             isCurrentMonth ? 'text-[#344054]' : 'text-[#C2C8D0]',
-            isToday ? 'bg-[#2E7D32] font-bold text-white shadow-[0_8px_18px_rgba(46,125,50,0.28)]' : '',
-            hasEvents && !isToday
-              ? 'cursor-pointer bg-[#F1F8F1] font-semibold text-[#0F3F1D] ring-1 ring-[#2E7D32]/30 hover:bg-[#0F3F1D] hover:text-white'
+            // Event days: solid fill (upcoming green / past grey)
+            hasEvents && isUpcoming
+              ? 'cursor-pointer bg-[#2E7D32] font-semibold text-white hover:bg-[#0F3F1D]'
               : '',
-            hasEvents && isToday ? 'cursor-pointer hover:bg-[#0F3F1D]' : '',
+            hasEvents && !isUpcoming
+              ? 'cursor-pointer bg-[#98A2B3] font-semibold text-white hover:bg-[#667085]'
+              : '',
+            // Today: outline instead of solid fill so it stays distinct from event fills
+            isToday && !hasEvents
+              ? 'bg-white font-bold text-[#0F3F1D] ring-2 ring-[#2E7D32] ring-inset'
+              : '',
+            isToday && hasEvents
+              ? 'font-bold ring-2 ring-[#0F3F1D] ring-offset-1 ring-offset-white'
+              : '',
           ].join(' ');
 
-          const dayContent = (
-            <>
-              {date.getDate()}
-              {hasEvents ? (
-                <span
-                  className={`absolute bottom-0.5 h-1 w-1 rounded-full ${isToday ? 'bg-white' : isUpcoming ? 'bg-[#2E7D32]' : 'bg-[#98A2B3]'}`}
-                />
-              ) : null}
-            </>
-          );
+          const dayContent = <>{date.getDate()}</>;
 
           return (
             <div
@@ -299,11 +299,11 @@ export default function HeroEventsCalendar({
 
       <div className="mt-auto flex items-center justify-center gap-4 pt-2 text-[10px] font-medium text-[#667085]">
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#2E7D32]" />
+          <span className="h-3 w-3 rounded-full bg-[#2E7D32]" aria-hidden="true" />
           {upcomingLabel}
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-[#98A2B3]" />
+          <span className="h-3 w-3 rounded-full bg-[#98A2B3]" aria-hidden="true" />
           {pastLabel}
         </span>
       </div>

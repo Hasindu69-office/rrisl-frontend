@@ -262,18 +262,23 @@ export default function EventsProgramsSection({
                           className={[
                             'relative aspect-square h-10 w-10 rounded-full flex items-center justify-center text-sm font-medium transition-all duration-300 ease-out',
                             isCurrentMonth ? 'text-[#344054]' : 'text-[#C2C8D0]',
-                            isToday ? 'bg-[#2E7D32] font-bold text-white shadow-[0_10px_24px_rgba(46,125,50,0.28)]' : '',
-                            !isToday ? 'hover:bg-[#F3F6F0]' : '',
+                            hasEvent && eventStatus === 'upcoming'
+                              ? 'cursor-pointer bg-[#2E7D32] font-semibold text-white hover:bg-[#0F3F1D]'
+                              : '',
+                            hasEvent && eventStatus === 'past'
+                              ? 'cursor-pointer bg-[#98A2B3] font-semibold text-white hover:bg-[#667085]'
+                              : '',
+                            isToday && !hasEvent
+                              ? 'bg-white font-bold text-[#0F3F1D] ring-2 ring-[#2E7D32] ring-inset'
+                              : '',
+                            isToday && hasEvent
+                              ? 'font-bold ring-2 ring-[#0F3F1D] ring-offset-1 ring-offset-white'
+                              : '',
+                            !isToday && !hasEvent ? 'hover:bg-[#F3F6F0]' : '',
                             hasEvent ? 'cursor-pointer' : '',
                           ].join(' ')}
                         >
                           {date.getDate()}
-                          {hasEvent && eventStatus === 'upcoming' ? (
-                            <span className="absolute bottom-0.5 h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
-                          ) : null}
-                          {hasEvent && eventStatus === 'past' ? (
-                            <span className="absolute bottom-0.5 h-1.5 w-1.5 rounded-full bg-[#98A2B3]" />
-                          ) : null}
                         </button>
 
                         {event ? (
