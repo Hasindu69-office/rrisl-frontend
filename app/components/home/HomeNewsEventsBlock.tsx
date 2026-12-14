@@ -16,7 +16,7 @@ import NewsEventsSection from './NewsEventsSection';
 
 const ANNOUNCEMENT_CATEGORY = 'annoucement';
 const HOME_NEWS_PAGE_SIZE = 24;
-const HOME_EVENTS_PAGE_SIZE = 48;
+const HOME_EVENTS_PAGE_SIZE = 100;
 
 function normalizeCategoryName(value: string | null | undefined): string {
   return (value || '')
