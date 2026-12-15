@@ -157,6 +157,8 @@ export default function HomeHeroWithHeader({
                     src={imageUrl}
                     alt={hero.title || `Hero Background ${index + 1}`}
                     fill
+                    sizes="100vw"
+                    quality={100}
                     className="object-cover object-top"
                     priority={index === 0}
                     onLoad={() => markDesktopSlideReady(index)}
@@ -184,6 +186,8 @@ export default function HomeHeroWithHeader({
                     src={imageUrl}
                     alt={hero.title || `Hero Background ${index + 1}`}
                     fill
+                    sizes="100vw"
+                    quality={100}
                     className="object-cover object-top"
                     priority={index === 0}
                     onLoad={() => markDesktopSlideReady(index)}
@@ -211,6 +215,8 @@ export default function HomeHeroWithHeader({
                     src={imageUrl}
                     alt={hero.title || `Hero Background ${index + 1}`}
                     fill
+                    sizes="100vw"
+                    quality={100}
                     className="object-cover object-top"
                     priority={index === 0}
                     onLoad={() => markMobileSlideReady(index)}

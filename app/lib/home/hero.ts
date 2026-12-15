@@ -1,5 +1,5 @@
 import type { Hero, RichTextBlock, StrapiImage } from '@/app/lib/types';
-import { getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
+import { getStrapiImageUrl } from '@/app/lib/strapi';
 
 export const HERO_IMAGE_FALLBACKS = ['/images/homeBannerimg1.png', '/images/homeBannerimg2.jpg'];
 
@@ -90,8 +90,9 @@ export function getHeroDesktopImage(hero: Hero, index: number): string | null {
   const images = normalizeImageCollection(hero.backgroundImageDesktop);
   const primaryImage = images[0];
 
+  // Use the original Strapi upload for full-bleed banner sharpness
+  // (avoid Strapi "large"/"small" resized formats).
   return (
-    getOptimizedImageUrl(primaryImage, 'large') ||
     getStrapiImageUrl(primaryImage) ||
     HERO_IMAGE_FALLBACKS[index % HERO_IMAGE_FALLBACKS.length] ||
     null
@@ -103,8 +104,8 @@ export function getHeroMobileImage(hero: Hero, index: number): string | null {
   const desktopImages = normalizeImageCollection(hero.backgroundImageDesktop);
   const primaryImage = mobileImages[0] || desktopImages[0];
 
+  // Prefer the dedicated mobile original when present; otherwise desktop original.
   return (
-    getOptimizedImageUrl(primaryImage, mobileImages[0] ? 'small' : 'large') ||
     getStrapiImageUrl(primaryImage) ||
     HERO_IMAGE_FALLBACKS[index % HERO_IMAGE_FALLBACKS.length] ||
     null
