@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode, RefObject } from 'react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -13,12 +13,12 @@ import {
   Clock3,
   ExternalLink,
   FolderKanban,
-  X,
 } from 'lucide-react';
 import { isLocalhostAssetUrl } from '@/app/lib/strapi';
 import Button from '@/app/components/ui/Button';
 import GradientTag from '@/app/components/ui/GradientTag';
 import GradientTitle from '@/app/components/ui/GradientTitle';
+import RubberAuctionSheetViewer from '@/app/components/rubber-prices/RubberAuctionSheetViewer';
 import type { RubberPriceEntry, RubberPricesSectionContent } from '@/app/lib/types';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -433,6 +433,17 @@ function RubberPriceArchiveNav({
   );
 }
 
+function mapViewerEntry(entry: RubberPriceEntry, archiveSuffixLabel: string) {
+  return {
+    id: entry.id,
+    displayDate: formatDisplayDate(entry.date),
+    compactDate: formatCompactDate(entry.date),
+    imageSrc: entry.imageSrc,
+    imageAlt: entry.imageAlt,
+    metaBadge: `${entry.archiveYear} ${archiveSuffixLabel}`,
+  };
+}
+
 function RubberPriceViewerModal({
   content,
   entry,
@@ -448,62 +459,6 @@ function RubberPriceViewerModal({
   onClose: () => void;
   onSelectEntry: (entryId: string) => void;
 }) {
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!entry) {
-      return;
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const currentIndex = activeYearEntries.findIndex(
-      (activeYearEntry) => activeYearEntry.id === entry.id,
-    );
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-
-      if (activeYearEntries.length > 1 && event.key === 'ArrowLeft') {
-        const previousEntry =
-          activeYearEntries[
-            (currentIndex - 1 + activeYearEntries.length) % activeYearEntries.length
-          ];
-        if (previousEntry) {
-          onSelectEntry(previousEntry.id);
-        }
-      }
-
-      if (activeYearEntries.length > 1 && event.key === 'ArrowRight') {
-        const nextEntry =
-          activeYearEntries[(currentIndex + 1) % activeYearEntries.length];
-        if (nextEntry) {
-          onSelectEntry(nextEntry.id);
-        }
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [activeYearEntries, entry, onClose, onSelectEntry]);
-
-  useLayoutEffect(() => {
-    if (!entry) {
-      return;
-    }
-
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
-  }, [entry]);
-
   if (!entry) {
     return null;
   }
@@ -521,194 +476,43 @@ function RubberPriceViewerModal({
     currentIndex >= 0
       ? activeYearEntries[(currentIndex + 1) % activeYearEntries.length]
       : null;
-  const useUnoptimizedImage = isLocalhostAssetUrl(entry.imageSrc);
+
+  const viewerEntries = activeYearEntries.map((activeYearEntry) =>
+    mapViewerEntry(activeYearEntry, content.archiveSuffixLabel),
+  );
 
   return (
-    <div
-      className={`fixed inset-0 z-[130] flex min-h-dvh items-end justify-center bg-[#03100A]/88 px-0 py-0 backdrop-blur-[8px] transition-[opacity,backdrop-filter] duration-300 ease-out md:items-center md:px-4 md:py-4 lg:px-6 ${
-        isVisible ? 'opacity-100' : 'opacity-0'
-      }`}
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={`rubber-price-viewer-title-${entry.id}`}
-      onClick={onClose}
-    >
-      <div
-        className={`relative flex h-[100dvh] w-full max-w-[1320px] flex-col overflow-hidden rounded-none border-0 bg-[#F8FBF6] shadow-[0_40px_120px_rgba(0,0,0,0.34)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] md:h-auto md:max-h-[96dvh] md:rounded-[28px] md:border md:border-white/12 lg:max-h-[94dvh] lg:rounded-[30px] ${
-          isVisible
-            ? 'translate-y-0 scale-100 opacity-100'
-            : 'translate-y-8 scale-[0.995] opacity-0 md:translate-y-4 md:scale-[0.985]'
-        }`}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="sticky top-0 z-20 border-b border-[#E0E9DC] bg-[radial-gradient(circle_at_top_right,_rgba(161,223,10,0.18),_transparent_26%),linear-gradient(135deg,#F7FBF4_0%,#EEF6EA_100%)] px-4 py-4 backdrop-blur md:px-6 md:py-5 lg:px-7 lg:py-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="min-w-0 pr-2 md:pr-4">
-              <h3
-                id={`rubber-price-viewer-title-${entry.id}`}
-                className="text-[20px] font-semibold leading-tight text-[#10341B] sm:text-[22px] md:text-[26px] lg:text-[30px]"
-              >
-                {content.auctionPriceLabel} - {formatDisplayDate(entry.date)}
-              </h3>
-            </div>
+    <RubberAuctionSheetViewer
+      entry={mapViewerEntry(entry, content.archiveSuffixLabel)}
+      entries={viewerEntries}
+      labels={{
+        titlePrefix: content.auctionPriceLabel,
+        openFullSheetLabel: content.openFullSheetButtonLabel,
+        closeLabel: content.closeArchiveViewerLabel,
+        previousLabel: content.previousButtonLabel,
+        nextLabel: content.nextButtonLabel,
+        quickSwitchLabel: content.quickSwitchLabel,
+      }}
+      isVisible={isVisible}
+      onClose={onClose}
+      onSelectEntry={onSelectEntry}
+      zIndexClass="z-[130]"
+      aside={
+        <>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
+            {content.inThisArchiveYearLabel}
+          </p>
+          <p className="mt-2 text-[24px] font-semibold text-[#10341B]">{entry.archiveYear}</p>
+          <p className="mt-3 text-[14px] leading-7 text-[#5A6B61]">
+            {activeYearEntries.length} {content.weeklyUploadsLabel.toLowerCase()}.
+          </p>
 
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#D7E3D3] bg-white text-[#15341F] transition hover:border-[#BFD4B8] hover:bg-[#F4FAF0] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
-              aria-label={content.closeArchiveViewerLabel}
-            >
-              <X className="h-5 w-5" strokeWidth={2.1} aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-            <a
-              href={entry.imageSrc}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto"
-            >
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                className="min-h-11 w-full gap-2 !rounded-full !bg-[#0F3F1D] px-5 py-3 text-sm font-semibold sm:w-auto"
-              >
-                <span className="inline-flex items-center gap-2">
-                  <span>{content.openFullSheetButtonLabel}</span>
-                  <ExternalLink className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                </span>
-              </Button>
-            </a>
-
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#D6E5CF] bg-white/85 px-3 py-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#1E6B2F]">
-              <Clock3 className="h-3.5 w-3.5" strokeWidth={2.1} aria-hidden="true" />
-              <span>{entry.archiveYear} {content.archiveSuffixLabel}</span>
-            </div>
-          </div>
-        </div>
-
-        <div
-          ref={scrollContainerRef}
-          className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,#F6F9F3_0%,#FFFFFF_100%)] p-3 sm:p-4 md:p-5 lg:p-7"
-        >
-          <div className="grid gap-4 lg:gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="rounded-[22px] border border-[#E1EBDD] bg-white p-2.5 shadow-[0_18px_40px_rgba(15,63,29,0.08)] sm:rounded-[24px] sm:p-3 md:rounded-[26px] md:p-4 lg:rounded-[28px] lg:p-5">
-              <div className="rounded-[18px] border border-dashed border-[#D7E4D1] bg-[#FAFCF8] p-2.5 sm:rounded-[20px] sm:p-3 md:rounded-[22px] md:p-4">
-                <div className="relative mx-auto h-[clamp(280px,42dvh,420px)] w-full overflow-hidden rounded-[16px] bg-white shadow-[0_18px_40px_rgba(15,63,29,0.08)] sm:h-[min(56dvh,520px)] sm:rounded-[18px] lg:h-[min(58dvh,620px)] xl:h-[min(54dvh,560px)]">
-                  <Image
-                    src={entry.imageSrc}
-                    alt={entry.imageAlt}
-                    fill
-                    className="object-contain"
-                    sizes="(max-width: 1279px) 100vw, 900px"
-                    priority
-                    unoptimized={useUnoptimizedImage}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4 xl:hidden">
-              {activeYearEntries.length > 1 ? (
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => previousEntry && onSelectEntry(previousEntry.id)}
-                    className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
-                  >
-                    <ChevronLeft className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                    <span>{content.previousButtonLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nextEntry && onSelectEntry(nextEntry.id)}
-                    className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
-                  >
-                    <span>{content.nextButtonLabel}</span>
-                    <ChevronRight className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                  </button>
-                </div>
-              ) : null}
-
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
-                  {content.quickSwitchLabel}
-                </p>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  {activeYearEntries.map((activeYearEntry) => (
-                    <RubberPriceDateChip
-                      key={activeYearEntry.id}
-                      entry={activeYearEntry}
-                      active={activeYearEntry.id === entry.id}
-                      compact
-                      onSelect={() => onSelectEntry(activeYearEntry.id)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <aside className="hidden rounded-[28px] border border-[#E1EBDD] bg-white p-5 shadow-[0_18px_40px_rgba(15,63,29,0.06)] xl:block">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
-                {content.inThisArchiveYearLabel}
-              </p>
-              <p className="mt-2 text-[24px] font-semibold text-[#10341B]">
-                {entry.archiveYear}
-              </p>
-              <p className="mt-3 text-[14px] leading-7 text-[#5A6B61]">
-                {activeYearEntries.length} {content.weeklyUploadsLabel.toLowerCase()}.
-              </p>
-
-              {activeYearEntries.length > 1 ? (
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => previousEntry && onSelectEntry(previousEntry.id)}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[18px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
-                  >
-                    <ChevronLeft className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                    <span>{content.previousButtonLabel}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nextEntry && onSelectEntry(nextEntry.id)}
-                    className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[18px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
-                  >
-                    <span>{content.nextButtonLabel}</span>
-                    <ChevronRight className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
-                  </button>
-                </div>
-              ) : null}
-
-              <div className="mt-6 border-t border-[#E8EFE3] pt-6">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
-                  {content.quickSwitchLabel}
-                </p>
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  {activeYearEntries.map((activeYearEntry) => (
-                    <RubberPriceDateChip
-                      key={activeYearEntry.id}
-                      entry={activeYearEntry}
-                      active={activeYearEntry.id === entry.id}
-                      compact
-                      onSelect={() => onSelectEntry(activeYearEntry.id)}
-                    />
-                  ))}
-                </div>
-              </div>
-            </aside>
-          </div>
-        </div>
-
-        <div className="hidden sticky bottom-0 z-20 border-t border-[#E0E9DC] bg-white/96 px-4 py-4 backdrop-blur md:px-5 xl:hidden">
           {activeYearEntries.length > 1 ? (
-            <div className="grid grid-cols-2 gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3">
               <button
                 type="button"
                 onClick={() => previousEntry && onSelectEntry(previousEntry.id)}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[18px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
               >
                 <ChevronLeft className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
                 <span>{content.previousButtonLabel}</span>
@@ -716,7 +520,7 @@ function RubberPriceViewerModal({
               <button
                 type="button"
                 onClick={() => nextEntry && onSelectEntry(nextEntry.id)}
-                className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-[18px] border border-[#D7E3D3] bg-[#F8FBF6] px-4 py-3 text-sm font-semibold text-[#16311F] transition hover:border-[#BFD4B8] hover:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2"
               >
                 <span>{content.nextButtonLabel}</span>
                 <ChevronRight className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
@@ -724,11 +528,11 @@ function RubberPriceViewerModal({
             </div>
           ) : null}
 
-          <div className="mt-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
+          <div className="mt-6 border-t border-[#E8EFE3] pt-6">
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#7A8C82]">
               {content.quickSwitchLabel}
             </p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
+            <div className="mt-4 grid grid-cols-2 gap-3">
               {activeYearEntries.map((activeYearEntry) => (
                 <RubberPriceDateChip
                   key={activeYearEntry.id}
@@ -740,9 +544,9 @@ function RubberPriceViewerModal({
               ))}
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }
 

@@ -107,6 +107,9 @@ function InformationItemLink({
 }) {
   const href = getLocalizedUrl(item.href, locale) || '#';
   const isExternal = isExternalUrl(item.href);
+  const isProtocolLink =
+    item.href.startsWith('tel:') || item.href.startsWith('mailto:');
+  const openInNewTab = Boolean(item.openInNewTab) && !isProtocolLink;
   const className =
     'group flex w-full items-center gap-3 rounded-xl border border-white/25 px-3 py-2.5 transition-colors hover:border-[#A1DF0A]/hover:text-[#A1DF0A] md:gap-3.5 md:px-3.5 md:py-3';
 
@@ -133,8 +136,8 @@ function InformationItemLink({
     return (
       <a
         href={href}
-        target={item.openInNewTab ? '_blank' : undefined}
-        rel={item.openInNewTab ? 'noreferrer' : undefined}
+        target={openInNewTab ? '_blank' : undefined}
+        rel={openInNewTab ? 'noreferrer' : undefined}
         className={className}
       >
         {content}
@@ -145,8 +148,8 @@ function InformationItemLink({
   return (
     <Link
       href={href}
-      target={item.openInNewTab ? '_blank' : undefined}
-      rel={item.openInNewTab ? 'noreferrer' : undefined}
+      target={openInNewTab ? '_blank' : undefined}
+      rel={openInNewTab ? 'noreferrer' : undefined}
       className={className}
     >
       {content}
