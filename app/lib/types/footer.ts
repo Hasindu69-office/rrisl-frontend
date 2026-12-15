@@ -15,7 +15,7 @@ export interface FooterLinkGroup {
 
 export interface FooterPhoneLine {
   id: number;
-  Label: string;
+  Label?: string | null;
   Number: string;
 }
 
@@ -24,6 +24,7 @@ export interface FooterContactInfo {
   Title: string;
   Address: string;
   PhoneNumber: FooterPhoneLine[];
+  FaxNumber?: string | null;
   EmailAddress: string;
 }
 
@@ -34,12 +35,30 @@ export interface FooterSocialLink {
   Url: string;
 }
 
+export type FooterInformationIconKey = 'rti' | 'gic' | 'phone';
+
+export interface FooterInformationItem {
+  id: number;
+  Title: string;
+  Subtitle?: string | null;
+  URL: string;
+  openinnewtab: boolean;
+  IconKey: FooterInformationIconKey;
+}
+
+export interface FooterInformationSection {
+  id: number;
+  Title: string;
+  Items: FooterInformationItem[];
+}
+
 export interface Footer {
   id: number;
   FooterLogo: StrapiImage | null;
   FooterBackgroundImage: StrapiImage | null;
   TopicandLinks: FooterLinkGroup[];
   ContactInfo: FooterContactInfo | null;
+  ForInformation?: FooterInformationSection | null;
   AllrightsreserveText: string;
   SocialLinks: FooterSocialLink[];
 }

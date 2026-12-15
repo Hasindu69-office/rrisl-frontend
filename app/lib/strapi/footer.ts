@@ -16,6 +16,7 @@ function buildFooterQuery(locale: string): string {
   params.set('populate[FooterBackgroundImage]', 'true');
   params.set('populate[TopicandLinks][populate][Links]', 'true');
   params.set('populate[ContactInfo][populate][PhoneNumber]', 'true');
+  params.set('populate[ForInformation][populate][Items]', 'true');
   params.set('populate[SocialLinks][populate][Icon]', 'true');
 
   return params.toString();
