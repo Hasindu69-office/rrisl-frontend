@@ -5,6 +5,7 @@ import "./globals.css";
 import LocaleUpdater from "./components/ui/LocaleUpdater";
 import Footer from "./components/footer/Footer";
 import RecaptchaProvider from "./components/recaptcha/RecaptchaProvider";
+import GoogleAnalytics from "./components/analytics/GoogleAnalytics";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -49,6 +50,7 @@ export default function RootLayout({
             </div>
           </div>
         </RecaptchaProvider>
+        <GoogleAnalytics />
       </body>
     </html>
   );

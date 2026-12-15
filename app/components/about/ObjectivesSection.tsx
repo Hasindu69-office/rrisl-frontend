@@ -217,7 +217,7 @@ export default function ObjectivesSection({
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-white pb-20 pt-16 md:pb-24 md:pt-20 xl:mb-20 xl:pb-0 xl:pt-24"
+      className="relative overflow-hidden bg-white pb-20 pt-16 md:pb-24 md:pt-20 xl:mb-20 xl:overflow-visible xl:pb-0 xl:pt-24"
     >
       <div className="absolute inset-0 z-0">
         <Image
@@ -267,7 +267,7 @@ export default function ObjectivesSection({
         </div>
 
         <div className="relative mt-0 hidden h-[640px] xl:block">
-          <div ref={imageRef} className="absolute bottom-[11%] left-1/2 z-20 w-[480px] -translate-x-1/2">
+          <div ref={imageRef} className="absolute bottom-[12%] left-1/2 z-30 w-[480px] -translate-x-1/2">
             <Image
               src={imageSrc}
               alt={imageAlt}
@@ -278,7 +278,7 @@ export default function ObjectivesSection({
             />
           </div>
 
-          <div className="absolute inset-x-[20%] bottom-[12%] z-10 h-[180px] rounded-full bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0)_72%)] blur-2xl" />
+          <div className="absolute inset-x-[20%] bottom-[13%] z-10 h-[180px] rounded-full bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.18)_0%,rgba(0,0,0,0.08)_34%,rgba(0,0,0,0)_72%)] blur-2xl" />
 
           {objectives.map((obj) => (
             <div
