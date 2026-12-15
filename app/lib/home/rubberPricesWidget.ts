@@ -11,9 +11,11 @@ const MAX_WIDGET_ENTRIES = 3;
  * handled in the rubber prices mapper.
  */
 const WIDGET_LABELS = {
-  openWidget: 'Open rubber prices widget',
-  closeWidget: 'Close rubber prices widget',
-  viewAllPrices: 'View all rubber prices',
+  openWidget: 'Open auction prices widget',
+  closeWidget: 'Close auction prices widget',
+  viewAllPrices: 'View all auction prices',
+  viewSheet: 'View auction sheet',
+  chipTitle: 'Auction Prices',
 } as const;
 
 export interface HomeRubberPricesWidgetEntryViewModel {
@@ -27,14 +29,20 @@ export interface HomeRubberPricesWidgetEntryViewModel {
 }
 
 export interface HomeRubberPricesWidgetViewModel {
+  /** Chip + panel title — auction-focused, not the page hero title. */
   title: string;
   latestUpdateLabel: string;
   recentUpdatesLabel: string;
   auctionPriceLabel: string;
   openFullSheetLabel: string;
+  viewSheetLabel: string;
   openWidgetLabel: string;
   closeWidgetLabel: string;
+  closeViewerLabel: string;
   viewAllLabel: string;
+  previousLabel: string;
+  nextLabel: string;
+  quickSwitchLabel: string;
   pageHref: string;
   /** Newest first. Always contains at least one entry. */
   entries: HomeRubberPricesWidgetEntryViewModel[];
@@ -76,17 +84,22 @@ export function mapHomeRubberPricesWidget(
     })
   );
 
-  const { content, hero } = pageData;
+  const { content } = pageData;
 
   return {
-    title: hero.title,
+    title: content.auctionPriceLabel || WIDGET_LABELS.chipTitle,
     latestUpdateLabel: content.latestUpdateLabel,
     recentUpdatesLabel: content.recentUpdatesLabel,
     auctionPriceLabel: content.auctionPriceLabel,
     openFullSheetLabel: content.openFullSheetButtonLabel,
+    viewSheetLabel: WIDGET_LABELS.viewSheet,
     openWidgetLabel: WIDGET_LABELS.openWidget,
     closeWidgetLabel: WIDGET_LABELS.closeWidget,
+    closeViewerLabel: content.closeArchiveViewerLabel,
     viewAllLabel: WIDGET_LABELS.viewAllPrices,
+    previousLabel: content.previousButtonLabel,
+    nextLabel: content.nextButtonLabel,
+    quickSwitchLabel: content.quickSwitchLabel,
     pageHref: addLocaleToUrl(RUBBER_PRICES_ROUTE, locale),
     entries,
   };
