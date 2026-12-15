@@ -131,7 +131,7 @@ const WhoWeAreSection = ({
               lineBreak={true}
             />
 
-            <p className="text-body-lg md:text-body max-w-xl text-justify">
+            <p className="text-gray-800 text-body-lg md:text-body max-w-xl text-justify">
               {description}
             </p>
           </div>

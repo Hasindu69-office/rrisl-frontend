@@ -60,7 +60,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
   const useNativeLogoImage = !resolvedLogoSrc.startsWith('/');
 
   return (
-    <footer className="relative mt-12 overflow-hidden bg-black text-white md:mt-16">
+    <footer className="relative overflow-hidden bg-black text-white">
       <div className="pointer-events-none absolute inset-0">
         {useNativeBackgroundImage ? (
           <img
