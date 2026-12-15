@@ -1,4 +1,4 @@
-import type { Footer } from '@/app/lib/types';
+import type { Footer, FooterInformationIconKey } from '@/app/lib/types';
 import { getStrapiUrl } from '@/app/lib/strapi/client';
 
 export interface FooterLink {
@@ -25,6 +25,19 @@ export interface FooterSocialLink {
   href: string;
 }
 
+export interface FooterInformationItemData {
+  title: string;
+  subtitle?: string;
+  href: string;
+  openInNewTab?: boolean;
+  iconKey: FooterInformationIconKey;
+}
+
+export interface FooterInformationSectionData {
+  title: string;
+  items: FooterInformationItemData[];
+}
+
 export interface FooterConfig {
   logo: {
     src: string;
@@ -38,7 +51,9 @@ export interface FooterConfig {
   contactTitle: string;
   addressLines: string[];
   phones: FooterPhone[];
+  fax: string;
   email: string;
+  informationSection: FooterInformationSectionData;
   socialLinks: FooterSocialLink[];
   rightsText: string;
 }
@@ -81,13 +96,37 @@ export const footerConfig: FooterConfig = {
     'Dartonfield, Agalawatta, 12200',
   ],
   phones: [
-    { label: 'Hotline', number: '034-2247426' },
-    { label: 'Research', number: '034-2247383' },
-    { label: 'Hotline', number: '034-2248459' },
-    { label: 'Research', number: '034-2295540' },
-    { label: 'Fax', number: '034-2247427' },
+    { label: '', number: '034-2247426' },
+    { label: '', number: '034-2247383' },
+    { label: '', number: '034-2248459' },
+    { label: '', number: '034-2295540' },
   ],
+  fax: '034-2247427',
   email: 'dirrrisl@sltnet.lk',
+  informationSection: {
+    title: 'For Information',
+    items: [
+      {
+        title: 'RTI',
+        subtitle: 'Right to Information',
+        href: 'https://www.rti.gov.lk',
+        openInNewTab: true,
+        iconKey: 'rti',
+      },
+      {
+        title: 'Government Information Centre',
+        href: 'https://gic.gov.lk',
+        openInNewTab: true,
+        iconKey: 'gic',
+      },
+      {
+        title: 'Call 1919',
+        href: 'tel:1919',
+        openInNewTab: false,
+        iconKey: 'phone',
+      },
+    ],
+  },
   socialLinks: [
     { type: 'facebook', label: 'Facebook', href: '#' },
     { type: 'instagram', label: 'Instagram', href: '#' },
@@ -174,6 +213,21 @@ export function mapFooterToConfig(footer: Footer | null | undefined): FooterConf
         .filter((link): link is FooterSocialLink => link !== null)
     : footerConfig.socialLinks;
 
+  const informationItems = footer.ForInformation?.Items?.length
+    ? footer.ForInformation.Items.map((item) => ({
+        title: item.Title,
+        subtitle: item.Subtitle?.trim() || undefined,
+        href: item.URL,
+        openInNewTab: item.openinnewtab,
+        iconKey: item.IconKey,
+      }))
+    : footerConfig.informationSection.items;
+
+  const informationSection: FooterInformationSectionData = {
+    title: footer.ForInformation?.Title || footerConfig.informationSection.title,
+    items: informationItems,
+  };
+
   return {
     logo: {
       src: toAbsoluteMediaUrl(footer.FooterLogo?.url) || footerConfig.logo.src,
@@ -188,13 +242,41 @@ export function mapFooterToConfig(footer: Footer | null | undefined): FooterConf
     linkGroups,
     contactTitle: footer.ContactInfo?.Title || footerConfig.contactTitle,
     addressLines: splitAddressLines(footer.ContactInfo?.Address),
-    phones:
-      footer.ContactInfo?.PhoneNumber?.map((phone) => ({
-        label: phone.Label,
-        number: phone.Number,
-      })) || footerConfig.phones,
+    ...mapContactPhonesAndFax(footer.ContactInfo),
     email: footer.ContactInfo?.EmailAddress || footerConfig.email,
+    informationSection,
     socialLinks: socialLinks.length ? socialLinks : footerConfig.socialLinks,
     rightsText: footer.AllrightsreserveText || footerConfig.rightsText,
+  };
+}
+
+function isFaxLabel(label: string | null | undefined) {
+  return Boolean(label?.trim().toLowerCase().includes('fax'));
+}
+
+function mapContactPhonesAndFax(
+  contactInfo: Footer['ContactInfo'] | null | undefined
+): Pick<FooterConfig, 'phones' | 'fax'> {
+  if (!contactInfo?.PhoneNumber?.length && !contactInfo?.FaxNumber) {
+    return {
+      phones: footerConfig.phones,
+      fax: footerConfig.fax,
+    };
+  }
+
+  const phoneLines = contactInfo.PhoneNumber || [];
+  const faxFromField = contactInfo.FaxNumber?.trim() || '';
+  const faxFromPhones = phoneLines.find((phone) => isFaxLabel(phone.Label))?.Number?.trim() || '';
+
+  const phones = phoneLines
+    .filter((phone) => !isFaxLabel(phone.Label))
+    .map((phone) => ({
+      label: phone.Label?.trim() || '',
+      number: phone.Number,
+    }));
+
+  return {
+    phones: phones.length ? phones : footerConfig.phones,
+    fax: faxFromField || faxFromPhones || footerConfig.fax,
   };
 }

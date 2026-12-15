@@ -50,7 +50,7 @@ export default function FooterNewsletter({
           <div className="w-full grid items-center gap-6 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
             {/* Text */}
             <div className="space-y-3 text-center xl:text-left">
-              <h2 className="text-section-title font-bold leading-[1.2] text-white">
+              <h2 className="text-heading font-bold leading-snug text-white md:text-heading-lg">
                 {content.Title}
               </h2>
             </div>

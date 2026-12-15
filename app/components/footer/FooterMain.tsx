@@ -6,6 +6,7 @@ import Image from 'next/image';
 import type { FooterConfig } from './footerData';
 import FooterLinksColumn from './FooterLinksColumn';
 import FooterContact from './FooterContact';
+import FooterInformationColumn from './FooterInformationColumn';
 import FooterSocials from './FooterSocials';
 
 interface FooterMainProps {
@@ -47,7 +48,9 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
     contactTitle,
     addressLines,
     phones,
+    fax,
     email,
+    informationSection,
     socialLinks,
     rightsText,
   } = config;
@@ -111,32 +114,45 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
             </div>
           </div>
 
-          <div className="mt-4 ml-2 grid w-full max-w-[1080px] grid-cols-2 gap-x-4 gap-y-6 md:mt-6 md:ml-4 md:grid-cols-3 md:gap-x-12 md:gap-y-8 lg:mt-6 lg:ml-8 lg:grid-cols-3 lg:gap-x-0 lg:gap-y-5 xl:gap-x-0">
-            {linkGroups.map((group) => (
-              <FooterLinksColumn
+          <div className="mt-4 ml-2 grid w-full max-w-[980px] grid-cols-2 gap-x-4 gap-y-6 md:mt-6 md:ml-4 md:grid-cols-2 md:gap-x-8 md:gap-y-8 lg:mt-6 lg:ml-8 lg:mr-28 lg:max-w-[1040px] lg:grid-cols-4 lg:gap-x-0 lg:gap-y-5 xl:mr-32 xl:max-w-[1080px]">
+            {linkGroups.map((group, index) => (
+              <div
                 key={group.title}
-                title={group.title}
-                links={group.links}
-                locale={locale}
-              />
+                className={
+                  index === 0
+                    ? 'min-w-0 lg:pr-4'
+                    : 'min-w-0 lg:border-l lg:border-white/15 lg:px-4'
+                }
+              >
+                <FooterLinksColumn
+                  title={group.title}
+                  links={group.links}
+                  locale={locale}
+                />
+              </div>
             ))}
 
-            <div className="hidden items-start justify-end pr-4 md:flex lg:hidden">
-              <div className="pt-10">
-                <FooterSocials links={socialLinks} />
-              </div>
-            </div>
-
-            <div className="col-span-2 flex items-end justify-between md:col-span-3 lg:col-span-1">
-              <div className="w-full">
+            <div className="col-span-2 flex items-start justify-between md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:px-4">
+              <div className="w-full min-w-0">
                 <FooterContact
                   title={contactTitle}
                   addressLines={addressLines}
                   phones={phones}
+                  fax={fax}
                   email={email}
                 />
               </div>
               <div className="pb-1 md:hidden">
+                <FooterSocials links={socialLinks} />
+              </div>
+            </div>
+
+            <div className="col-span-2 min-w-0 md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:pl-4">
+              <FooterInformationColumn section={informationSection} locale={locale} />
+            </div>
+
+            <div className="hidden items-start justify-end pr-4 md:col-span-2 md:flex lg:hidden">
+              <div className="pt-4">
                 <FooterSocials links={socialLinks} />
               </div>
             </div>
@@ -148,7 +164,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
             </p>
             <div className="flex items-center gap-1">
               <span>Designed and Developed by</span>
-              <a href="http://graphics.lk/" className="hover:text-[#A1DF0A]" target="_blank">
+              <a href="https://graphics.lk/" className="hover:text-[#A1DF0A]" target="_blank">
                 Graphics.lk
               </a>
             </div>
