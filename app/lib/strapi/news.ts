@@ -16,6 +16,7 @@ export type NewsArticlesQueryOptions = {
   pageSize?: number;
   categorySlug?: string;
   featuredOnly?: boolean;
+  popupOnly?: boolean;
   includeParagraph?: boolean;
   sort?: string;
 };
@@ -82,6 +83,10 @@ export function buildNewsArticlesQuery(options: NewsArticlesQueryOptions = {}): 
 
   if (options.featuredOnly) {
     params.set('filters[isFeatured][$eq]', 'true');
+  }
+
+  if (options.popupOnly) {
+    params.set('filters[showAsPopup][$eq]', 'true');
   }
 
   return params.toString();
@@ -208,4 +213,19 @@ export async function getNewsCategories(locale: string = 'en'): Promise<NewsCate
     hasValue: (value) => value.length > 0,
     emptyValue: [],
   });
+}
+
+export async function getPopupNewsArticle(
+  locale: string = 'en'
+): Promise<NewsArticleEntity | null> {
+  const result = await getNewsArticles({
+    locale,
+    page: 1,
+    pageSize: 1,
+    popupOnly: true,
+    includeParagraph: true,
+    sort: 'publishedAt:desc',
+  });
+
+  return result.items[0] || null;
 }

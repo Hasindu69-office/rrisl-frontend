@@ -26,6 +26,7 @@ export interface NewsArticleEntity {
   featuredImage?: StrapiImage | null;
   gallelryImages?: StrapiImage[] | null;
   isFeatured?: boolean | null;
+  showAsPopup?: boolean | null;
   news_categories?: NewsCategory[] | null;
   createdAt?: string;
   updatedAt?: string;
