@@ -29,8 +29,8 @@ export default async function Footer() {
   };
 
   return (
-    <div className="-mt-[150px] md:-mt-[170px] lg:-mt-[180px]">
-      <div className="-mb-[160px] relative z-20">
+    <div className="-mt-[180px] md:-mt-[200px] lg:-mt-[220px]">
+      <div className="-mb-[100px] md:-mb-[110px] xl:-mb-[100px] relative z-30">
         <FooterNewsletter content={newsletterContent} locale={locale} />
       </div>
       <FooterMain config={config} locale={locale} />

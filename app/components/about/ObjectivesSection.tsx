@@ -11,11 +11,11 @@ import type { AboutObjectiveViewModel } from '@/app/lib/about/objectives';
 gsap.registerPlugin(ScrollTrigger);
 
 const desktopPositions: Record<string, string> = {
-  '01': 'left-[9%] top-[54%] w-[200px]',
-  '02': 'left-[21%] top-[29%] w-[220px]',
-  '03': 'left-1/2 top-[9%] w-[260px] -translate-x-1/2',
-  '04': 'right-[20%] top-[29%] w-[220px]',
-  '05': 'right-[6%] top-[56%] w-[240px]',
+  '01': 'left-[9%] top-[48%] w-[200px]',
+  '02': 'left-[21%] top-[26%] w-[220px]',
+  '03': 'left-1/2 top-[8%] w-[260px] -translate-x-1/2',
+  '04': 'right-[20%] top-[26%] w-[220px]',
+  '05': 'right-[6%] top-[50%] w-[240px]',
 };
 
 type Objective = {
@@ -217,7 +217,7 @@ export default function ObjectivesSection({
   return (
     <section
       ref={sectionRef}
-      className="relative overflow-hidden bg-white pb-20 pt-16 md:pb-24 md:pt-20 xl:mb-20 xl:overflow-visible xl:pb-0 xl:pt-24"
+      className="relative overflow-hidden bg-white pb-20 pt-16 md:pb-24 md:pt-20 xl:mb-0 xl:overflow-visible xl:pb-[110px] xl:pt-24"
     >
       <div className="absolute inset-0 z-0">
         <Image
@@ -230,7 +230,7 @@ export default function ObjectivesSection({
         <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.96)_0%,rgba(245,250,237,0.82)_28%,rgba(134,162,84,0.42)_60%,rgba(64,90,30,0.56)_100%)]" />
       </div>
 
-      <div className="container relative z-10 mx-auto px-4 mb-42 md:mb-48 lg:mb-20">
+      <div className="container relative z-10 mx-auto px-4 mb-42 md:mb-48 lg:mb-20 xl:mb-0">
         <div ref={introRef} className="text-center">
           <GradientTag
             text={eyebrow}

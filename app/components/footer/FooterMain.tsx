@@ -102,7 +102,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
         }}
       />
 
-      <div className="relative z-20 px-4 pb-6 pt-12 md:px-6 md:pb-8 md:pt-16 lg:px-4 lg:pt-[180px]">
+      <div className="relative z-20 px-4 pb-6 pt-12 md:px-6 md:pb-8 md:pt-16 lg:px-4 lg:pt-[120px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 md:gap-10">
           <div className="mt-16 flex flex-col items-center gap-4 text-center md:mt-12 lg:mt-0">
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
