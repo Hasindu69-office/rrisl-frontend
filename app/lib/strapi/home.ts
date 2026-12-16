@@ -17,7 +17,18 @@ function buildHomePageQuery(locale: string): string {
   params.set('populate[stats][populate]', '*');
   params.set('populate[aboutSection][populate]', '*');
   params.set('populate[industrysupportsection][populate][supporttheindustrysection]', 'true');
-  params.set('populate[industrysupportsection][populate][supporttheindustrycard]', 'true');
+  params.set(
+    'populate[industrysupportsection][populate][supporttheindustrycard][populate][image]',
+    'true'
+  );
+  params.set(
+    'populate[industrysupportsection][populate][supporttheindustrycard][populate][icon]',
+    'true'
+  );
+  params.set(
+    'populate[industrysupportsection][populate][supporttheindustrycard][populate][points]',
+    'true'
+  );
   params.set('populate[industrysupportsection][populate][backgroundImage]', 'true');
   params.set('populate[industrysupportsection][populate][plantimage]', 'true');
   params.set('populate[currentresearchsection][populate][sectionheader]', 'true');
