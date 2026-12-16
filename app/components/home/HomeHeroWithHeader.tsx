@@ -65,7 +65,7 @@ export default function HomeHeroWithHeader({
 
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % totalSlides);
-    }, 9000);
+    }, 12000);
 
     return () => clearInterval(interval);
   }, [totalSlides]);
