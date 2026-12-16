@@ -33,17 +33,17 @@ export default function FooterLinksColumn({
 }: FooterLinksColumnProps) {
   return (
     <div>
-      <h3 className="text-body-lg font-semibold text-white md:text-heading-sm lg:text-heading">
+      <h3 className="text-body-sm font-semibold tracking-wide text-white md:text-body">
         {title}
       </h3>
-      <ul className="mt-3 space-y-1.5 text-white md:mt-4 md:space-y-2.5 lg:mt-5">
+      <ul className="mt-4 space-y-2.5 md:mt-5 md:space-y-3">
         {links.map((link) => (
           <li key={link.label}>
             <Link
               href={getLocalizedUrl(link.href, locale) || '#'}
               target={link.openInNewTab ? '_blank' : undefined}
               rel={link.openInNewTab ? 'noreferrer' : undefined}
-              className="text-caption font-normal text-white transition-colors hover:text-[#A1DF0A] md:text-body-sm lg:text-body"
+              className="text-body-sm font-normal leading-relaxed text-white/85 transition-colors hover:text-[#A1DF0A]"
             >
               {link.label}
             </Link>

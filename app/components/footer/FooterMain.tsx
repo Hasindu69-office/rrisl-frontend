@@ -114,14 +114,14 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
             </div>
           </div>
 
-          <div className="mt-4 ml-2 grid w-full max-w-[980px] grid-cols-2 gap-x-4 gap-y-6 md:mt-6 md:ml-4 md:grid-cols-2 md:gap-x-8 md:gap-y-8 lg:mt-6 lg:ml-8 lg:mr-28 lg:max-w-[1040px] lg:grid-cols-4 lg:gap-x-0 lg:gap-y-5 xl:mr-32 xl:max-w-[1080px]">
+          <div className="mx-auto mt-4 grid w-full max-w-[920px] grid-cols-2 gap-x-6 gap-y-8 md:mt-6 md:max-w-[980px] md:gap-x-10 md:gap-y-10 lg:mt-8 lg:max-w-[1080px] lg:grid-cols-4 lg:gap-x-0 lg:gap-y-6 xl:max-w-[1120px]">
             {linkGroups.map((group, index) => (
               <div
                 key={group.title}
                 className={
                   index === 0
-                    ? 'min-w-0 lg:pr-4'
-                    : 'min-w-0 lg:border-l lg:border-white/15 lg:px-4'
+                    ? 'min-w-0 lg:pr-5'
+                    : 'min-w-0 lg:border-l lg:border-white/15 lg:px-5'
                 }
               >
                 <FooterLinksColumn
@@ -132,7 +132,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
               </div>
             ))}
 
-            <div className="col-span-2 flex items-start justify-between md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:px-4">
+            <div className="col-span-2 flex items-start justify-between md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:px-5">
               <div className="w-full min-w-0">
                 <FooterContact
                   title={contactTitle}
@@ -147,12 +147,12 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
               </div>
             </div>
 
-            <div className="col-span-2 min-w-0 md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:pl-4">
+            <div className="col-span-2 min-w-0 md:col-span-1 lg:col-span-1 lg:border-l lg:border-white/15 lg:px-5">
               <FooterInformationColumn section={informationSection} locale={locale} />
             </div>
 
-            <div className="hidden items-start justify-end pr-4 md:col-span-2 md:flex lg:hidden">
-              <div className="pt-4">
+            <div className="hidden items-start justify-center md:col-span-2 md:flex lg:hidden">
+              <div className="pt-2">
                 <FooterSocials links={socialLinks} />
               </div>
             </div>

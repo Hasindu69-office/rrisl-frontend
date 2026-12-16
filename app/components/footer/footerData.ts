@@ -154,7 +154,7 @@ function splitAddressLines(address: string | null | undefined): string[] {
   }
 
   return address
-    .split(/\r?\n|,/)
+    .split(/\r?\n/)
     .map((line) => line.trim())
     .filter(Boolean);
 }
