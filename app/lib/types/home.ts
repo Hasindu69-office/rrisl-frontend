@@ -102,12 +102,22 @@ export interface HomePageStat {
   label: string;
 }
 
+export interface IndustrySupportPoint {
+  id: number;
+  point: string;
+}
+
 export interface IndustrySupportCard {
   id: number;
   title: string;
   description: string;
   sortorder?: number | null;
   url?: string | null;
+  showbutton?: boolean | null;
+  showpoints?: boolean | null;
+  points?: IndustrySupportPoint[] | null;
+  image?: StrapiImage | null;
+  icon?: StrapiImage | null;
 }
 
 export interface IndustrySupportSection {
