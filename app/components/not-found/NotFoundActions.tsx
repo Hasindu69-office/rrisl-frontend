@@ -17,34 +17,35 @@ export default function NotFoundActions({
   const homeHref = addLocaleToUrl('/', locale);
   const contactHref = addLocaleToUrl('/contact', locale);
 
+  const buttonClassName =
+    '!inline-flex w-full shrink-0 items-center justify-center !whitespace-nowrap px-6 py-3 sm:w-auto sm:min-w-[11rem] sm:px-7';
+
   return (
-    <div className="flex w-full max-w-[28rem] flex-col items-stretch gap-3 sm:max-w-[34rem] sm:flex-row sm:justify-center">
+    <div className="flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center sm:gap-4">
       <Link
         href={homeHref}
         aria-label="Go back to the RRISL home page"
-        className="flex w-full sm:flex-1 md:w-auto md:flex-none"
+        className="flex w-full sm:w-auto"
       >
-        <Button
-          variant="primary"
-          className="!flex w-full min-w-0 items-center justify-center gap-2 px-5 py-3 text-center leading-tight sm:min-h-[56px] sm:px-6 md:min-w-[178px] xl:!w-[200px]"
-        >
-          <Home className="h-4 w-4" />
-          {homeLabel}
+        <Button variant="primary" className={buttonClassName}>
+          <span className="inline-flex items-center justify-center gap-2">
+            <Home className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{homeLabel}</span>
+          </span>
         </Button>
       </Link>
 
       <Link
         href={contactHref}
         aria-label="Go to the RRISL contact page"
-        className="flex w-full sm:flex-1 md:w-auto md:flex-none"
+        className="flex w-full sm:w-auto"
       >
-        <Button
-          variant="outline"
-          className="!flex w-full min-w-0 items-center justify-center gap-2 px-5 py-3 text-center leading-tight sm:min-h-[56px] sm:px-6 md:min-w-[178px] xl:!w-[200px]"
-        >
-          <Mail className="h-4 w-4" />
-          {contactLabel}
-          <ArrowRight className="h-4 w-4" />
+        <Button variant="outline" className={buttonClassName}>
+          <span className="inline-flex items-center justify-center gap-2">
+            <Mail className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{contactLabel}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden />
+          </span>
         </Button>
       </Link>
     </div>
