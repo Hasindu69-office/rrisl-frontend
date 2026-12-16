@@ -111,7 +111,7 @@ function InformationItemLink({
     item.href.startsWith('tel:') || item.href.startsWith('mailto:');
   const openInNewTab = Boolean(item.openInNewTab) && !isProtocolLink;
   const className =
-    'group flex w-full items-center gap-2.5 rounded-lg border border-white/20 bg-black/55 px-3 py-2 backdrop-blur-[2px] transition-colors hover:border-[#A1DF0A] hover:bg-black/65 hover:text-[#A1DF0A] md:gap-3 md:px-3 md:py-2.5';
+    'group flex w-full items-center gap-2.5 rounded-lg border border-white/20 px-3 py-2 transition-colors hover:border-[#A1DF0A]/hover:text-[#A1DF0A] md:gap-3 md:px-3 md:py-2.5';
 
   const content = (
     <>
