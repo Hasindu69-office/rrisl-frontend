@@ -92,7 +92,17 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
         </div>
       </div>
 
-      <div className="relative z-10 px-4 pb-6 pt-12 md:px-6 md:pb-8 md:pt-16 lg:px-4 lg:pt-[180px]">
+      {/* Diagonal readability overlay: darker at bottom-right, lighter toward center */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[11] hidden lg:block"
+        style={{
+          background:
+            'linear-gradient(to top left, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.58) 28%, rgba(0,0,0,0.28) 52%, rgba(0,0,0,0) 72%)',
+        }}
+      />
+
+      <div className="relative z-20 px-4 pb-6 pt-12 md:px-6 md:pb-8 md:pt-16 lg:px-4 lg:pt-[180px]">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-8 md:gap-10">
           <div className="mt-16 flex flex-col items-center gap-4 text-center md:mt-12 lg:mt-0">
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
