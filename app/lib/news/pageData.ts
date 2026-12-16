@@ -23,6 +23,8 @@ export interface NewsArticle {
     alt: string;
   }>;
   isFeatured: boolean;
+  showAsPopup: boolean;
+  documentId?: string;
 }
 
 export interface NewsPageLabels {
@@ -206,6 +208,8 @@ export function mapNewsArticle(article: NewsArticleEntity | null | undefined): N
     featuredImageAlt,
     galleryImages,
     isFeatured: article?.isFeatured === true,
+    showAsPopup: article?.showAsPopup === true,
+    documentId: article?.documentId?.trim() || undefined,
   };
 }
 

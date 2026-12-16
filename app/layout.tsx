@@ -6,6 +6,7 @@ import LocaleUpdater from "./components/ui/LocaleUpdater";
 import Footer from "./components/footer/Footer";
 import RecaptchaProvider from "./components/recaptcha/RecaptchaProvider";
 import GoogleAnalytics from "./components/analytics/GoogleAnalytics";
+import NewsPopupBlock from "./components/news/NewsPopupBlock";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
@@ -49,6 +50,9 @@ export default function RootLayout({
               </Suspense>
             </div>
           </div>
+          <Suspense fallback={null}>
+            <NewsPopupBlock />
+          </Suspense>
         </RecaptchaProvider>
         <GoogleAnalytics />
       </body>
