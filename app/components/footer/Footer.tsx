@@ -29,7 +29,7 @@ export default async function Footer() {
   };
 
   return (
-    <div className="-mt-[180px] md:-mt-[200px] lg:-mt-[220px]">
+    <div className="rrisl-footer-content -mt-[180px] md:-mt-[200px] lg:-mt-[220px]">
       <div className="-mb-[100px] md:-mb-[110px] xl:-mb-[100px] relative z-30">
         <FooterNewsletter content={newsletterContent} locale={locale} />
       </div>

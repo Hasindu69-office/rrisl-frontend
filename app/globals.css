@@ -130,6 +130,19 @@ main:has(.rrisl-not-found-page) + .rrisl-site-footer {
   display: none;
 }
 
+/* Let the stacked newsletter follow the homepage quick links in normal flow. */
+@media (width < 80rem) {
+  main:has(.rrisl-home-quick-links) + .rrisl-site-footer .rrisl-footer-content {
+    margin-top: 0;
+  }
+}
+
+@media (width < 48rem) {
+  main:has(.rrisl-senior-management-page) + .rrisl-site-footer .rrisl-footer-content {
+    margin-top: 0;
+  }
+}
+
 /* Ensure no white background shows through */
 html {
   background: #000;

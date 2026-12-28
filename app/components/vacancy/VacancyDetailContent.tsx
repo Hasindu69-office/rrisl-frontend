@@ -19,6 +19,10 @@ function VacancySectionList({
   title: string;
   items: string[];
 }) {
+  if (items.length === 0) {
+    return null;
+  }
+
   return (
     <section className="mt-10" data-vacancy-detail-reveal>
       <h2 className="text-[24px] font-semibold text-[#111827]">{title}</h2>

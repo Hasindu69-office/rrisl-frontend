@@ -188,7 +188,7 @@ export default async function Home() {
       </div>
 
       {/* Home Quick Links Section */}
-      <div className="mb-36 md:mb-44 lg:mb-[210px]">
+      <div className="rrisl-home-quick-links mb-0 xl:mb-[210px]">
         <HomeQuickLinksSection section={quickLinksSection} />
       </div>
 
