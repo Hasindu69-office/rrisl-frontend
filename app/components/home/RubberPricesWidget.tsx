@@ -29,6 +29,7 @@ const focusRing =
  */
 export default function RubberPricesWidget({ widget }: RubberPricesWidgetProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [isNewsletterVisible, setIsNewsletterVisible] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(
     widget?.entries[0]?.id ?? null
@@ -105,6 +106,37 @@ export default function RubberPricesWidget({ widget }: RubberPricesWidgetProps) 
   }, [clearViewerCloseTimer]);
 
   useEffect(() => {
+    const footer = document.querySelector('.rrisl-site-footer');
+    if (!footer) return;
+
+    let observedNewsletter: Element | null = null;
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      setIsNewsletterVisible(entry.isIntersecting);
+    });
+
+    const observeNewsletter = () => {
+      const newsletter = footer.querySelector('section[aria-label="Newsletter subscription"]');
+      if (newsletter === observedNewsletter) return;
+      intersectionObserver.disconnect();
+      observedNewsletter = newsletter;
+      if (newsletter) {
+        intersectionObserver.observe(newsletter);
+      } else {
+        setIsNewsletterVisible(false);
+      }
+    };
+
+    observeNewsletter();
+    const mutationObserver = new MutationObserver(observeNewsletter);
+    mutationObserver.observe(footer, { childList: true, subtree: true });
+
+    return () => {
+      mutationObserver.disconnect();
+      intersectionObserver.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (unmountTimerRef.current !== null) {
         window.clearTimeout(unmountTimerRef.current);
@@ -163,7 +195,9 @@ export default function RubberPricesWidget({ widget }: RubberPricesWidgetProps) 
     <>
       <div
         ref={containerRef}
-        className="fixed bottom-4 right-4 z-[170] flex max-w-[calc(100vw-2rem)] flex-col items-end gap-3 md:bottom-6 md:right-6"
+        className={`fixed bottom-4 right-4 z-[170] max-w-[calc(100vw-2rem)] flex-col items-end gap-3 md:bottom-6 md:right-6 ${
+          isNewsletterVisible && !isMounted ? 'hidden md:flex' : 'flex'
+        }`}
       >
         {isMounted ? (
           <section

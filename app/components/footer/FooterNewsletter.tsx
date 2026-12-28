@@ -85,7 +85,7 @@ export default function FooterNewsletter({
                   type="submit"
                   variant="outline"
                   disabled={isSubmitting || isSuccess}
-                  className="!w-full !max-w-[200px] !mx-auto !h-14 !rounded-[50px] border-[#2E7D32] text-[#2E7D32] bg-white hover:bg-[#2E7D32] hover:text-white disabled:cursor-default disabled:opacity-80 text-base font-bold shadow-md"
+                  className="!w-full !max-w-full md:!max-w-[280px] !mx-auto !h-14 !rounded-[50px] border-[#2E7D32] text-[#2E7D32] bg-white hover:bg-[#2E7D32] hover:text-white disabled:cursor-default disabled:opacity-80 text-base font-bold shadow-md"
                 >
                   {submitLabel}
                 </Button>

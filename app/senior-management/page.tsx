@@ -22,7 +22,7 @@ export default async function SeniorManagementPage() {
   );
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] pb-36 md:pb-40 lg:pb-44">
+    <div className="rrisl-senior-management-page min-h-screen bg-[#FFFFFF] pb-6 md:pb-40 lg:pb-44">
       <PageHero
         title={viewModel.hero.title}
         breadcrumbItems={viewModel.hero.breadcrumbItems}
