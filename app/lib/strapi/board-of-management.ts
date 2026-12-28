@@ -64,10 +64,55 @@ export async function getManagementBoardPage(
   });
 }
 
+async function getLocalizedBoardMembers(locale: string): Promise<BoardMember[]> {
+  const [english, localized] = await Promise.allSettled([
+    fetchBoardMembers('en', 'Member Board'),
+    fetchBoardMembers(locale, 'Member Board'),
+  ]);
+
+  if (english.status === 'rejected') {
+    console.error('Error fetching English board members:', english.reason);
+  }
+  if (localized.status === 'rejected') {
+    console.error(`Error fetching board members (${locale}):`, localized.reason);
+  }
+
+  if (english.status === 'rejected') {
+    return localized.status === 'fulfilled' ? localized.value : [];
+  }
+
+  const translations = localized.status === 'fulfilled' ? localized.value : [];
+  const byDocumentId = new Map(
+    translations
+      .filter((member) => member.documentId)
+      .map((member) => [member.documentId, member])
+  );
+
+  return english.value.map((member) => {
+    const translation =
+      byDocumentId.get(member.documentId) ||
+      (member.slug ? translations.find((item) => item.slug === member.slug) : undefined);
+
+    if (!translation) return member;
+
+    return {
+      ...member,
+      ...translation,
+      ProfileImage: translation.ProfileImage || member.ProfileImage,
+      ImageAlt: translation.ImageAlt || member.ImageAlt,
+      DisplayOrder: member.DisplayOrder,
+    };
+  });
+}
+
 export async function getBoardMembers(
   memberType: BoardMember['MemberType'],
   locale: string = 'en'
 ): Promise<BoardMember[]> {
+  if (memberType === 'Member Board' && locale && locale !== 'en') {
+    return getLocalizedBoardMembers(locale);
+  }
+
   return withLocaleFallback({
     locale,
     label: `board members (${memberType})`,
