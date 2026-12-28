@@ -1,4 +1,4 @@
-export type RecaptchaAction = 'newsletter' | 'contact' | 'vacancy';
+export type RecaptchaAction = 'newsletter' | 'contact';
 
 export type GrecaptchaClient = {
   ready: (callback: () => void) => void;

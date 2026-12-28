@@ -1,12 +1,8 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import { BriefcaseBusiness, Check, Clock3, MapPin, WalletCards } from 'lucide-react';
-import Button from '@/app/components/ui/Button';
-import VacancyApplicationForm from './VacancyApplicationForm';
 import VacancyAttachmentLink from './VacancyAttachmentLink';
 import VacancyOverviewPanel from './VacancyOverviewPanel';
 import type {
-  VacancyDetailLabelsViewModel,
   VacancyDetailViewModel,
   VacancyLabelsViewModel,
 } from '@/app/lib/vacancy/pageData';
@@ -14,7 +10,6 @@ import type {
 interface VacancyDetailContentProps {
   job: VacancyDetailViewModel;
   labels: VacancyLabelsViewModel;
-  detailLabels: VacancyDetailLabelsViewModel;
 }
 
 function VacancySectionList({
@@ -42,7 +37,6 @@ function VacancySectionList({
 export default function VacancyDetailContent({
   job,
   labels,
-  detailLabels,
 }: VacancyDetailContentProps) {
   const metaItems = [
     {
@@ -70,7 +64,7 @@ export default function VacancyDetailContent({
   return (
     <div className="min-w-0">
       <div
-        className="flex flex-col gap-6 border-b border-[#E5E7EB] pb-8 lg:flex-row lg:items-start lg:justify-between"
+        className="flex flex-col gap-6 border-b border-[#E5E7EB] pb-8"
         data-vacancy-detail-reveal
       >
         <div className="min-w-0 flex-1">
@@ -105,21 +99,6 @@ export default function VacancyDetailContent({
             ))}
           </div>
         </div>
-
-        <Link
-          href="#apply-form"
-          className="hidden lg:inline-flex"
-          aria-label={`Apply for ${job.title}`}
-        >
-          <Button
-            type="button"
-            variant="primary"
-            size="sm"
-            className="min-h-[46px] !rounded-[7px] px-8 text-sm font-semibold"
-          >
-            {labels.applyJobLabel}
-          </Button>
-        </Link>
       </div>
 
       <div className="mt-8 lg:hidden" data-vacancy-detail-reveal>
@@ -150,19 +129,6 @@ export default function VacancyDetailContent({
           />
         </div>
       ) : null}
-      <div data-vacancy-detail-reveal>
-        <VacancyApplicationForm
-          contactNumberLabel={labels.contactNumberLabel}
-          cvLabel={labels.cvLabel}
-          emailLabel={labels.emailLabel}
-          fullNameLabel={labels.fullNameLabel}
-          heading={labels.applyFormTitle}
-          jobTitle={job.title}
-          slug={job.slug}
-          submitLabel={labels.submitLabel}
-          validationLabels={detailLabels.validationLabels}
-        />
-      </div>
     </div>
   );
 }
