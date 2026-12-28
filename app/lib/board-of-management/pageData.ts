@@ -55,8 +55,8 @@ const BOARD_PAGE_FALLBACK: BoardOfManagementPageViewModel = {
     part1: 'In',
     part2: ' Attendance',
   },
-  emptyStateTitle: 'There is no members uploaded at the moment.',
-  emptyStateDescription: 'Please check back later for upcoming board member updates.',
+  emptyStateTitle: 'There is no in attendance members at the moment.',
+  emptyStateDescription: 'Please check back later for updates.',
   boardMembers: [],
   attendanceMembers: [],
 };
