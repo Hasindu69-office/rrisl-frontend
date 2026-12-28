@@ -4,9 +4,8 @@ import PageHero from '../../components/shared/PageHero';
 import VacancyDetailAnimatedLayout from '../../components/vacancy/VacancyDetailAnimatedLayout';
 import VacancyDetailContent from '../../components/vacancy/VacancyDetailContent';
 import VacancyOverviewPanel from '../../components/vacancy/VacancyOverviewPanel';
-import { getVacancyBySlug, getVacancyDetailsPage, getVacancyPage } from '../../lib/strapi';
+import { getVacancyBySlug, getVacancyPage } from '../../lib/strapi';
 import {
-  mapVacancyDetailLabelsData,
   mapVacancyPageData,
   mapVacancyToDetailViewModel,
 } from '../../lib/vacancy/pageData';
@@ -38,12 +37,10 @@ export default async function VacancyDetailPage({
   params,
 }: VacancyDetailPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
-  const [vacancy, vacancyPage, fallbackPage, vacancyDetailsPage, fallbackDetailsPage] = await Promise.all([
+  const [vacancy, vacancyPage, fallbackPage] = await Promise.all([
     getVacancyBySlug(slug, locale),
     getVacancyPage(locale),
     locale === 'en' ? Promise.resolve(null) : getVacancyPage('en'),
-    getVacancyDetailsPage(locale),
-    locale === 'en' ? Promise.resolve(null) : getVacancyDetailsPage('en'),
   ]);
 
   if (!vacancy) {
@@ -51,7 +48,6 @@ export default async function VacancyDetailPage({
   }
 
   const pageData = mapVacancyPageData(vacancyPage, fallbackPage);
-  const detailLabels = mapVacancyDetailLabelsData(vacancyDetailsPage, fallbackDetailsPage);
   const job = mapVacancyToDetailViewModel(vacancy);
   const detailBreadcrumbItems = [
     ...pageData.hero.breadcrumbItems.map((item, index, items) =>
@@ -78,7 +74,7 @@ export default async function VacancyDetailPage({
       <section className="mb-72 bg-white px-4 py-12 md:px-6 md:py-16 lg:px-36 lg:py-20">
         <VacancyDetailAnimatedLayout>
           <div data-vacancy-detail-column>
-            <VacancyDetailContent job={job} labels={pageData.labels} detailLabels={detailLabels} />
+            <VacancyDetailContent job={job} labels={pageData.labels} />
           </div>
           <div
             className="hidden self-start lg:sticky lg:top-2 lg:block"

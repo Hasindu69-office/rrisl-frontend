@@ -1,13 +1,11 @@
 import type {
   Department,
-  ValidationLabels,
   Vacancy,
-  VacancyDetailsPage,
   VacancyListBlock,
   VacancyPage,
   VacancyState,
 } from '../types';
-import { fetchStrapi, getStrapiUrl, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
+import { fetchStrapi, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
 
 type DepartmentRecord = Partial<Department> & {
   id?: number;
@@ -17,11 +15,6 @@ type DepartmentRecord = Partial<Department> & {
 type VacancyPageRecord = Partial<VacancyPage> & {
   id?: number;
   attributes?: Partial<VacancyPage>;
-};
-
-type VacancyDetailsPageRecord = Partial<VacancyDetailsPage> & {
-  id?: number;
-  attributes?: Partial<VacancyDetailsPage>;
 };
 
 type VacancyRecord = Partial<Vacancy> & {
@@ -52,15 +45,6 @@ export interface VacancyQueryOptions {
   pageSize?: number;
   state?: VacancyState;
 }
-
-export type CreateVacancyApplicationInput = {
-  slug: string;
-  fullname: string;
-  email: string;
-  contactnumber: string;
-  cv: File;
-  recaptchaToken: string;
-};
 
 interface VacancyResponseMeta {
   pagination?: Partial<VacancyPagination>;
@@ -146,20 +130,6 @@ function buildVacancyPageQuery(locale: string): string {
   return params.toString();
 }
 
-function buildVacancyDetailsPageQuery(locale: string): string {
-  const params = new URLSearchParams();
-
-  if (locale && locale !== 'en') {
-    params.set('locale', locale);
-  }
-
-  params.set('populate[fullnamelabels]', 'true');
-  params.set('populate[emaillabels]', 'true');
-  params.set('populate[contactnumberlabels]', 'true');
-
-  return params.toString();
-}
-
 function buildVacancyDepartmentsQuery(locale: string): string {
   const params = new URLSearchParams();
 
@@ -240,19 +210,12 @@ function mapVacancyPageRecord(record: VacancyPageRecord | null | undefined, loca
     searchbuttonlabel: attributes.searchbuttonlabel || record.searchbuttonlabel,
     searchcategorylabel: attributes.searchcategorylabel || record.searchcategorylabel,
     jobdetailslabel: attributes.jobdetailslabel || record.jobdetailslabel,
-    applyjoblabel: attributes.applyjoblabel || record.applyjoblabel,
     overviewtitle: attributes.overviewtitle || record.overviewtitle,
     descriptiontitle: attributes.descriptiontitle || record.descriptiontitle,
     responsibilitiestitle: attributes.responsibilitiestitle || record.responsibilitiestitle,
     skillstitle: attributes.skillstitle || record.skillstitle,
     downloadnoticetitle: attributes.downloadnoticetitle || record.downloadnoticetitle,
     downloadbuttonlabel: attributes.downloadbuttonlabel || record.downloadbuttonlabel,
-    applyformtitle: attributes.applyformtitle || record.applyformtitle,
-    fullnamelabel: attributes.fullnamelabel || record.fullnamelabel,
-    emaillabel: attributes.emaillabel || record.emaillabel,
-    contactnumberlabel: attributes.contactnumberlabel || record.contactnumberlabel,
-    cvlabel: attributes.cvlabel || record.cvlabel,
-    submitlabel: attributes.submitlabel || record.submitlabel,
     jobtitlelabel: attributes.jobtitlelabel || record.jobtitlelabel,
     jobtypelabel: attributes.jobtypelabel || record.jobtypelabel,
     categorylabel: attributes.categorylabel || record.categorylabel,
@@ -260,42 +223,6 @@ function mapVacancyPageRecord(record: VacancyPageRecord | null | undefined, loca
     degreelabel: attributes.degreelabel || record.degreelabel,
     offeredsalarylabel: attributes.offeredsalarylabel || record.offeredsalarylabel,
     locationlabel: attributes.locationlabel || record.locationlabel,
-  };
-}
-
-function mapValidationLabels(component: unknown): ValidationLabels | null {
-  return normalizeRelation<ValidationLabels>(component);
-}
-
-function mapVacancyDetailsPageRecord(
-  record: VacancyDetailsPageRecord | null | undefined,
-  locale: string
-): VacancyDetailsPage | null {
-  if (!record) {
-    return null;
-  }
-
-  const attributes = record.attributes || record;
-
-  return {
-    id: record.id || attributes.id || 0,
-    documentId: record.documentId || attributes.documentId,
-    createdAt: attributes.createdAt || record.createdAt,
-    updatedAt: attributes.updatedAt || record.updatedAt,
-    publishedAt: attributes.publishedAt || record.publishedAt,
-    locale: attributes.locale || record.locale || locale,
-    fullnamelabels: mapValidationLabels(attributes.fullnamelabels || record.fullnamelabels),
-    emaillabels: mapValidationLabels(attributes.emaillabels || record.emaillabels),
-    contactnumberlabels: mapValidationLabels(
-      attributes.contactnumberlabels || record.contactnumberlabels
-    ),
-    cvrequiredvalidationlabel:
-      attributes.cvrequiredvalidationlabel || record.cvrequiredvalidationlabel,
-    cvtypevalidationlabel: attributes.cvtypevalidationlabel || record.cvtypevalidationlabel,
-    cvemptyfilelabels: attributes.cvemptyfilelabels || record.cvemptyfilelabels,
-    submitsuccessmessage: attributes.submitsuccessmessage || record.submitsuccessmessage,
-    applicationerrormessage:
-      attributes.applicationerrormessage || record.applicationerrormessage,
   };
 }
 
@@ -361,29 +288,6 @@ export async function getVacancyPage(locale: string = 'en'): Promise<VacancyPage
     locale,
     label: 'vacancy page',
     fetcher: fetchVacancyPage,
-    hasValue: (value) => value !== null,
-    emptyValue: null,
-  });
-}
-
-async function fetchVacancyDetailsPage(locale: string): Promise<VacancyDetailsPage | null> {
-  const queryString = buildVacancyDetailsPageQuery(locale);
-  const url = queryString
-    ? `/api/vacancy-details-page?${queryString}`
-    : '/api/vacancy-details-page';
-  const response = await fetchStrapi<unknown>(url);
-  const page = unwrapSingleEntity<VacancyDetailsPageRecord>(response);
-
-  return mapVacancyDetailsPageRecord(page, locale);
-}
-
-export async function getVacancyDetailsPage(
-  locale: string = 'en'
-): Promise<VacancyDetailsPage | null> {
-  return withLocaleFallback({
-    locale,
-    label: 'vacancy details page',
-    fetcher: fetchVacancyDetailsPage,
     hasValue: (value) => value !== null,
     emptyValue: null,
   });
@@ -482,70 +386,6 @@ export async function getVacancyBySlug(
 export {
   buildVacancyBySlugQuery,
   buildVacancyDepartmentsQuery,
-  buildVacancyDetailsPageQuery,
   buildVacanciesQuery,
   buildVacancyPageQuery,
 };
-
-export async function createVacancyApplication(
-  payload: CreateVacancyApplicationInput
-): Promise<{ message?: string; vacancyTitle?: string }> {
-  const url = getStrapiUrl(`/api/vacancies/${encodeURIComponent(payload.slug)}/apply`);
-  const formData = new FormData();
-
-  formData.set('fullname', payload.fullname);
-  formData.set('email', payload.email);
-  formData.set('contactnumber', payload.contactnumber);
-  formData.set('cv', payload.cv);
-  formData.set('recaptchaToken', payload.recaptchaToken);
-
-  const response = await fetch(url, {
-    method: 'POST',
-    body: formData,
-  });
-
-  const responseText = await response.text().catch(() => '');
-  let parsedBody: {
-    data?: {
-      message?: string;
-      vacancyTitle?: string;
-    };
-    message?: string;
-    error?: {
-      message?: string;
-      details?: {
-        errors?: Array<{
-          message?: string;
-        }>;
-      };
-    };
-  } | null = null;
-
-  if (responseText) {
-    try {
-      parsedBody = JSON.parse(responseText);
-    } catch {
-      parsedBody = null;
-    }
-  }
-
-  if (!response.ok) {
-    const fieldError = parsedBody?.error?.details?.errors?.[0]?.message;
-    const apiMessage =
-      fieldError ||
-      parsedBody?.error?.message ||
-      parsedBody?.message ||
-      'Failed to submit vacancy application.';
-    const errorMessage = /verification failed|recaptcha|captcha/i.test(apiMessage)
-      ? 'Verification failed. Please try again.'
-      : apiMessage;
-
-    console.error(
-      `[Strapi API] Error ${response.status} ${response.statusText} for ${url}`,
-      responseText
-    );
-    throw new Error(errorMessage);
-  }
-
-  return parsedBody?.data || {};
-}

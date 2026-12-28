@@ -1,6 +1,6 @@
 import type { BreadcrumbItem } from '@/app/components/shared/Breadcrumb';
 import { getStrapiMediaUrl, getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
-import type { Department, ValidationLabels, Vacancy, VacancyDetailsPage, VacancyPage } from '@/app/lib/types';
+import type { Department, Vacancy, VacancyPage } from '@/app/lib/types';
 
 export interface VacancyHeroViewModel {
   title: string;
@@ -18,19 +18,12 @@ export interface VacancyLabelsViewModel {
   searchButtonLabel: string;
   searchCategoryLabel: string;
   jobDetailsLabel: string;
-  applyJobLabel: string;
   overviewTitle: string;
   descriptionTitle: string;
   responsibilitiesTitle: string;
   skillsTitle: string;
   downloadNoticeTitle: string;
   downloadButtonLabel: string;
-  applyFormTitle: string;
-  fullNameLabel: string;
-  emailLabel: string;
-  contactNumberLabel: string;
-  cvLabel: string;
-  submitLabel: string;
   overviewItemLabels: {
     category: string;
     degree: string;
@@ -39,25 +32,6 @@ export interface VacancyLabelsViewModel {
     jobType: string;
     location: string;
     offeredSalary: string;
-  };
-}
-
-export interface VacancyValidationLabelGroupViewModel {
-  requiredLabel: string;
-  minimumCharacterLabel: string;
-  maximumCharactersLabel: string;
-}
-
-export interface VacancyDetailLabelsViewModel {
-  validationLabels: {
-    fullName: VacancyValidationLabelGroupViewModel;
-    email: VacancyValidationLabelGroupViewModel;
-    contactNumber: VacancyValidationLabelGroupViewModel;
-    cvRequired: string;
-    cvType: string;
-    cvEmptyFile: string;
-    submitSuccessMessage: string;
-    applicationErrorMessage: string;
   };
 }
 
@@ -110,19 +84,12 @@ const VACANCY_PAGE_FALLBACK: VacancyPageViewModel = {
     searchButtonLabel: 'Search Job',
     searchCategoryLabel: 'Select Category',
     jobDetailsLabel: 'Job Details',
-    applyJobLabel: 'Apply Job',
     overviewTitle: 'Job Overview',
     descriptionTitle: 'Job Description',
     responsibilitiesTitle: 'Responsibilities',
     skillsTitle: 'Skills',
     downloadNoticeTitle: 'Download Vacancy Notice',
     downloadButtonLabel: 'Download PDF',
-    applyFormTitle: 'Apply For This Role',
-    fullNameLabel: 'Full Name',
-    emailLabel: 'Email',
-    contactNumberLabel: 'Contact Number',
-    cvLabel: 'Upload Your CV',
-    submitLabel: 'Send Application',
     overviewItemLabels: {
       category: 'Category',
       degree: 'Education',
@@ -136,31 +103,6 @@ const VACANCY_PAGE_FALLBACK: VacancyPageViewModel = {
   emptyState: {
     title: 'No vacancies found for this category.',
     description: 'Try another category to view more job postings.',
-  },
-};
-
-const VACANCY_DETAIL_LABELS_FALLBACK: VacancyDetailLabelsViewModel = {
-  validationLabels: {
-    fullName: {
-      requiredLabel: 'required',
-      minimumCharacterLabel: 'must be at least 3 characters.',
-      maximumCharactersLabel: 'cannot exceed 255 characters.',
-    },
-    email: {
-      requiredLabel: 'required',
-      minimumCharacterLabel: 'must be at least 3 characters.',
-      maximumCharactersLabel: 'cannot exceed 255 characters.',
-    },
-    contactNumber: {
-      requiredLabel: 'required',
-      minimumCharacterLabel: 'must be at least 3 characters.',
-      maximumCharactersLabel: 'cannot exceed 255 characters.',
-    },
-    cvRequired: 'CV file is required.',
-    cvType: 'CV must be a PDF, DOC, or DOCX file.',
-    cvEmptyFile: 'CV file is empty.',
-    submitSuccessMessage: 'Vacancy application submitted successfully.',
-    applicationErrorMessage: 'Unable to submit vacancy application.',
   },
 };
 
@@ -201,27 +143,6 @@ function getDepartmentLabel(department: Department | null | undefined): string {
   return department?.departmentname?.trim() || 'General';
 }
 
-function mapValidationLabelGroup(
-  localizedLabels: ValidationLabels | null | undefined,
-  fallbackLabels: ValidationLabels | null | undefined,
-  fallbackValues: VacancyValidationLabelGroupViewModel
-): VacancyValidationLabelGroupViewModel {
-  return {
-    requiredLabel:
-      localizedLabels?.requiredlabel ||
-      fallbackLabels?.requiredlabel ||
-      fallbackValues.requiredLabel,
-    minimumCharacterLabel:
-      localizedLabels?.minimumcharacterlabel ||
-      fallbackLabels?.minimumcharacterlabel ||
-      fallbackValues.minimumCharacterLabel,
-    maximumCharactersLabel:
-      localizedLabels?.maximumcharacterslabel ||
-      fallbackLabels?.maximumcharacterslabel ||
-      fallbackValues.maximumCharactersLabel,
-  };
-}
-
 export function mapVacancyPageData(
   localizedPage: VacancyPage | null | undefined,
   fallbackPage: VacancyPage | null | undefined
@@ -256,10 +177,6 @@ export function mapVacancyPageData(
         localizedPage?.jobdetailslabel ||
         fallbackPage?.jobdetailslabel ||
         VACANCY_PAGE_FALLBACK.labels.jobDetailsLabel,
-      applyJobLabel:
-        localizedPage?.applyjoblabel ||
-        fallbackPage?.applyjoblabel ||
-        VACANCY_PAGE_FALLBACK.labels.applyJobLabel,
       overviewTitle:
         localizedPage?.overviewtitle ||
         fallbackPage?.overviewtitle ||
@@ -284,30 +201,6 @@ export function mapVacancyPageData(
         localizedPage?.downloadbuttonlabel ||
         fallbackPage?.downloadbuttonlabel ||
         VACANCY_PAGE_FALLBACK.labels.downloadButtonLabel,
-      applyFormTitle:
-        localizedPage?.applyformtitle ||
-        fallbackPage?.applyformtitle ||
-        VACANCY_PAGE_FALLBACK.labels.applyFormTitle,
-      fullNameLabel:
-        localizedPage?.fullnamelabel ||
-        fallbackPage?.fullnamelabel ||
-        VACANCY_PAGE_FALLBACK.labels.fullNameLabel,
-      emailLabel:
-        localizedPage?.emaillabel ||
-        fallbackPage?.emaillabel ||
-        VACANCY_PAGE_FALLBACK.labels.emailLabel,
-      contactNumberLabel:
-        localizedPage?.contactnumberlabel ||
-        fallbackPage?.contactnumberlabel ||
-        VACANCY_PAGE_FALLBACK.labels.contactNumberLabel,
-      cvLabel:
-        localizedPage?.cvlabel ||
-        fallbackPage?.cvlabel ||
-        VACANCY_PAGE_FALLBACK.labels.cvLabel,
-      submitLabel:
-        localizedPage?.submitlabel ||
-        fallbackPage?.submitlabel ||
-        VACANCY_PAGE_FALLBACK.labels.submitLabel,
       overviewItemLabels: {
         category:
           localizedPage?.categorylabel ||
@@ -352,51 +245,6 @@ export function mapVacancyPageData(
         localizedPage?.emptystate?.description ||
         fallbackPage?.emptystate?.description ||
         VACANCY_PAGE_FALLBACK.emptyState.description,
-    },
-  };
-}
-
-export function mapVacancyDetailLabelsData(
-  localizedPage: VacancyDetailsPage | null | undefined,
-  fallbackPage: VacancyDetailsPage | null | undefined
-): VacancyDetailLabelsViewModel {
-  return {
-    validationLabels: {
-      fullName: mapValidationLabelGroup(
-        localizedPage?.fullnamelabels,
-        fallbackPage?.fullnamelabels,
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.fullName
-      ),
-      email: mapValidationLabelGroup(
-        localizedPage?.emaillabels,
-        fallbackPage?.emaillabels,
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.email
-      ),
-      contactNumber: mapValidationLabelGroup(
-        localizedPage?.contactnumberlabels,
-        fallbackPage?.contactnumberlabels,
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.contactNumber
-      ),
-      cvRequired:
-        localizedPage?.cvrequiredvalidationlabel ||
-        fallbackPage?.cvrequiredvalidationlabel ||
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.cvRequired,
-      cvType:
-        localizedPage?.cvtypevalidationlabel ||
-        fallbackPage?.cvtypevalidationlabel ||
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.cvType,
-      cvEmptyFile:
-        localizedPage?.cvemptyfilelabels ||
-        fallbackPage?.cvemptyfilelabels ||
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.cvEmptyFile,
-      submitSuccessMessage:
-        localizedPage?.submitsuccessmessage ||
-        fallbackPage?.submitsuccessmessage ||
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.submitSuccessMessage,
-      applicationErrorMessage:
-        localizedPage?.applicationerrormessage ||
-        fallbackPage?.applicationerrormessage ||
-        VACANCY_DETAIL_LABELS_FALLBACK.validationLabels.applicationErrorMessage,
     },
   };
 }
