@@ -28,8 +28,12 @@ export async function generateMetadata({
   ]);
   const pageData = mapVacancyPageData(page, fallbackPage);
 
+  if (!vacancy || vacancy.state !== 'open') {
+    notFound();
+  }
+
   return {
-    title: vacancy ? `${vacancy.title} | ${pageData.labels.jobDetailsLabel}` : pageData.labels.jobDetailsLabel,
+    title: `${vacancy.title} | ${pageData.labels.jobDetailsLabel}`,
   };
 }
 
@@ -43,7 +47,7 @@ export default async function VacancyDetailPage({
     locale === 'en' ? Promise.resolve(null) : getVacancyPage('en'),
   ]);
 
-  if (!vacancy) {
+  if (!vacancy || vacancy.state !== 'open') {
     notFound();
   }
 
