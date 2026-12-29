@@ -5,14 +5,14 @@ interface VacancyPaginationProps {
   currentPage: number;
   totalPages: number;
   locale: string;
-  selectedCategory?: string;
+  search: string;
 }
 
-function buildPaginationHref(page: number, locale: string, selectedCategory?: string) {
+function buildPaginationHref(page: number, locale: string, search: string) {
   const params = new URLSearchParams();
 
-  if (selectedCategory) {
-    params.set('category', selectedCategory);
+  if (search) {
+    params.set('search', search);
   }
 
   if (page > 1) {
@@ -31,7 +31,7 @@ export default function VacancyPagination({
   currentPage,
   totalPages,
   locale,
-  selectedCategory,
+  search,
 }: VacancyPaginationProps) {
   if (totalPages <= 1) {
     return null;
@@ -45,7 +45,7 @@ export default function VacancyPagination({
       <div className="flex justify-center md:w-[96px] md:justify-start">
         {currentPage > 1 ? (
           <Link
-            href={buildPaginationHref(currentPage - 1, locale, selectedCategory)}
+            href={buildPaginationHref(currentPage - 1, locale, search)}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-[7px] border border-[#A9B1B8] bg-white px-4 text-sm font-medium text-[#6B7280] transition hover:border-[#2E7D32] hover:text-[#2E7D32]"
           >
             <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />
@@ -64,7 +64,7 @@ export default function VacancyPagination({
           return (
             <Link
               key={page}
-              href={buildPaginationHref(page, locale, selectedCategory)}
+              href={buildPaginationHref(page, locale, search)}
               aria-current={active ? 'page' : undefined}
               className={`inline-flex h-9 min-w-9 items-center justify-center rounded-[6px] border text-sm font-medium transition ${
                 active
@@ -81,7 +81,7 @@ export default function VacancyPagination({
       <div className="flex justify-center md:w-[96px] md:justify-end">
         {currentPage < totalPages ? (
           <Link
-            href={buildPaginationHref(currentPage + 1, locale, selectedCategory)}
+            href={buildPaginationHref(currentPage + 1, locale, search)}
             className="inline-flex h-9 items-center justify-center gap-2 rounded-[7px] border border-[#A9B1B8] bg-white px-4 text-sm font-medium text-[#6B7280] transition hover:border-[#2E7D32] hover:text-[#2E7D32]"
           >
             <span>Next</span>

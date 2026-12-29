@@ -41,6 +41,7 @@ export interface VacancyCollectionResult {
 
 export interface VacancyQueryOptions {
   category?: string;
+  search?: string;
   locale?: string;
   page?: number;
   pageSize?: number;
@@ -147,6 +148,7 @@ function buildVacancyDepartmentsQuery(locale: string): string {
 
 function buildVacanciesQuery({
   category,
+  search,
   locale = 'en',
   page = 1,
   pageSize = 4,
@@ -161,6 +163,9 @@ function buildVacanciesQuery({
   params.set('filters[state][$eq]', state);
   if (category) {
     params.set('filters[department][departmentname][$eq]', category);
+  }
+  if (search?.trim()) {
+    params.set('filters[title][$containsi]', search.trim());
   }
 
   params.set('sort[0]', 'openingdate:desc');
@@ -396,7 +401,7 @@ export async function getVacancies(
   const pageSize = options.pageSize || 4;
   const localizedResult = await fetchVacancies(options);
 
-  if (hasVacancyResults(localizedResult) || locale === 'en') {
+  if (hasVacancyResults(localizedResult) || locale === 'en' || options.search?.trim()) {
     return localizedResult || emptyVacancyResult(page, pageSize, locale);
   }
 

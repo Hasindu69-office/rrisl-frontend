@@ -16,7 +16,6 @@ export interface VacancyEmptyStateViewModel {
 
 export interface VacancyLabelsViewModel {
   searchButtonLabel: string;
-  searchCategoryLabel: string;
   jobDetailsLabel: string;
   overviewTitle: string;
   descriptionTitle: string;
@@ -84,7 +83,6 @@ const VACANCY_PAGE_FALLBACK: VacancyPageViewModel = {
   },
   labels: {
     searchButtonLabel: 'Search Job',
-    searchCategoryLabel: 'Select Category',
     jobDetailsLabel: 'Job Details',
     overviewTitle: 'Job Overview',
     descriptionTitle: 'Job Description',
@@ -175,10 +173,6 @@ export function mapVacancyPageData(
         localizedPage?.searchbuttonlabel ||
         fallbackPage?.searchbuttonlabel ||
         VACANCY_PAGE_FALLBACK.labels.searchButtonLabel,
-      searchCategoryLabel:
-        localizedPage?.searchcategorylabel ||
-        fallbackPage?.searchcategorylabel ||
-        VACANCY_PAGE_FALLBACK.labels.searchCategoryLabel,
       jobDetailsLabel:
         localizedPage?.jobdetailslabel ||
         fallbackPage?.jobdetailslabel ||
@@ -253,29 +247,6 @@ export function mapVacancyPageData(
         VACANCY_PAGE_FALLBACK.emptyState.description,
     },
   };
-}
-
-export function mapVacancyCategories(departments: Department[]): string[] {
-  const uniqueCategories = new Set<string>();
-
-  departments
-    .slice()
-    .sort((left, right) => {
-      const sortOrderDiff = (left.sortorder ?? Number.MAX_SAFE_INTEGER) - (right.sortorder ?? Number.MAX_SAFE_INTEGER);
-      if (sortOrderDiff !== 0) {
-        return sortOrderDiff;
-      }
-
-      return left.departmentname.localeCompare(right.departmentname);
-    })
-    .forEach((department) => {
-      const label = department.departmentname?.trim();
-      if (label) {
-        uniqueCategories.add(label);
-      }
-    });
-
-  return Array.from(uniqueCategories);
 }
 
 export function mapVacancyToListItem(vacancy: Vacancy): VacancyListItemViewModel {
