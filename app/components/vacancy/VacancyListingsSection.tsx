@@ -16,7 +16,7 @@ interface VacancyListingsSectionProps {
   jobs: VacancyListItemViewModel[];
   jobDetailsLabel: string;
   locale: string;
-  selectedCategory?: string;
+  search: string;
   totalPages: number;
 }
 
@@ -27,7 +27,7 @@ export default function VacancyListingsSection({
   jobs,
   jobDetailsLabel,
   locale,
-  selectedCategory,
+  search,
   totalPages,
 }: VacancyListingsSectionProps) {
   const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
@@ -123,7 +123,7 @@ export default function VacancyListingsSection({
     }, sectionNode);
 
     return () => context.revert();
-  }, [jobs.length, safeCurrentPage, selectedCategory, totalPages]);
+  }, [jobs.length, safeCurrentPage, search, totalPages]);
 
   return (
     <section
@@ -154,7 +154,7 @@ export default function VacancyListingsSection({
             currentPage={safeCurrentPage}
             totalPages={totalPages}
             locale={locale}
-            selectedCategory={selectedCategory}
+            search={search}
           />
         </div>
       </div>

@@ -3,27 +3,25 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Search, ChevronDown } from 'lucide-react';
-import Button from '@/app/components/ui/Button';
+import { Search } from 'lucide-react';
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface VacancySearchBarProps {
-  categories: string[];
   locale: string;
-  searchButtonLabel: string;
-  searchCategoryLabel: string;
-  selectedCategory?: string;
+  search: string;
 }
 
 export default function VacancySearchBar({
-  categories,
   locale,
-  searchButtonLabel,
-  searchCategoryLabel,
-  selectedCategory = '',
+  search,
 }: VacancySearchBarProps) {
-  const normalizedSelectedCategory = categories.includes(selectedCategory) ? selectedCategory : '';
+  const searchButtonLabel = locale === 'si' ? 'සොයන්න' : locale === 'ta' ? 'தேடு' : 'Search';
+  const searchLabel = locale === 'si'
+    ? 'රැකියා තනතුර අනුව පුරප්පාඩු සොයන්න'
+    : locale === 'ta'
+      ? 'பணிப் பெயரால் காலியிடங்களைத் தேடுங்கள்'
+      : 'Search vacancies by job title';
   const sectionRef = useRef<HTMLElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
@@ -73,55 +71,44 @@ export default function VacancySearchBar({
   return (
     <section
       ref={sectionRef}
-      className="relative bg-white px-4 pt-8 pb-6 md:px-6 md:pt-10 md:pb-16 lg:px-36 lg:pt-12"
+      className="relative bg-white px-4 py-6 md:px-6 md:py-8 lg:px-36"
     >
       <div className="mx-auto flex w-full max-w-[1480px] justify-end">
         <form
           ref={formRef}
           action="/vacancy"
           method="get"
-          className="flex w-full max-w-[430px] flex-col gap-3 sm:flex-row sm:items-stretch sm:justify-end"
+          role="search"
+          className="flex w-full max-w-[460px] items-stretch gap-2"
         >
           <input type="hidden" name="locale" value={locale} />
 
-          <label htmlFor="vacancy-category" className="sr-only">
-            {searchCategoryLabel}
+          <label htmlFor="vacancy-search" className="sr-only">
+            {searchLabel}
           </label>
 
-          <div className="relative min-w-0 flex-1 bg-white sm:-mr-px">
-            <select
-              id="vacancy-category"
-              name="category"
-              defaultValue={normalizedSelectedCategory}
-              className="h-[60px] w-full appearance-none border-0 bg-white px-5 pr-12 text-base font-medium text-[#7A7A7A] outline-none focus:ring-0"
-              style={{ borderRadius: '18px 0 0 18px' }}
-            >
-              <option value="">{searchCategoryLabel}</option>
-              {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
-                </option>
-              ))}
-            </select>
+          <input
+            id="vacancy-search"
+            name="search"
+            type="search"
+            defaultValue={search}
+            placeholder={searchLabel}
+            maxLength={100}
+            className="h-11 min-w-0 flex-1 rounded-md border border-[#CBD5D1] bg-white px-3 text-sm text-[#1F2937] outline-none placeholder:text-[#6B7280] focus:border-[#2E7D32] focus:ring-2 focus:ring-[#2E7D32]/20 md:h-12"
+          />
 
-            <ChevronDown
-              className="pointer-events-none absolute right-4 top-1/2 h-[22px] w-[22px] -translate-y-1/2 text-[#6B7280]"
+          <button
+            type="submit"
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#2E7D32] px-4 text-sm font-medium text-white transition-colors hover:bg-[#256629] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2E7D32] focus-visible:ring-offset-2 md:h-12"
+          >
+            <Search
+              className="h-4 w-4"
               strokeWidth={2}
               aria-hidden="true"
             />
-          </div>
-
-          <Button
-            type="submit"
-            variant="primary"
-            size="md"
-            className="h-[60px] shrink-0 gap-3 !rounded-[22px] px-7 text-[18px] font-semibold sm:!rounded-l-none sm:!rounded-r-[22px]"
-          >
-            <span className="inline-flex items-center gap-3">
-              <Search className="h-5 w-5" strokeWidth={2.4} aria-hidden="true" />
-              <span>{searchButtonLabel}</span>
-            </span>
-          </Button>
+            <span className="hidden sm:inline">{searchButtonLabel}</span>
+            <span className="sr-only sm:hidden">{searchButtonLabel}</span>
+          </button>
         </form>
       </div>
     </section>
