@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import PdfFlipbookViewer from '@/app/components/e-library/PdfFlipbookViewer';
 import PageHero from '@/app/components/shared/PageHero';
@@ -25,6 +25,14 @@ interface PublicationReaderPageProps {
 
 export const revalidate = 60;
 
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 export async function generateStaticParams() {
   const publications = await getPublications('en');
   return publications
@@ -37,17 +45,16 @@ export default async function PublicationReaderPage({
   params,
 }: PublicationReaderPageProps) {
   const [{ slug }, locale] = await Promise.all([params, getRequestLocale()]);
+  const requestedSlug = decodeSlug(slug);
 
-  const [page, fallbackPage, publication, fallbackPublication, categories] = await Promise.all([
+  const [page, fallbackPage, resolvedPublication, categories] = await Promise.all([
     getEPublicationsPage(locale),
     locale !== 'en' ? getEPublicationsPage('en') : Promise.resolve(null),
-    getPublicationBySlug(slug, locale),
-    locale !== 'en' ? getPublicationBySlug(slug, 'en') : Promise.resolve(null),
+    getPublicationBySlug(requestedSlug, locale),
     getPublicationCategories(locale),
   ]);
 
   const pageData = mapEPublicationsPageData(page, fallbackPage, [], [], locale);
-  const resolvedPublication = publication || fallbackPublication;
   const pdfUrl = getStrapiMediaUrl(resolvedPublication?.PublicationDocument) || '';
   const title = resolvedPublication?.title?.trim() || 'Publication';
   const allowDownload = isPublicationDownloadAllowed(resolvedPublication, categories);
@@ -56,6 +63,13 @@ export default async function PublicationReaderPage({
 
   if (!resolvedPublication || !pdfUrl) {
     notFound();
+  }
+
+  const canonicalSlug = resolvedPublication.slug?.trim();
+  if (canonicalSlug && canonicalSlug !== requestedSlug && canonicalSlug !== slug) {
+    redirect(
+      addLocaleToUrl(`${E_LIBRARY_PUBLICATIONS_ROUTE}/${encodeURIComponent(canonicalSlug)}`, locale)
+    );
   }
 
   const homeBreadcrumbItem = pageData.hero.breadcrumbItems[0] || { label: 'Home', href: '/' };

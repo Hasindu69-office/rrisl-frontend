@@ -4,6 +4,7 @@ import type { ELibraryFilterNode } from '@/app/components/e-library/ELibrarySect
 import { addLocaleToUrl } from '@/app/lib/locale';
 import { getOptimizedImageUrl, getStrapiImageUrl } from '@/app/lib/strapi';
 import type { EPublicationsPage, EPublicationsPageHero, Publication, PublicationCategory } from '@/app/lib/types';
+import { isLibraryRootCategory, pickText, resolveCategoryFilterId } from './localeMerge';
 
 export const E_LIBRARY_PUBLICATIONS_ROUTE = '/e-Library-Publications';
 
@@ -55,17 +56,27 @@ const E_PUBLICATIONS_FALLBACK: EPublicationsPageViewModel = {
 };
 
 function mapBreadcrumbItems(hero: EPublicationsPageHero | null | undefined): BreadcrumbItem[] {
-  const breadcrumbItems =
+  return (
     hero?.Breadcrumb
-      ?.filter((item) => item?.label)
+      ?.filter((item) => item?.label?.trim())
       .map((item) => ({
         label: item.label,
         ...(item.href ? { href: item.href } : {}),
-      })) || [];
+      })) || []
+  );
+}
 
-  return breadcrumbItems.length > 0
-    ? breadcrumbItems
-    : E_PUBLICATIONS_FALLBACK.hero.breadcrumbItems;
+function resolveBreadcrumbItems(
+  hero: EPublicationsPageHero | null | undefined,
+  fallbackHero: EPublicationsPageHero | null | undefined
+): BreadcrumbItem[] {
+  const items = mapBreadcrumbItems(hero);
+  if (items.length > 0) {
+    return items;
+  }
+
+  const fallbackItems = mapBreadcrumbItems(fallbackHero);
+  return fallbackItems.length > 0 ? fallbackItems : E_PUBLICATIONS_FALLBACK.hero.breadcrumbItems;
 }
 
 function mapPublicationToCard(
@@ -103,63 +114,36 @@ function mapHero(
   fallbackPage: EPublicationsPage | null | undefined
 ): EPublicationsHeroViewModel {
   const hero = localizedPage?.pagehero || fallbackPage?.pagehero;
-  const image = hero?.backgroundImage || fallbackPage?.pagehero?.backgroundImage || null;
+  const fallbackHero = fallbackPage?.pagehero;
+  const image = hero?.backgroundImage || fallbackHero?.backgroundImage || null;
 
   return {
-    title: hero?.PageTitle || E_PUBLICATIONS_FALLBACK.hero.title,
-    breadcrumbItems: mapBreadcrumbItems(hero),
+    title: pickText(hero?.PageTitle, fallbackHero?.PageTitle, E_PUBLICATIONS_FALLBACK.hero.title),
+    breadcrumbItems: resolveBreadcrumbItems(hero, fallbackHero),
     backgroundImage:
       getOptimizedImageUrl(image, 'large') ||
       getOptimizedImageUrl(image, 'medium') ||
       getStrapiImageUrl(image) ||
       E_PUBLICATIONS_FALLBACK.hero.backgroundImage,
-    backgroundImageAlt:
-      hero?.backgroundImageAlt ||
-      image?.alternativeText ||
-      E_PUBLICATIONS_FALLBACK.hero.backgroundImageAlt,
+    backgroundImageAlt: pickText(
+      hero?.backgroundImageAlt,
+      fallbackHero?.backgroundImageAlt,
+      image?.alternativeText,
+      E_PUBLICATIONS_FALLBACK.hero.backgroundImageAlt
+    ),
   };
 }
 
-function slugifyCategoryKey(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
-
-function resolveCategoryFilterId(category: PublicationCategory): string {
-  const slug = category.Slug?.trim();
-  if (slug) {
-    return slug;
-  }
-
-  const fromName = slugifyCategoryKey(category.CategoryName || '');
-  if (fromName) {
-    return fromName;
-  }
-
-  return String(category.id);
-}
-
-function isLibraryRootCategory(label: string): boolean {
-  const normalized = label.trim().toLowerCase();
-  return normalized === 'the library' || normalized === 'library';
-}
-
-function withoutLibraryRootCategories(nodes: ELibraryFilterNode[]): ELibraryFilterNode[] {
+function withoutLibraryRootCategories(
+  nodes: ELibraryFilterNode[],
+  libraryRootIds: Set<string>
+): ELibraryFilterNode[] {
   const result: ELibraryFilterNode[] = [];
 
   for (const node of nodes) {
-    const hasChildren = (node.children?.length ?? 0) > 0;
-
     // Remove the catch-all "The Library" / "Library" root and promote its children.
-    if (isLibraryRootCategory(node.label) && hasChildren) {
+    if (libraryRootIds.has(node.id)) {
       result.push(...(node.children || []));
-      continue;
-    }
-
-    if (isLibraryRootCategory(node.label) && !hasChildren) {
       continue;
     }
 
@@ -178,6 +162,7 @@ function buildCategoryTree(
   const childrenByParent = new Map<number, ELibraryFilterNode[]>();
   const rootNodes: ELibraryFilterNode[] = [];
   const categoryIdByNodeId = new Map<string, number>();
+  const libraryRootIds = new Set<string>();
 
   for (const category of categories) {
     if (!category.id || !category.CategoryName?.trim()) {
@@ -185,6 +170,9 @@ function buildCategoryTree(
     }
 
     const filterId = resolveCategoryFilterId(category);
+    if (isLibraryRootCategory(category)) {
+      libraryRootIds.add(filterId);
+    }
 
     categoryMap.set(category.id, {
       id: filterId,
@@ -246,7 +234,7 @@ function buildCategoryTree(
       };
     });
 
-  return withoutLibraryRootCategories(attachChildren(rootNodes));
+  return withoutLibraryRootCategories(attachChildren(rootNodes), libraryRootIds);
 }
 
 export function mapEPublicationsPageData(

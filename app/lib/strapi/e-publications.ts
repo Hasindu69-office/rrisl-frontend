@@ -1,5 +1,17 @@
+import {
+  mergeCategoryTranslation,
+  mergePublicationTranslation,
+  mergeTranslations,
+  needsSharedFieldBackfill,
+} from '../e-publications/localeMerge';
 import type { EPublicationsPage, Publication, PublicationCategory } from '../types';
-import { fetchStrapi, unwrapCollection, unwrapSingleEntity, withLocaleFallback } from './client';
+import {
+  DEFAULT_LOCALE,
+  fetchStrapi,
+  unwrapCollection,
+  unwrapSingleEntity,
+  withLocaleFallback,
+} from './client';
 
 type PublicationCategoryRecord = Partial<PublicationCategory> & {
   id?: number;
@@ -122,14 +134,41 @@ function buildPublicationsQuery(locale: string): string {
   return params.toString();
 }
 
+type PublicationFilterField = 'slug' | 'documentId';
+
+const CATEGORY_TRANSLATION_FIELDS = ['CategoryName', 'Slug'];
+const PUBLICATION_TRANSLATION_FIELDS = ['title', 'slug'];
+
+/** Trims a full query down to the fields a translation overlay needs. */
+function toTranslationQuery(fullQuery: string, fields: string[]): string {
+  const params = new URLSearchParams(fullQuery);
+
+  for (const key of Array.from(params.keys())) {
+    if (key.startsWith('populate')) {
+      params.delete(key);
+    }
+  }
+  fields.forEach((field, index) => params.set(`fields[${index}]`, field));
+
+  return params.toString();
+}
+
 export function buildPublicationBySlugQuery(slug: string, locale: string): string {
+  return buildSinglePublicationQuery('slug', slug, locale);
+}
+
+function buildSinglePublicationQuery(
+  field: PublicationFilterField,
+  value: string,
+  locale: string
+): string {
   const params = new URLSearchParams();
 
   if (locale && locale !== 'en') {
     params.set('locale', locale);
   }
 
-  params.set('filters[slug][$eq]', slug);
+  params.set(`filters[${field}][$eq]`, value);
   params.set('filters[IsActive][$eq]', 'true');
   params.set('pagination[pageSize]', '1');
   params.set('populate[publication_categories][populate][publication_category]', 'true');
@@ -222,8 +261,10 @@ export async function getEPublicationsPage(locale: string = 'en'): Promise<EPubl
   });
 }
 
-async function fetchPublicationCategories(locale: string): Promise<PublicationCategory[]> {
-  const queryString = buildPublicationCategoriesQuery(locale);
+async function fetchPublicationCategories(
+  locale: string,
+  queryString: string = buildPublicationCategoriesQuery(locale)
+): Promise<PublicationCategory[]> {
   const url = queryString
     ? `/api/publication-categories?${queryString}`
     : '/api/publication-categories';
@@ -249,18 +290,69 @@ async function fetchPublicationCategories(locale: string): Promise<PublicationCa
   });
 }
 
+async function orEmpty<T>(
+  request: Promise<T>,
+  emptyValue: T,
+  label: string,
+  locale: string
+): Promise<T> {
+  try {
+    return await request;
+  } catch (error) {
+    console.error(`Error fetching ${label} with locale "${locale}":`, error);
+    return emptyValue;
+  }
+}
+
+/**
+ * Loads the English catalog with the requested locale overlaid per item.
+ * A failed English request yields an empty list so that categories and
+ * publications never mix locale-specific ids.
+ */
+async function getLocalizedCollection<T extends { documentId?: string }>({
+  locale,
+  label,
+  fetchEnglish,
+  fetchTranslations,
+  merge,
+}: {
+  locale: string;
+  label: string;
+  fetchEnglish: () => Promise<T[]>;
+  fetchTranslations: () => Promise<T[]>;
+  merge: (english: T[], translations: T[]) => T[] | Promise<T[]>;
+}): Promise<T[]> {
+  if (!locale || locale === DEFAULT_LOCALE) {
+    return orEmpty(fetchEnglish(), [], label, DEFAULT_LOCALE);
+  }
+
+  const [english, translations] = await Promise.all([
+    orEmpty(fetchEnglish(), [], label, DEFAULT_LOCALE),
+    orEmpty(fetchTranslations(), [], label, locale),
+  ]);
+
+  return translations.length > 0 ? merge(english, translations) : english;
+}
+
 export async function getPublicationCategories(locale: string = 'en'): Promise<PublicationCategory[]> {
-  return withLocaleFallback({
+  return getLocalizedCollection({
     locale,
     label: 'publication categories',
-    fetcher: fetchPublicationCategories,
-    hasValue: (value) => value.length > 0,
-    emptyValue: [],
+    fetchEnglish: () => fetchPublicationCategories(DEFAULT_LOCALE),
+    fetchTranslations: () =>
+      fetchPublicationCategories(
+        locale,
+        toTranslationQuery(buildPublicationCategoriesQuery(locale), CATEGORY_TRANSLATION_FIELDS)
+      ),
+    merge: (english, translations) =>
+      mergeTranslations(english, translations, mergeCategoryTranslation),
   });
 }
 
-async function fetchPublications(locale: string): Promise<Publication[]> {
-  const queryString = buildPublicationsQuery(locale);
+async function fetchPublications(
+  locale: string,
+  queryString: string = buildPublicationsQuery(locale)
+): Promise<Publication[]> {
   const url = queryString ? `/api/publications?${queryString}` : '/api/publications';
   const response = await fetchStrapi<unknown>(url);
   const publications = unwrapCollection<PublicationRecord>(response);
@@ -268,8 +360,59 @@ async function fetchPublications(locale: string): Promise<Publication[]> {
   return publications.map((item) => mapPublicationRecord(item, locale));
 }
 
+/** Media is only requested for translations whose English record is incomplete. */
+async function mergePublications(
+  english: Publication[],
+  translations: Publication[],
+  locale: string
+): Promise<Publication[]> {
+  const translatedIds = new Set(translations.map((item) => item.documentId));
+  const incompleteIds = english
+    .filter((item) => needsSharedFieldBackfill(item))
+    .map((item) => item.documentId)
+    .filter((id): id is string => Boolean(id) && translatedIds.has(id));
+
+  let resolved = translations;
+  if (incompleteIds.length > 0) {
+    const params = new URLSearchParams(buildPublicationsQuery(locale));
+    incompleteIds.forEach((id, index) => params.set(`filters[documentId][$in][${index}]`, id));
+
+    const complete = await orEmpty(
+      fetchPublications(locale, params.toString()),
+      [],
+      'publication media',
+      locale
+    );
+    const completeIds = new Set(complete.map((item) => item.documentId));
+    resolved = [...translations.filter((item) => !completeIds.has(item.documentId)), ...complete];
+  }
+
+  return mergeTranslations(english, resolved, mergePublicationTranslation);
+}
+
 async function fetchPublicationBySlug(slug: string, locale: string): Promise<Publication | null> {
-  const queryString = buildPublicationBySlugQuery(slug, locale);
+  return fetchSinglePublication(buildPublicationBySlugQuery(slug, locale), locale);
+}
+
+async function fetchPublicationByDocumentId(
+  documentId: string | undefined,
+  locale: string
+): Promise<Publication | null> {
+  if (!documentId) {
+    return null;
+  }
+
+  return fetchSinglePublication(buildSinglePublicationQuery('documentId', documentId, locale), locale);
+}
+
+async function fetchSinglePublication(
+  fullQuery: string,
+  locale: string
+): Promise<Publication | null> {
+  const queryString =
+    locale === DEFAULT_LOCALE
+      ? fullQuery
+      : toTranslationQuery(fullQuery, PUBLICATION_TRANSLATION_FIELDS);
   const response = await fetchStrapi<unknown>(`/api/publications?${queryString}`);
   const item = unwrapSingleEntity<PublicationRecord>(response);
 
@@ -281,26 +424,68 @@ async function fetchPublicationBySlug(slug: string, locale: string): Promise<Pub
 }
 
 export async function getPublications(locale: string = 'en'): Promise<Publication[]> {
-  return withLocaleFallback({
+  return getLocalizedCollection({
     locale,
     label: 'publications',
-    fetcher: fetchPublications,
-    hasValue: (value) => value.length > 0,
-    emptyValue: [],
+    fetchEnglish: () => fetchPublications(DEFAULT_LOCALE),
+    fetchTranslations: () =>
+      fetchPublications(
+        locale,
+        toTranslationQuery(buildPublicationsQuery(locale), PUBLICATION_TRANSLATION_FIELDS)
+      ),
+    merge: (english, translations) => mergePublications(english, translations, locale),
   });
 }
 
+/**
+ * Resolves a publication by its English slug, or by its translated slug when no
+ * English slug matches. The result always carries the canonical English slug.
+ */
 export async function getPublicationBySlug(
   slug: string,
   locale: string = 'en'
 ): Promise<Publication | null> {
-  return withLocaleFallback({
-    locale,
-    label: `publication "${slug}"`,
-    fetcher: (nextLocale) => fetchPublicationBySlug(slug, nextLocale),
-    hasValue: (value) => value !== null,
-    emptyValue: null,
-  });
+  const label = `publication "${slug}"`;
+  const englishRequest = orEmpty(
+    fetchPublicationBySlug(slug, DEFAULT_LOCALE),
+    null,
+    label,
+    DEFAULT_LOCALE
+  );
+
+  if (!locale || locale === DEFAULT_LOCALE) {
+    return englishRequest;
+  }
+
+  let [english, translation] = await Promise.all([
+    englishRequest,
+    orEmpty(fetchPublicationBySlug(slug, locale), null, label, locale),
+  ]);
+
+  if (english) {
+    if (!translation || translation.documentId !== english.documentId) {
+      translation = await orEmpty(
+        fetchPublicationByDocumentId(english.documentId, locale),
+        null,
+        label,
+        locale
+      );
+    }
+  } else if (translation) {
+    english = await orEmpty(
+      fetchPublicationByDocumentId(translation.documentId, DEFAULT_LOCALE),
+      null,
+      label,
+      DEFAULT_LOCALE
+    );
+  }
+
+  if (!english || !translation) {
+    return english;
+  }
+
+  const [merged] = await mergePublications([english], [translation], locale);
+  return merged;
 }
 
 export {

@@ -52,7 +52,7 @@ export interface FooterConfig {
   addressLines: string[];
   phones: FooterPhone[];
   fax: string;
-  email: string;
+  emails: string[];
   informationSection: FooterInformationSectionData;
   socialLinks: FooterSocialLink[];
   rightsText: string;
@@ -102,7 +102,7 @@ export const footerConfig: FooterConfig = {
     { label: '', number: '034-2295540' },
   ],
   fax: '034-2247427',
-  email: 'dirrrisl@sltnet.lk',
+  emails: ['dirrri@sltnet.lk', 'info@rrisl.gov.lk'],
   informationSection: {
     title: 'For Information',
     items: [
@@ -243,11 +243,26 @@ export function mapFooterToConfig(footer: Footer | null | undefined): FooterConf
     contactTitle: footer.ContactInfo?.Title || footerConfig.contactTitle,
     addressLines: splitAddressLines(footer.ContactInfo?.Address),
     ...mapContactPhonesAndFax(footer.ContactInfo),
-    email: footer.ContactInfo?.EmailAddress || footerConfig.email,
+    emails: mapContactEmails(footer.ContactInfo),
     informationSection,
     socialLinks: socialLinks.length ? socialLinks : footerConfig.socialLinks,
     rightsText: footer.AllrightsreserveText || footerConfig.rightsText,
   };
+}
+
+function mapContactEmails(contactInfo: Footer['ContactInfo'] | null | undefined): string[] {
+  if (!contactInfo) {
+    return footerConfig.emails;
+  }
+
+  const primary = contactInfo.EmailAddress?.trim() || footerConfig.emails[0];
+  const secondary = contactInfo.SecondaryEmailAddress?.trim();
+
+  if (!secondary || secondary.toLowerCase() === primary.toLowerCase()) {
+    return [primary];
+  }
+
+  return [primary, secondary];
 }
 
 function isFaxLabel(label: string | null | undefined) {
