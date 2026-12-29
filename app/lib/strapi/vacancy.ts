@@ -36,6 +36,7 @@ export interface VacancyPagination {
 export interface VacancyCollectionResult {
   items: Vacancy[];
   pagination: VacancyPagination;
+  locale: string;
 }
 
 export interface VacancyQueryOptions {
@@ -333,26 +334,70 @@ async function fetchVacancies(
   return {
     items: vacancies.map((item) => mapVacancyRecord(item, locale)),
     pagination: normalizePagination(response?.meta, page, pageSize),
+    locale,
   };
+}
+
+function hasVacancyResults(
+  result: VacancyCollectionResult | null
+): result is VacancyCollectionResult {
+  return Boolean(result && (result.items.length > 0 || result.pagination.total > 0));
+}
+
+function emptyVacancyResult(
+  page: number,
+  pageSize: number,
+  locale: string
+): VacancyCollectionResult {
+  return {
+    items: [],
+    pagination: {
+      page,
+      pageSize,
+      pageCount: 0,
+      total: 0,
+    },
+    locale,
+  };
+}
+
+/**
+ * Use the requested locale when it has published vacancies.
+ * Otherwise use English so a missing translation does not hide every job.
+ */
+export async function resolveVacancyContentLocale(locale: string = 'en'): Promise<string> {
+  if (!locale || locale === 'en') {
+    return 'en';
+  }
+
+  try {
+    const localizedResult = await fetchVacancies({
+      locale,
+      page: 1,
+      pageSize: 1,
+      state: 'open',
+    });
+
+    if (hasVacancyResults(localizedResult)) {
+      return locale;
+    }
+  } catch (error) {
+    console.error(`Error checking ${locale} vacancies for locale fallback:`, error);
+  }
+
+  return 'en';
 }
 
 export async function getVacancies(
   options: VacancyQueryOptions = {}
 ): Promise<VacancyCollectionResult> {
   const locale = options.locale || 'en';
-  const emptyValue: VacancyCollectionResult = {
-    items: [],
-    pagination: {
-      page: options.page || 1,
-      pageSize: options.pageSize || 4,
-      pageCount: 0,
-      total: 0,
-    },
-  };
+  const page = options.page || 1;
+  const pageSize = options.pageSize || 4;
   const localizedResult = await fetchVacancies(options);
 
-  if (localizedResult || locale === 'en') {
-    return localizedResult || emptyValue;
+  if (hasVacancyResults(localizedResult) || locale === 'en') {
+    return localizedResult || emptyVacancyResult(page, pageSize, locale);
   }
 
   const fallbackResult = await fetchVacancies({
@@ -360,7 +405,7 @@ export async function getVacancies(
     locale: 'en',
   });
 
-  return fallbackResult || emptyValue;
+  return fallbackResult || emptyVacancyResult(page, pageSize, 'en');
 }
 
 async function fetchVacancyBySlug(slug: string, locale: string): Promise<Vacancy | null> {
@@ -380,7 +425,7 @@ export async function getVacancyBySlug(
     locale,
     label: `vacancy "${slug}"`,
     fetcher: (resolvedLocale) => fetchVacancyBySlug(slug, resolvedLocale),
-    hasValue: (value) => value !== null,
+    hasValue: (value) => value?.state === 'open',
     emptyValue: null,
   });
 }

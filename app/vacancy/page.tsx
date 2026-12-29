@@ -1,7 +1,12 @@
 import PageHero from '../components/shared/PageHero';
 import VacancyListingsSection from '../components/vacancy/VacancyListingsSection';
 import VacancySearchBar from '../components/vacancy/VacancySearchBar';
-import { getVacancyDepartments, getVacancyPage, getVacancies } from '../lib/strapi';
+import {
+  getVacancyDepartments,
+  getVacancyPage,
+  getVacancies,
+  resolveVacancyContentLocale,
+} from '../lib/strapi';
 import {
   mapVacancyCategories,
   mapVacancyPageData,
@@ -21,28 +26,31 @@ export default async function VacancyPage({ searchParams }: VacancyPageProps) {
   const [locale, params] = await Promise.all([getRequestLocale(), searchParams]);
   const parsedPage = Number.parseInt(params.page || '1', 10);
   const currentPage = Number.isNaN(parsedPage) ? 1 : parsedPage;
-  const [vacancyPage, fallbackPage, departments, vacancyResponse] = await Promise.all([
+  const [vacancyPage, fallbackPage, contentLocale] = await Promise.all([
     getVacancyPage(locale),
     locale === 'en' ? Promise.resolve(null) : getVacancyPage('en'),
-    getVacancyDepartments(locale),
-    getVacancies({
-      category: params.category,
-      locale,
-      page: currentPage,
-      pageSize: VACANCIES_PER_PAGE,
-      state: 'open',
-    }),
+    resolveVacancyContentLocale(locale),
   ]);
-  const pageData = mapVacancyPageData(vacancyPage, fallbackPage);
+  const departments = await getVacancyDepartments(contentLocale);
   const categories = mapVacancyCategories(departments);
+  const selectedCategory =
+    params.category && categories.includes(params.category) ? params.category : undefined;
+  const vacancyResponse = await getVacancies({
+    category: selectedCategory,
+    locale: contentLocale,
+    page: currentPage,
+    pageSize: VACANCIES_PER_PAGE,
+    state: 'open',
+  });
+  const pageData = mapVacancyPageData(vacancyPage, fallbackPage);
   const totalPages = Math.max(1, vacancyResponse.pagination.pageCount || 1);
   const safeCurrentPage = Math.min(Math.max(currentPage, 1), totalPages);
   const finalVacancyResponse =
     safeCurrentPage === currentPage
       ? vacancyResponse
       : await getVacancies({
-          category: params.category,
-          locale,
+          category: selectedCategory,
+          locale: contentLocale,
           page: safeCurrentPage,
           pageSize: VACANCIES_PER_PAGE,
           state: 'open',
@@ -65,7 +73,7 @@ export default async function VacancyPage({ searchParams }: VacancyPageProps) {
           locale={locale}
           searchButtonLabel={pageData.labels.searchButtonLabel}
           searchCategoryLabel={pageData.labels.searchCategoryLabel}
-          selectedCategory={params.category}
+          selectedCategory={selectedCategory}
         />
         <VacancyListingsSection
           currentPage={safeCurrentPage}
@@ -74,7 +82,7 @@ export default async function VacancyPage({ searchParams }: VacancyPageProps) {
           jobs={jobs}
           jobDetailsLabel={pageData.labels.jobDetailsLabel}
           locale={locale}
-          selectedCategory={params.category}
+          selectedCategory={selectedCategory}
           totalPages={Math.max(1, finalVacancyResponse.pagination.pageCount || 1)}
         />
       </div>
