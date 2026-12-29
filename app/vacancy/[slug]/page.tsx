@@ -52,7 +52,7 @@ export default async function VacancyDetailPage({
   }
 
   const pageData = mapVacancyPageData(vacancyPage, fallbackPage);
-  const job = mapVacancyToDetailViewModel(vacancy);
+  const job = mapVacancyToDetailViewModel(vacancy, pageData.labels);
   const detailBreadcrumbItems = [
     ...pageData.hero.breadcrumbItems.map((item, index, items) =>
       index === items.length - 1

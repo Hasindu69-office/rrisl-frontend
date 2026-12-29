@@ -257,9 +257,11 @@ function mapVacancyRecord(item: VacancyRecord, locale: string): Vacancy {
     experience: attributes.experience || item.experience || null,
     degree: attributes.degree || item.degree || null,
     description: attributes.description || item.description || '',
+    responsibilitiestitle: attributes.responsibilitiestitle || item.responsibilitiestitle || null,
     responsibilityblocks: normalizeComponentCollection<VacancyListBlock>(
       attributes.responsibilityblocks || item.responsibilityblocks
     ),
+    skillstitle: attributes.skillstitle || item.skillstitle || null,
     skillsblocks: normalizeComponentCollection<VacancyListBlock>(
       attributes.skillsblocks || item.skillsblocks
     ),

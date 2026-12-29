@@ -56,7 +56,9 @@ export interface VacancyDetailViewModel {
   experience: string;
   degree: string;
   description: string[];
+  responsibilitiesTitle: string;
   responsibilities: string[];
+  skillsTitle: string;
   skills: string[];
   noticeDocumentUrl: string;
   openingDate: string;
@@ -137,6 +139,10 @@ function mapListBlocks(items: Array<{ text?: string | null }> | null | undefined
   return (items || [])
     .map((item) => item.text?.trim() || '')
     .filter(Boolean);
+}
+
+function resolveSectionTitle(override: string | null | undefined, sharedTitle: string): string {
+  return override?.trim() || sharedTitle;
 }
 
 function getDepartmentLabel(department: Department | null | undefined): string {
@@ -284,7 +290,10 @@ export function mapVacancyToListItem(vacancy: Vacancy): VacancyListItemViewModel
   };
 }
 
-export function mapVacancyToDetailViewModel(vacancy: Vacancy): VacancyDetailViewModel {
+export function mapVacancyToDetailViewModel(
+  vacancy: Vacancy,
+  sharedLabels: Pick<VacancyLabelsViewModel, 'responsibilitiesTitle' | 'skillsTitle'>
+): VacancyDetailViewModel {
   return {
     slug: vacancy.slug,
     title: vacancy.title?.trim() || 'Untitled Vacancy',
@@ -296,7 +305,12 @@ export function mapVacancyToDetailViewModel(vacancy: Vacancy): VacancyDetailView
     experience: vacancy.experience?.trim() || 'N/A',
     degree: vacancy.degree?.trim() || 'N/A',
     description: splitTextIntoParagraphs(vacancy.description),
+    responsibilitiesTitle: resolveSectionTitle(
+      vacancy.responsibilitiestitle,
+      sharedLabels.responsibilitiesTitle
+    ),
     responsibilities: mapListBlocks(vacancy.responsibilityblocks),
+    skillsTitle: resolveSectionTitle(vacancy.skillstitle, sharedLabels.skillsTitle),
     skills: mapListBlocks(vacancy.skillsblocks),
     noticeDocumentUrl: getStrapiMediaUrl(vacancy.noticedocument) || '',
     openingDate: vacancy.openingdate,
