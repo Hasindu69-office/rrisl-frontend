@@ -64,10 +64,10 @@ function ArticleCard({
           <CalendarDays className="h-4 w-4 text-[#2E7D32]" />
           {formatArticleDate(article.publishedDate)}
         </div>
-        <h2 className="text-xl font-bold leading-snug text-[#0F3F1D] transition group-hover:text-[#2E7D32]">
+        <h2 className="text-heading-sm font-bold text-[#0F3F1D] transition group-hover:text-[#2E7D32]">
           {article.title}
         </h2>
-        <p className="mt-3 line-clamp-3 text-sm leading-7 text-[#557062]">{article.summary}</p>
+        <p className="mt-3 line-clamp-3 text-body-sm text-[#557062]">{article.summary}</p>
         <div className="mt-6 flex items-center justify-between border-t border-dashed border-[#A1DF0A]/70 pt-5 text-sm font-bold text-[#2E7D32]">
           <span>{readArticleLabel}</span>
           <ChevronRight className="h-5 w-5 transition group-hover:translate-x-1" />
@@ -143,8 +143,8 @@ export default function NewsArticleGrid({
           className="mt-9 rounded-[26px] border border-dashed border-[#A1DF0A] bg-white p-10 text-center"
           data-news-filter-item
         >
-          <h2 className="text-2xl font-bold text-[#0F3F1D]">{emptyTitle}</h2>
-          <p className="mt-3 text-[#557062]">{emptyDescription}</p>
+          <h2 className="text-heading font-bold text-[#0F3F1D]">{emptyTitle}</h2>
+          <p className="mt-3 text-body-sm text-[#557062] md:text-body">{emptyDescription}</p>
         </div>
       )}
     </div>

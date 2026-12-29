@@ -235,7 +235,7 @@ export default async function NewsAndBlogsPage({ searchParams }: NewsAndBlogsPag
                   <PenLine className="h-4 w-4" />
                   {pageData.labels.latestFromRrisl}
                 </span>
-                <h1 className="mt-5 max-w-3xl text-section-title font-bold leading-tight text-[#0F3F1D]">
+                <h1 className="mt-5 max-w-3xl text-department-section-title font-bold leading-tight text-[#0F3F1D]">
                   {pageData.labels.topic}
                 </h1>
               </div>
@@ -268,10 +268,10 @@ export default async function NewsAndBlogsPage({ searchParams }: NewsAndBlogsPag
                     publishedDate={featuredArticle.publishedDate}
                     light
                   />
-                  <h2 className="mt-5 text-section-title font-bold leading-tight text-white">
+                  <h2 className="mt-5 text-heading font-bold leading-tight text-white md:text-heading-lg">
                     {featuredArticle.title}
                   </h2>
-                  <p className="mt-5 text-base leading-8 text-white/78">{featuredArticle.summary}</p>
+                  <p className="mt-5 text-body-sm text-white/78 md:text-body">{featuredArticle.summary}</p>
                   <div className="mt-8 flex items-center gap-3 text-base font-bold text-[#A1DF0A]">
                     {pageData.labels.readFeaturedArticle}
                     <ChevronRight className="h-5 w-5 transition group-hover:translate-x-1" />

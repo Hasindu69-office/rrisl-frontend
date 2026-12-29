@@ -151,7 +151,7 @@ export default async function EventDetailPage({
                   className="overflow-hidden rounded-[30px] bg-white shadow-[0_24px_70px_rgba(15,63,29,0.12)]"
                   data-department-reveal
                 >
-                  <div className="relative aspect-[16/9] min-h-[280px] overflow-hidden">
+                  <div className="relative aspect-[16/9] min-h-[280px] w-full overflow-hidden">
                     {event.featuredImage ? (
                       <Image
                         src={event.featuredImage}
@@ -221,14 +221,14 @@ export default async function EventDetailPage({
                       </div>
                     </div>
 
-                    <h1 className="mt-8 [overflow-wrap:anywhere] text-section-title font-bold leading-tight text-[#0F3F1D]">
+                    <h1 className="mt-8 [overflow-wrap:anywhere] text-department-section-title font-bold leading-tight text-[#0F3F1D]">
                       {event.title}
                     </h1>
-                    <p className="mt-5 [overflow-wrap:anywhere] border-l-4 border-[#A1DF0A] pl-5 text-lg leading-8 text-[#36543F]">
+                    <p className="mt-5 [overflow-wrap:anywhere] border-l-4 border-[#A1DF0A] pl-5 text-body-sm text-[#36543F] md:text-body">
                       {event.summary}
                     </p>
 
-                    <div className="mt-9 min-w-0 space-y-6 [overflow-wrap:anywhere] text-base leading-8 text-[#36543F] md:text-lg">
+                    <div className="mt-9 min-w-0 space-y-5 [overflow-wrap:anywhere] text-body-sm text-[#36543F] md:text-body">
                       {event.content.map((paragraph) => (
                         <p key={paragraph}>{paragraph}</p>
                       ))}
@@ -238,7 +238,7 @@ export default async function EventDetailPage({
 
                 {event.galleryImages.length > 0 ? (
                   <section className="mt-10" data-department-reveal>
-                    <h2 className="text-2xl font-bold text-[#0F3F1D]">
+                    <h2 className="text-heading font-bold text-[#0F3F1D]">
                       {pageData.labels.gallery}
                     </h2>
                     <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -265,7 +265,7 @@ export default async function EventDetailPage({
               <aside className="space-y-7 lg:sticky lg:top-8 lg:self-start" data-department-reveal>
                 {relatedEvents.length > 0 ? (
                   <div className="rounded-[26px] border border-[#DCECCB] bg-white p-6 shadow-[0_18px_50px_rgba(15,63,29,0.08)]">
-                    <h2 className="text-xl font-bold text-[#0F3F1D]">{pageData.labels.relatedEvents}</h2>
+                    <h2 className="text-heading-sm font-bold text-[#0F3F1D]">{pageData.labels.relatedEvents}</h2>
                     <div className="mt-5 space-y-4">
                       {relatedEvents.map((related) => (
                         <Link
