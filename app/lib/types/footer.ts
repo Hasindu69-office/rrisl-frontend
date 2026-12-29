@@ -26,6 +26,7 @@ export interface FooterContactInfo {
   PhoneNumber: FooterPhoneLine[];
   FaxNumber?: string | null;
   EmailAddress: string;
+  SecondaryEmailAddress?: string | null;
 }
 
 export interface FooterSocialLink {

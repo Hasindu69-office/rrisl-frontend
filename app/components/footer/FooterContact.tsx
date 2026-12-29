@@ -7,7 +7,7 @@ interface FooterContactProps {
   addressLines: string[];
   phones: FooterPhone[];
   fax: string;
-  email: string;
+  emails: string[];
 }
 
 function toTelHref(value: string) {
@@ -19,7 +19,7 @@ export default function FooterContact({
   addressLines,
   phones,
   fax,
-  email,
+  emails,
 }: FooterContactProps) {
   return (
     <div>
@@ -133,9 +133,17 @@ export default function FooterContact({
               </defs>
             </svg>
           </div>
-          <a href={`mailto:${email}`} className="hover:text-[#A1DF0A]">
-            {email}
-          </a>
+          <div className="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
+            {emails.map((email) => (
+              <a
+                key={email}
+                href={`mailto:${email}`}
+                className="min-w-0 wrap-anywhere hover:text-[#A1DF0A]"
+              >
+                {email}
+              </a>
+            ))}
+          </div>
         </div>
       </div>
     </div>

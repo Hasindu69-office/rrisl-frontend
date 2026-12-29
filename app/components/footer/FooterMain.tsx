@@ -49,7 +49,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
     addressLines,
     phones,
     fax,
-    email,
+    emails,
     informationSection,
     socialLinks,
     rightsText,
@@ -149,7 +149,7 @@ export default function FooterMain({ config, locale }: FooterMainProps) {
                   addressLines={addressLines}
                   phones={phones}
                   fax={fax}
-                  email={email}
+                  emails={emails}
                 />
               </div>
               <div className="pb-1 md:hidden">
