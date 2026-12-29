@@ -43,10 +43,10 @@ export default function EventMediaFallback({
 
         {showText ? (
           <div className="max-w-[28rem]">
-            <h3 className={`font-semibold leading-tight ${compact ? 'text-lg' : 'text-2xl md:text-3xl'}`}>
+            <h3 className={`font-semibold leading-tight ${compact ? 'text-lg' : 'text-heading md:text-heading-lg'}`}>
               {event.title}
             </h3>
-            <p className={`mt-3 flex items-start gap-2 text-white/78 ${compact ? 'text-sm' : 'text-base'}`}>
+            <p className={`mt-3 flex items-start gap-2 text-white/78 ${compact ? 'text-sm' : 'text-body-sm md:text-body'}`}>
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#A1DF0A]" />
               <span>{event.location}</span>
             </p>
