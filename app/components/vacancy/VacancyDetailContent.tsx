@@ -122,8 +122,8 @@ export default function VacancyDetailContent({
         </div>
       </section>
 
-      <VacancySectionList title={labels.responsibilitiesTitle} items={job.responsibilities} />
-      <VacancySectionList title={labels.skillsTitle} items={job.skills} />
+      <VacancySectionList title={job.responsibilitiesTitle} items={job.responsibilities} />
+      <VacancySectionList title={job.skillsTitle} items={job.skills} />
       {job.noticeDocumentUrl ? (
         <div data-vacancy-detail-reveal>
           <VacancyAttachmentLink

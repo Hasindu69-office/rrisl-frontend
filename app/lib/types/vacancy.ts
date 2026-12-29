@@ -67,7 +67,9 @@ export interface Vacancy {
   experience?: string | null;
   degree?: string | null;
   description: string;
+  responsibilitiestitle?: string | null;
   responsibilityblocks?: VacancyListBlock[] | null;
+  skillstitle?: string | null;
   skillsblocks?: VacancyListBlock[] | null;
   closingdate: string;
   openingdate: string;
