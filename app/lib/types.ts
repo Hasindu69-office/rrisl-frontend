@@ -23,6 +23,7 @@ export * from './types/rubber-prices';
 export * from './types/senior-management';
 export * from './types/shared';
 export * from './types/services';
+export * from './types/staff-directory';
 export * from './types/statistics';
 export * from './types/strapi';
 export * from './types/training-program';
